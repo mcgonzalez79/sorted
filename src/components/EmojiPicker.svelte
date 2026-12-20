@@ -1,6 +1,8 @@
 <script>
   // Full emoji picker (milestone 5), opened from the add-task sheet: search, categories,
-  // and recently used emoji first. The emoji list loads the first time it opens.
+  // and recently used emoji first. Everything is one scrolling list (recents, then each
+  // category); the tabs jump to a category. The emoji list loads the first time it opens.
+  import { tick } from 'svelte';
   import { loadEmojiData, searchEmoji } from '../lib/emoji.js';
 
   let { onPick } = $props();
@@ -23,14 +25,15 @@
   ]);
   const names = $derived(new Map((data?.emoji || []).map((e) => [e[0], e[1]])));
   const results = $derived(data && query.trim() ? searchEmoji(data.emoji, query) : null);
-  const shown = $derived.by(() => {
+  // The whole list, in sections: recently used first, then each category.
+  const sections = $derived.by(() => {
     if (!data) return [];
-    if (results) return results.map((e) => e[0]);
-    if (tab === 'recent') return recent;
-    const g = data.groups.findIndex((x) => x.key === tab);
-    return data.emoji.filter((e) => e[3] === g).map((e) => e[0]);
+    const out = recent.length ? [{ key: 'recent', label: 'Recently used', items: recent }] : [];
+    data.groups.forEach((g, i) =>
+      out.push({ key: g.key, label: g.label, items: data.emoji.filter((e) => e[3] === i).map((e) => e[0]) }),
+    );
+    return out;
   });
-  const heading = $derived(results ? 'Search results' : tabs.find((t) => t.key === tab)?.label || '');
 
   /** Open the picker. `recentList` comes first; `current` is the task's emoji, if any. */
   export function open(recentList = [], current = null) {
@@ -39,6 +42,7 @@
     query = '';
     tab = recentList.length ? 'recent' : 'smileys';
     dialog.showModal();
+    if (grid) grid.scrollTop = 0;
     if (!data) load();
   }
 
@@ -52,10 +56,27 @@
     }
   }
 
-  function pickTab(key) {
+  // Jump to a category in the list.
+  async function pickTab(key) {
     tab = key;
     query = '';
-    if (grid) grid.scrollTop = 0;
+    await tick();
+    const el = grid?.querySelector(`[data-section="${key}"]`);
+    if (el) grid.scrollTop = el.offsetTop;
+  }
+
+  // Light up the tab of the category being scrolled past.
+  function onScroll() {
+    if (results) return;
+    let current = sections[0]?.key;
+    for (const el of grid.querySelectorAll('[data-section]')) {
+      if (el.offsetTop <= grid.scrollTop + 8) current = el.dataset.section;
+    }
+    if (current && current !== tab) {
+      tab = current;
+      // Keep the lit tab in view in the tab strip.
+      tick().then(() => dialog.querySelector('.tab[aria-pressed="true"]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' }));
+    }
   }
 
   function pick(e) {
@@ -101,9 +122,13 @@
       </div>
     {/if}
 
-    <p class="label section" aria-live="polite">{heading}</p>
+    {#snippet emojiButton(e)}
+      <button type="button" class="emoji" aria-pressed={chosen === e} aria-label={names.get(e) || e} onclick={() => pick(e)}
+        >{e}</button
+      >
+    {/snippet}
 
-    <div class="grid-wrap" bind:this={grid}>
+    <div class="grid-wrap" bind:this={grid} onscroll={onScroll}>
       {#if failed}
         <div class="msg">
           <p>Couldn’t load the emoji. Check your connection.</p>
@@ -111,20 +136,24 @@
         </div>
       {:else if !data}
         <p class="msg" aria-busy="true">Loading emoji…</p>
-      {:else if results && results.length === 0}
-        <p class="msg">No emoji match “{query.trim()}”. Try another word.</p>
+      {:else if results}
+        <p class="label section" aria-live="polite">Search results</p>
+        {#if results.length === 0}
+          <p class="msg">No emoji match “{query.trim()}”. Try another word.</p>
+        {:else}
+          <div class="grid">
+            {#each results as e (e[0])}{@render emojiButton(e[0])}{/each}
+          </div>
+        {/if}
       {:else}
-        <div class="grid">
-          {#each shown as e (e)}
-            <button
-              type="button"
-              class="emoji"
-              aria-pressed={chosen === e}
-              aria-label={names.get(e) || e}
-              onclick={() => pick(e)}>{e}</button
-            >
-          {/each}
-        </div>
+        {#each sections as sec (sec.key)}
+          <section data-section={sec.key} aria-label={sec.label}>
+            <p class="label section">{sec.label}</p>
+            <div class="grid">
+              {#each sec.items as e (e)}{@render emojiButton(e)}{/each}
+            </div>
+          </section>
+        {/each}
       {/if}
     </div>
 
@@ -268,7 +297,11 @@
   }
   .section {
     margin: 0;
-    flex: none;
+    padding: 10px 6px 6px;
+    position: sticky;
+    top: 0;
+    background: var(--card);
+    z-index: 1;
   }
   .grid-wrap {
     flex: 1;
@@ -277,6 +310,7 @@
     overscroll-behavior: contain;
     margin: 0 -20px;
     padding: 0 14px 8px;
+    position: relative;
   }
   .grid {
     display: grid;
