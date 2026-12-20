@@ -12,6 +12,9 @@
 
   let dialog;
   let grid;
+  let strip;
+  let moreLeft = $state(false); // the tab strip has icons out of view on that side
+  let moreRight = $state(false);
   let data = $state(null);
   let failed = $state(false);
   let query = $state('');
@@ -55,6 +58,21 @@
       failed = true;
     }
   }
+
+  function checkStrip() {
+    if (!strip) return;
+    moreLeft = strip.scrollLeft > 2;
+    moreRight = strip.scrollLeft + strip.clientWidth < strip.scrollWidth - 2;
+  }
+  // Re-check whenever the tabs change (data loaded, recents shown) or the picker resizes.
+  $effect(() => {
+    tabs.length;
+    if (!strip) return;
+    checkStrip();
+    const ro = new ResizeObserver(checkStrip);
+    ro.observe(strip);
+    return () => ro.disconnect();
+  });
 
   // Jump to a category in the list.
   async function pickTab(key) {
@@ -113,7 +131,7 @@
     </div>
 
     {#if !results}
-      <div class="tabs" role="group" aria-label="Categories">
+      <div class="tabs" class:more-left={moreLeft} class:more-right={moreRight} role="group" aria-label="Categories" bind:this={strip} onscroll={checkStrip}>
         {#each tabs as t (t.key)}
           <button type="button" class="tab" aria-pressed={tab === t.key} aria-label={t.label} title={t.label} onclick={() => pickTab(t.key)}>
             <span aria-hidden="true">{t.icon}</span>
@@ -270,19 +288,29 @@
   }
   .tabs {
     display: flex;
-    gap: 4px;
     overflow-x: auto;
     margin: 0 -20px;
     padding: 0 20px;
     scrollbar-width: none;
     flex: none;
   }
+  /* When icons are out of view, fade that edge so it's clear the strip scrolls sideways. */
+  .tabs.more-right {
+    mask-image: linear-gradient(to right, #000 calc(100% - 56px), transparent);
+  }
+  .tabs.more-left {
+    mask-image: linear-gradient(to left, #000 calc(100% - 56px), transparent);
+  }
+  .tabs.more-left.more-right {
+    mask-image: linear-gradient(to right, transparent, #000 56px, #000 calc(100% - 56px), transparent);
+  }
   .tabs::-webkit-scrollbar {
     display: none;
   }
+  /* Tabs share the width, so they all fit on a wider screen; on a phone they scroll. */
   .tab {
-    flex: none;
-    width: 48px;
+    flex: 1 0 44px;
+    min-width: 44px;
     height: 48px;
     border: 0;
     border-radius: 14px;
