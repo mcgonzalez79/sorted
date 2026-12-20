@@ -4,6 +4,9 @@
   import { onMount } from 'svelte';
   import TabBar from '../components/TabBar.svelte';
   import Toast from '../components/Toast.svelte';
+  import ProfileSheet from '../components/ProfileSheet.svelte';
+  import { auth } from '../lib/auth.svelte.js';
+  import { loadProfile, clearProfile } from '../lib/profile.svelte.js';
   import Tasks from './Tasks.svelte';
   import Planner from './Planner.svelte';
   import Habits from './Habits.svelte';
@@ -37,6 +40,7 @@
 
   onMount(() => {
     loadTasks(today);
+    loadProfile(auth.session.user);
     armMidnight();
     // Coming back to the app: the phone may have slept through midnight (timers pause
     // in the background), so check the day first, then refresh the list.
@@ -51,6 +55,7 @@
       document.removeEventListener('visibilitychange', wake);
       hideToast();
       clearTasks();
+      clearProfile();
     };
   });
 </script>
@@ -64,4 +69,5 @@
 {/if}
 
 <Toast {today} />
+<ProfileSheet />
 <TabBar />
