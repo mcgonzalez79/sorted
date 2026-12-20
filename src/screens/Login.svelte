@@ -140,6 +140,17 @@
     gap: 14px;
   }
 
+  /* Wider screens (tablets, computers): center the form instead of pinning it low */
+  @media (min-width: 600px) and (min-height: 600px) {
+    .login {
+      justify-content: center;
+      padding-top: 48px;
+    }
+    .form {
+      margin-top: 0;
+    }
+  }
+
   .intro h1 {
     margin: 6px 0 0;
     font-size: 30px;
