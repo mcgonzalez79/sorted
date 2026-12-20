@@ -1,11 +1,12 @@
 <script>
   // Bottom tab bar, styled as in the Style 1 design. For now it holds the tabs
-  // that exist (Tasks, Planner); Today, Habits and Me join in later milestones.
+  // that exist (Tasks, Planner, Habits); Today and Me join in later milestones.
   import { nav, goTo } from '../lib/tab.svelte.js';
 
   const TABS = [
     { key: 'tasks', label: 'Tasks', color: 'var(--blue)', icon: 'var(--icon-tasks)' },
     { key: 'planner', label: 'Planner', color: 'var(--lavender)', icon: 'var(--icon-planner)' },
+    { key: 'habits', label: 'Habits', color: 'var(--mint)', icon: 'var(--icon-habits)' },
   ];
 </script>
 
@@ -22,8 +23,10 @@
       <svg viewBox="0 0 24 24" aria-hidden="true">
         {#if t.key === 'tasks'}
           <rect x="3" y="3" width="18" height="18" rx="5" /><path d="M8 12l3 3 5-6" />
-        {:else}
+        {:else if t.key === 'planner'}
           <rect x="3" y="5" width="18" height="16" rx="3" /><path d="M3 10h18M8 3v4M16 3v4" />
+        {:else}
+          <path d="M17 2l4 4-4 4" /><path d="M3 11V9a3 3 0 0 1 3-3h15" /><path d="M7 22l-4-4 4-4" /><path d="M21 13v2a3 3 0 0 1-3 3H3" />
         {/if}
       </svg>
       {t.label}

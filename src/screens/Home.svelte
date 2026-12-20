@@ -6,23 +6,48 @@
   import Toast from '../components/Toast.svelte';
   import Tasks from './Tasks.svelte';
   import Planner from './Planner.svelte';
+  import Habits from './Habits.svelte';
+  import { msUntilMidnight } from '../lib/habits.js';
   import { isoDay } from '../lib/dates.js';
   import { nav } from '../lib/tab.svelte.js';
   import { hideToast } from '../lib/toast.svelte.js';
-  import { loadTasks, clearTasks } from '../lib/tasks.svelte.js';
+  import { loadTasks, startNewDay, clearTasks } from '../lib/tasks.svelte.js';
 
   let today = $state(isoDay());
 
+  // Daily reset: at local midnight "today" moves on, so every-day ticks start fresh
+  // (they're stored per day in habit_checks; nothing is deleted).
+  function rollIfNewDay() {
+    const now = isoDay();
+    if (now === today) return false;
+    today = now;
+    startNewDay(today);
+    return true;
+  }
+
+  let midnight;
+  function armMidnight() {
+    clearTimeout(midnight);
+    // A second past midnight, in case the timer fires a hair early.
+    midnight = setTimeout(() => {
+      rollIfNewDay();
+      armMidnight();
+    }, msUntilMidnight() + 1000);
+  }
+
   onMount(() => {
     loadTasks(today);
-    // Coming back to the app (or past midnight): refresh "today" and the list.
+    armMidnight();
+    // Coming back to the app: the phone may have slept through midnight (timers pause
+    // in the background), so check the day first, then refresh the list.
     const wake = () => {
       if (document.visibilityState !== 'visible') return;
-      today = isoDay();
-      loadTasks(today);
+      if (!rollIfNewDay()) loadTasks(today);
+      armMidnight();
     };
     document.addEventListener('visibilitychange', wake);
     return () => {
+      clearTimeout(midnight);
       document.removeEventListener('visibilitychange', wake);
       hideToast();
       clearTasks();
@@ -32,6 +57,8 @@
 
 {#if nav.tab === 'planner'}
   <Planner {today} />
+{:else if nav.tab === 'habits'}
+  <Habits {today} />
 {:else}
   <Tasks {today} />
 {/if}

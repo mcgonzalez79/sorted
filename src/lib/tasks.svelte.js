@@ -16,12 +16,16 @@ function fail(error, rollback) {
   return false;
 }
 
+let loads = 0; // only the newest load may fill the list (an old day's answer can arrive late)
+
 export async function loadTasks(today) {
+  const mine = ++loads;
   tasks.loading = true;
   const [items, checks] = await Promise.all([
     supabase.from('items').select(COLUMNS).order('created_at', { ascending: false }),
     supabase.from('habit_checks').select('item_id').eq('check_date', today),
   ]);
+  if (mine !== loads) return true;
   tasks.loading = false;
   if (items.error || checks.error) return fail(items.error || checks.error);
   tasks.items = items.data;
@@ -118,7 +122,14 @@ export async function restoreTask({ row, checked }, today) {
   return true;
 }
 
+/** A new day has started: every-day ticks go back to empty straight away, before the reload. */
+export function startNewDay(today) {
+  tasks.checkedToday = [];
+  return loadTasks(today);
+}
+
 export function clearTasks() {
+  loads++;
   tasks.items = [];
   tasks.checkedToday = [];
   tasks.loading = true;

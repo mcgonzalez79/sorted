@@ -7,6 +7,8 @@
   import { logOut } from '../lib/auth.svelte.js';
   import { categoryOf } from '../lib/categories.js';
   import { shortDate } from '../lib/dates.js';
+  import { habitList, habitProgress } from '../lib/habits.js';
+  import { goTo } from '../lib/tab.svelte.js';
   import { groupItems, itemsOn, monthTag, weekStrip, whenLabel } from '../lib/planner.js';
   import { tasks, loadTasks, addTask, updateTask, deleteTask } from '../lib/tasks.svelte.js';
   import { showToast } from '../lib/toast.svelte.js';
@@ -21,6 +23,8 @@
   const groups = $derived(groupItems(tasks.items, today));
   const dayItems = $derived(day ? itemsOn(tasks.items, day) : []);
   const anyDated = $derived(groups.some((g) => !g.undated && g.items.length > 0));
+  // Every-day tasks live on the Habits tab, so the Planner points to them instead.
+  const habits = $derived(habitProgress(habitList(tasks.items), tasks.checkedToday));
   const shownGroups = $derived(anyDated ? groups : groups.filter((g) => g.undated));
 
   function pick(iso) {
@@ -89,6 +93,17 @@
       {tasks.error}
       <button type="button" onclick={() => ((tasks.error = ''), loadTasks(today))}>Retry</button>
     </p>
+  {/if}
+
+  {#if !day && habits.total > 0}
+    <button type="button" class="habits card" class:all={habits.allDone} onclick={() => goTo('habits')}>
+      <span class="hcount mono">{habits.done}/{habits.total}</span>
+      <span class="body">
+        <span class="title">{habits.allDone ? 'Habits all done today' : 'Don’t forget your habits'}</span>
+        <span class="hsub">{habits.allDone ? 'Nice work. See you tomorrow.' : `${habits.left} of ${habits.total} left today. Tap to tick them off.`}</span>
+      </span>
+      <span class="chev" aria-hidden="true">›</span>
+    </button>
   {/if}
 
   {#if tasks.loading && tasks.items.length === 0}
@@ -337,6 +352,52 @@
   .chev {
     font-size: 18px;
     color: var(--muted);
+  }
+  .habits {
+    width: 100%;
+    min-height: 64px;
+    border: 0;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 14px;
+    border-radius: 18px;
+    color: var(--ink);
+    text-align: left;
+    cursor: pointer;
+  }
+  .habits.all {
+    background: var(--mint);
+    box-shadow: none;
+    color: var(--on-pastel);
+  }
+  .hcount {
+    flex: none;
+    min-width: 48px;
+    height: 40px;
+    padding: 0 8px;
+    box-sizing: border-box;
+    border-radius: 12px;
+    background: var(--mint);
+    color: var(--on-pastel);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 700;
+  }
+  .habits.all .hcount {
+    background: var(--on-pastel);
+    color: var(--mint);
+  }
+  .hsub {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--muted);
+  }
+  .habits.all .hsub,
+  .habits.all .chev {
+    color: var(--on-pastel);
   }
   .none {
     margin: 0;
