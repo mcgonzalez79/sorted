@@ -1,5 +1,5 @@
-// Light/dark mode. 'system' follows the phone's setting; 'light' and 'dark' are
-// manual choices (the switch on the Me tab comes in a later milestone).
+// Light/dark mode. 'system' ("Match device") follows the phone's setting; 'light' and
+// 'dark' are manual choices made in the profile sheet. Saved on this phone only.
 const KEY = 'sorted.theme';
 const media = window.matchMedia('(prefers-color-scheme: dark)');
 

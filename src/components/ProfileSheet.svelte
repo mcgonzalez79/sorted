@@ -1,0 +1,278 @@
+<script>
+  // Profile sheet (milestone 4.5), opened from the header button on every screen:
+  // who's logged in, light/dark/match-device theme (saved on this phone), About, Log out.
+  import Logo from './Logo.svelte';
+  import { logOut } from '../lib/auth.svelte.js';
+  import { profile, initialOf } from '../lib/profile.svelte.js';
+  import { theme, setTheme } from '../lib/theme.svelte.js';
+  import { fromIso } from '../lib/dates.js';
+
+  const THEMES = [
+    { key: 'light', label: 'Light' },
+    { key: 'dark', label: 'Dark' },
+    { key: 'system', label: 'Match device' },
+  ];
+  const version = __APP_VERSION__;
+  const built = fromIso(__BUILD_DATE__).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+
+  let dialog;
+  let leaving = $state(false);
+
+  $effect(() => {
+    if (profile.sheetOpen && !dialog.open) dialog.showModal();
+    if (!profile.sheetOpen && dialog.open) dialog.close();
+  });
+
+  const close = () => (profile.sheetOpen = false);
+  const backdrop = (e) => e.target === dialog && close();
+
+  async function out() {
+    leaving = true;
+    close();
+    await logOut();
+    leaving = false;
+  }
+</script>
+
+<dialog bind:this={dialog} aria-labelledby="profile-title" onclose={close} onclick={backdrop}>
+  <div class="sheet">
+    <div class="grip" aria-hidden="true"></div>
+    <div class="head">
+      <h2 id="profile-title">Profile</h2>
+      <button type="button" class="icon-btn" aria-label="Close" onclick={close}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+      </button>
+    </div>
+
+    <div class="who">
+      <span class="avatar" aria-hidden="true">{initialOf(profile.name)}</span>
+      <div class="who-text">
+        <p class="name">{profile.name || 'You'}</p>
+        {#if profile.email}<p class="email mono">{profile.email}</p>{/if}
+      </div>
+    </div>
+
+    <fieldset>
+      <legend class="label mono">THEME</legend>
+      <div class="seg" role="radiogroup" aria-label="Theme">
+        {#each THEMES as t (t.key)}
+          <label class:on={theme.choice === t.key}>
+            <input type="radio" name="theme" value={t.key} checked={theme.choice === t.key} onchange={() => setTheme(t.key)} />
+            {t.label}
+          </label>
+        {/each}
+      </div>
+      <p class="note">Saved on this phone.</p>
+    </fieldset>
+
+    <section class="about" aria-labelledby="about-title">
+      <h3 id="about-title" class="label mono">ABOUT</h3>
+      <div class="about-card">
+        <Logo size={30} />
+        <p class="tagline">Your tasks, plans and habits, all in one place.</p>
+        <p class="meta mono">VERSION {version} · BUILT {built.toUpperCase()}</p>
+      </div>
+    </section>
+
+    <button type="button" class="logout" disabled={leaving} onclick={out}>Log out</button>
+  </div>
+</dialog>
+
+<style>
+  dialog {
+    width: 100%;
+    max-width: 520px;
+    max-height: calc(100dvh - 24px);
+    margin: auto auto 0;
+    padding: 0;
+    border: 0;
+    border-radius: 30px 30px 0 0;
+    background: var(--card);
+    color: var(--ink);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  dialog::backdrop {
+    background: rgba(18, 18, 24, 0.38);
+  }
+  dialog[open] {
+    animation: up 0.22s ease-out;
+  }
+  @keyframes up {
+    from {
+      transform: translateY(40px);
+      opacity: 0.6;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    dialog[open] {
+      animation: none;
+    }
+  }
+  .sheet {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    padding: 12px 20px calc(24px + env(safe-area-inset-bottom));
+  }
+  .grip {
+    align-self: center;
+    width: 44px;
+    height: 5px;
+    border-radius: 999px;
+    background: var(--line);
+  }
+  .head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  h2 {
+    margin: 0;
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  .icon-btn {
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    border: 0;
+    background: var(--bg);
+    color: var(--ink);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+  .icon-btn svg {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.5;
+    stroke-linecap: round;
+  }
+  .who {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 16px;
+    border-radius: 22px;
+    background: var(--butter);
+    color: var(--on-pastel);
+  }
+  .avatar {
+    flex: none;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: var(--on-pastel);
+    color: var(--butter);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 26px;
+    font-weight: 700;
+  }
+  .who-text {
+    min-width: 0;
+  }
+  .name {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+  }
+  .email {
+    margin: 2px 0 0;
+    font-size: 12px;
+    font-weight: 500;
+    overflow-wrap: anywhere;
+  }
+  fieldset {
+    border: 0;
+    margin: 0;
+    padding: 0;
+    min-width: 0;
+  }
+  .label {
+    margin: 0 0 8px;
+    padding: 0;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+  }
+  .seg {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4px;
+    padding: 4px;
+    border-radius: 16px;
+    background: var(--bg);
+  }
+  .seg label {
+    min-height: 48px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--muted);
+    cursor: pointer;
+    position: relative;
+  }
+  .seg label.on {
+    background: var(--lavender);
+    color: var(--on-pastel);
+  }
+  .seg label:has(input:focus-visible) {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+  .seg input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+  }
+  .note {
+    margin: 6px 0 0;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .about h3 {
+    margin-bottom: 8px;
+  }
+  .about-card {
+    padding: 16px;
+    border-radius: 18px;
+    border: 1.5px dashed var(--dash);
+  }
+  .tagline {
+    margin: 10px 0 0;
+    font-size: 15px;
+    font-weight: 500;
+  }
+  .meta {
+    margin: 8px 0 0;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+  }
+  .logout {
+    min-height: 52px;
+    border-radius: 16px;
+    border: 1.5px solid var(--line);
+    background: transparent;
+    color: var(--danger);
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+</style>

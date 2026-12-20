@@ -3,9 +3,8 @@
   // checklist with a progress ring. Ticks are stored per day, so the list starts fresh
   // at local midnight (Home.svelte moves "today" on). Streak card and weekly grid
   // come in milestone 8; XP in milestone 6.
-  import Logo from '../components/Logo.svelte';
+  import AppHeader from '../components/AppHeader.svelte';
   import TaskSheet from '../components/TaskSheet.svelte';
-  import { logOut } from '../lib/auth.svelte.js';
   import { categoryOf } from '../lib/categories.js';
   import { RING, habitList, habitProgress } from '../lib/habits.js';
   import { tasks, loadTasks, addTask, updateTask, toggleDone, deleteTask } from '../lib/tasks.svelte.js';
@@ -40,10 +39,7 @@
 </script>
 
 <main class="screen">
-  <header class="top">
-    <Logo size={26} />
-    <button class="logout" type="button" onclick={logOut}>Log out</button>
-  </header>
+  <AppHeader />
 
   <div>
     <p class="mono kicker">RESETS AT MIDNIGHT</p>
@@ -124,22 +120,6 @@
     display: flex;
     flex-direction: column;
     gap: 14px;
-  }
-  .top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-  }
-  .logout {
-    min-height: 44px;
-    padding: 0 12px;
-    border: 0;
-    background: none;
-    color: var(--muted);
-    font-size: 14px;
-    font-weight: 600;
-    cursor: pointer;
-    border-radius: 12px;
   }
   .kicker {
     margin: 0;

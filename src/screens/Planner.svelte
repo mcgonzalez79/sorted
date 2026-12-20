@@ -2,9 +2,8 @@
   // Planner tab (milestone 3), as in the Style 1 design: a week strip on top and
   // dated tasks grouped into Overdue, Today, Tomorrow, This week and Later.
   // Tap a day in the strip to see just that day; tap a task to edit it.
-  import Logo from '../components/Logo.svelte';
+  import AppHeader from '../components/AppHeader.svelte';
   import TaskSheet from '../components/TaskSheet.svelte';
-  import { logOut } from '../lib/auth.svelte.js';
   import { categoryOf } from '../lib/categories.js';
   import { shortDate } from '../lib/dates.js';
   import { habitList, habitProgress } from '../lib/habits.js';
@@ -59,10 +58,7 @@
 {/snippet}
 
 <main class="screen">
-  <header class="top">
-    <Logo size={26} />
-    <button class="logout" type="button" onclick={logOut}>Log out</button>
-  </header>
+  <AppHeader />
 
   <div>
     <p class="mono month">{monthTag(day || today)}</p>
@@ -180,22 +176,6 @@
     display: flex;
     flex-direction: column;
     gap: 14px;
-  }
-  .top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-  }
-  .logout {
-    min-height: 44px;
-    padding: 0 12px;
-    border: 0;
-    background: none;
-    color: var(--muted);
-    font-size: 14px;
-    font-weight: 600;
-    cursor: pointer;
-    border-radius: 12px;
   }
   .month {
     margin: 0;
