@@ -2,11 +2,13 @@
   // Planner tab (milestone 3), as in the Style 1 design: a week strip on top and
   // dated tasks grouped into Overdue, Today, Tomorrow, This week and Later.
   // Tap a day in the strip to see just that day; tap a task to edit it.
+  // The strip moves a week at a time with the arrows or a sideways swipe.
   import AppHeader from '../components/AppHeader.svelte';
   import TaskSheet from '../components/TaskSheet.svelte';
   import EmptyState from '../components/EmptyState.svelte';
   import { categoryOf } from '../lib/categories.js';
-  import { shortDate } from '../lib/dates.js';
+  import { addDays, shortDate } from '../lib/dates.js';
+  import { fly } from 'svelte/transition';
   import { habitList, habitProgress } from '../lib/habits.js';
   import { goTo } from '../lib/tab.svelte.js';
   import { groupItems, itemsOn, monthTag, weekStrip, whenLabel } from '../lib/planner.js';
@@ -17,15 +19,54 @@
   let picked = $state(null); // a day picked in the strip, or null for the full list
   let closed = $state({ nodate: true }); // group key -> folded (No date starts folded)
   let sheet;
+  let shift = $state(0); // days the strip is moved from this week, in steps of 7
+  let dir = $state(1); // which way the last move went, for the slide-in
+  let swipe = null; // where a touch started on the strip
+  let swiped = false;
 
   const day = $derived(picked && picked !== today ? picked : null);
-  const strip = $derived(weekStrip(today, tasks.items));
+  const strip = $derived(weekStrip(addDays(today, shift), tasks.items));
+  const stripMid = $derived(strip[3].iso);
   const groups = $derived(groupItems(tasks.items, today));
   const dayItems = $derived(day ? itemsOn(tasks.items, day) : []);
   const anyDated = $derived(groups.some((g) => !g.undated && g.items.length > 0));
   // Every-day tasks live on the Habits tab, so the Planner points to them instead.
   const habits = $derived(habitProgress(habitList(tasks.items), tasks.checkedToday));
   const shownGroups = $derived(anyDated ? groups : groups.filter((g) => g.undated));
+
+  function moveWeek(step) {
+    dir = step;
+    shift += step * 7;
+  }
+
+  function backToToday() {
+    dir = shift > 0 ? -1 : 1;
+    shift = 0;
+    picked = null;
+  }
+
+  function swipeStart(e) {
+    if (e.pointerType === 'mouse') return;
+    swipe = { x: e.clientX, y: e.clientY };
+  }
+
+  function swipeEnd(e) {
+    if (!swipe) return;
+    const dx = e.clientX - swipe.x;
+    const dy = e.clientY - swipe.y;
+    swipe = null;
+    swiped = Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5;
+    if (swiped) moveWeek(dx < 0 ? 1 : -1);
+    setTimeout(() => (swiped = false));
+  }
+
+  // A swipe ends in pointerup; skip the click that would also pick a day.
+  function stripClick(e) {
+    if (swiped) {
+      e.stopPropagation();
+      e.preventDefault();
+    }
+  }
 
   function pick(iso) {
     picked = iso === today || iso === picked ? null : iso;
@@ -61,12 +102,31 @@
 <main class="screen">
   <AppHeader />
 
-  <div>
-    <p class="mono month">{monthTag(day || today)}</p>
-    <h1>Planner</h1>
+  <div class="top">
+    <div>
+      <p class="mono month">{monthTag(day || (shift ? stripMid : today))}</p>
+      <h1>Planner</h1>
+    </div>
+    <div class="nav">
+      {#if shift !== 0}
+        <button type="button" class="pill now" onclick={backToToday}>This week</button>
+      {/if}
+      <button type="button" class="arrow-btn" aria-label="Earlier week" onclick={() => moveWeek(-1)}>‹</button>
+      <button type="button" class="arrow-btn" aria-label="Later week" onclick={() => moveWeek(1)}>›</button>
+    </div>
   </div>
 
-  <div class="strip" role="group" aria-label="Week">
+  {#key shift}
+  <div
+    class="strip"
+    role="group"
+    aria-label="Week"
+    in:fly={{ x: dir * 40, duration: 180 }}
+    onpointerdown={swipeStart}
+    onpointerup={swipeEnd}
+    onpointercancel={() => (swipe = null)}
+    onclickcapture={stripClick}
+  >
     {#each strip as d (d.iso)}
       {@const on = (day || today) === d.iso}
       <button
@@ -84,6 +144,7 @@
       </button>
     {/each}
   </div>
+  {/key}
 
   {#if tasks.error}
     <p class="error" role="alert">
@@ -189,7 +250,37 @@
     letter-spacing: -0.02em;
     line-height: 1.05;
   }
+  .top {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .nav {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .arrow-btn {
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: 14px;
+    background: var(--card);
+    box-shadow: var(--card-shadow);
+    color: var(--ink);
+    font: inherit;
+    font-size: 26px;
+    line-height: 1;
+    padding: 0 0 3px;
+    cursor: pointer;
+  }
+  .now {
+    min-height: 44px;
+    padding: 0 14px;
+  }
   .strip {
+    touch-action: pan-y;
     display: grid;
     grid-template-columns: repeat(7, minmax(0, 1fr));
     gap: 6px;
