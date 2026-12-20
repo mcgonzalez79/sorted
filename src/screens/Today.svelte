@@ -1,0 +1,443 @@
+<script>
+  // Today tab (milestone 5), as in the Style 1 design: a greeting, today's progress
+  // across tasks and habits, what's due today or late, and today's habits to tick.
+  // Streak and XP cards join in milestones 8 and 6.
+  import Logo from '../components/Logo.svelte';
+  import TaskRow from '../components/TaskRow.svelte';
+  import TaskSheet from '../components/TaskSheet.svelte';
+  import { auth, logOut } from '../lib/auth.svelte.js';
+  import { habitList } from '../lib/habits.js';
+  import { goTo } from '../lib/tab.svelte.js';
+  import { todayTasks, todayProgress, greeting, dayTag, firstName } from '../lib/today.js';
+  import { tasks, isCheckedToday, loadTasks, addTask, updateTask, toggleDone, deleteTask } from '../lib/tasks.svelte.js';
+  import { showToast } from '../lib/toast.svelte.js';
+
+  let { today } = $props();
+  let sheet;
+
+  const name = $derived(firstName(auth.session?.user?.email));
+  const hello = $derived(greeting(name));
+  const plate = $derived(todayTasks(tasks.items, today));
+  const habits = $derived(habitList(tasks.items));
+  const p = $derived(todayProgress(plate, habits, tasks.checkedToday));
+  const open = $derived([...plate.late, ...plate.due]);
+  // Up to 12 pieces in the progress bar, as in the design; past that it's one smooth bar.
+  const pieces = $derived(p.total <= 12 ? Array.from({ length: p.total }, (_, i) => i < p.finished) : null);
+
+  const isDone = (t) => (t.is_habit ? isCheckedToday(t) : !!t.done_at);
+
+  async function toggle(task) {
+    const finishing = !isDone(task);
+    const wasLast = finishing && p.left === 1;
+    await toggleDone(task, today);
+    if (finishing && !tasks.error) showToast({ text: wasLast ? 'ALL SORTED TODAY' : 'NICE WORK' }, 1600);
+  }
+
+  const moveToToday = (task) => updateTask(task.id, { due_date: today });
+
+  async function save(task, fields) {
+    if (task) await updateTask(task.id, fields);
+    else await addTask(fields);
+  }
+
+  async function remove(task) {
+    const deleted = await deleteTask(task.id);
+    if (deleted) showToast({ text: 'Task deleted', undo: deleted }, 5000);
+  }
+
+  const addForToday = () => sheet.open(null, { due_date: today });
+  const addHabit = () => sheet.open(null, { is_habit: true });
+</script>
+
+{#snippet move(task)}
+  <button type="button" class="move" onclick={() => moveToToday(task)} aria-label="Move {task.title} to today">→ Today</button>
+{/snippet}
+
+<main class="screen">
+  <header class="top">
+    <Logo size={26} />
+    <button class="logout" type="button" onclick={logOut}>Log out</button>
+  </header>
+
+  <div>
+    <p class="mono kicker">{dayTag(today)}</p>
+    <h1>{hello}<br /><span class="accent">{p.headline}</span></h1>
+  </div>
+
+  {#if tasks.error}
+    <p class="error" role="alert">
+      {tasks.error}
+      <button type="button" onclick={() => ((tasks.error = ''), loadTasks(today))}>Retry</button>
+    </p>
+  {/if}
+
+  {#if tasks.loading && tasks.items.length === 0}
+    <div class="progress ghost" aria-busy="true" aria-label="Loading today"></div>
+  {:else}
+    {#if p.total > 0}
+    <section class="progress" class:all={p.total > 0 && p.left === 0} aria-label="Today's progress">
+        <div class="p-head">
+          <span class="p-title">{p.left === 0 ? 'All sorted. W secured.' : 'Today’s progress'}</span>
+          <span class="mono count" role="img" aria-label="{p.finished} of {p.total} done"
+            >{p.finished}<span class="of">/{p.total}</span></span
+          >
+        </div>
+        {#if pieces}
+          <div class="pieces" aria-hidden="true" style:--n={p.total}>
+            {#each pieces as on, i (i)}<span class:on></span>{/each}
+          </div>
+        {:else}
+          <div class="bar" aria-hidden="true"><span style:width="{(p.finished / p.total) * 100}%"></span></div>
+        {/if}
+    </section>
+    {/if}
+
+    <section aria-labelledby="up-next">
+      <div class="sec-head">
+        <h2 id="up-next">Up next</h2>
+        <button type="button" class="link" onclick={() => goTo('tasks')}>All tasks →</button>
+      </div>
+
+      {#if open.length === 0 && plate.done.length === 0}
+        <div class="empty">
+          <p class="big">Nothing due today.</p>
+          <p>Your plate is clear. Enjoy it, add something for today, or plan ahead in the Planner.</p>
+        </div>
+      {:else}
+        {#if open.length === 0}
+          <p class="cleared">Everything due today is done. Nice.</p>
+        {/if}
+        <ul class="list">
+          {#each plate.late as task (task.id)}
+            <TaskRow {task} {today} onToggle={toggle} onEdit={(t) => sheet.open(t)} onDelete={remove} action={move} />
+          {/each}
+          {#each plate.due as task (task.id)}
+            <TaskRow {task} {today} onToggle={toggle} onEdit={(t) => sheet.open(t)} onDelete={remove} />
+          {/each}
+          {#each plate.done as task (task.id)}
+            <TaskRow {task} {today} onToggle={toggle} onEdit={(t) => sheet.open(t)} onDelete={remove} />
+          {/each}
+        </ul>
+      {/if}
+      <button type="button" class="pill add" onclick={addForToday}>+ Add for today</button>
+    </section>
+
+    <section aria-labelledby="today-habits">
+      <div class="sec-head">
+        <h2 id="today-habits">Habits</h2>
+        {#if habits.length}
+          <button type="button" class="link" onclick={() => goTo('habits')}>All habits →</button>
+        {/if}
+      </div>
+      {#if habits.length === 0}
+        <button type="button" class="no-habits" onclick={addHabit}>
+          <span class="big">No habits yet.</span>
+          <span>Things you do every day, like reading or walking the dog, show up here to tick.</span>
+          <span class="cta">+ Add a habit</span>
+        </button>
+      {:else}
+        <div class="habits" role="group" aria-label="Today's habits">
+          {#each habits as h (h.id)}
+            {@const on = isCheckedToday(h)}
+            <button
+              type="button"
+              class="habit"
+              class:on
+              aria-pressed={on}
+              disabled={String(h.id).startsWith('temp-')}
+              onclick={() => toggle(h)}
+            >
+              {#if on}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10" /></svg>{/if}
+              {#if h.emoji}<span aria-hidden="true">{h.emoji}</span>{/if}
+              <span class="h-title">{h.title}</span>
+            </button>
+          {/each}
+        </div>
+      {/if}
+    </section>
+  {/if}
+</main>
+
+<TaskSheet bind:this={sheet} {today} onSave={save} onDelete={remove} onClose={() => {}} />
+
+<style>
+  .screen {
+    max-width: 520px;
+    margin: 0 auto;
+    min-height: 100dvh;
+    padding: calc(16px + env(safe-area-inset-top)) 20px calc(110px + env(safe-area-inset-bottom));
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .logout {
+    min-height: 48px;
+    padding: 0 12px;
+    border: 0;
+    background: none;
+    color: var(--muted);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    border-radius: 12px;
+  }
+  .kicker {
+    margin: 0;
+    font-size: 13px;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+  }
+  h1 {
+    margin: 4px 0 0;
+    font-size: 34px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.08;
+  }
+  .accent {
+    color: var(--headline);
+  }
+  .progress {
+    padding: 16px 18px;
+    border-radius: 22px;
+    background: var(--pink);
+    color: var(--on-pastel);
+  }
+  .progress.all {
+    background: var(--mint);
+  }
+  .progress.ghost {
+    height: 82px;
+    opacity: 0.6;
+  }
+  .p-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+  }
+  .p-title {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 700;
+  }
+  .p-line {
+    margin: 4px 0 0;
+    font-size: 14px;
+    font-weight: 500;
+  }
+  .count {
+    font-size: 24px;
+    font-weight: 700;
+  }
+  .of {
+    font-size: 16px;
+    opacity: 0.6;
+  }
+  .pieces {
+    display: grid;
+    grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+    gap: 5px;
+    margin-top: 10px;
+  }
+  .pieces span,
+  .bar {
+    height: 10px;
+    border-radius: 4px;
+    background: rgba(18, 18, 24, 0.18);
+  }
+  .pieces span.on {
+    background: var(--on-pastel);
+  }
+  .bar {
+    margin-top: 10px;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .bar span {
+    display: block;
+    height: 100%;
+    background: var(--on-pastel);
+    border-radius: 999px;
+    transition: width 0.3s ease;
+  }
+  section {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .progress {
+    display: block; /* not the flex column other sections use */
+  }
+  .sec-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  h2 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 600;
+  }
+  .link {
+    min-height: 48px;
+    padding: 0 4px;
+    border: 0;
+    background: none;
+    color: var(--link);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .move {
+    min-height: 48px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 12px;
+    background: var(--peach);
+    color: var(--on-pastel);
+    font: 700 13px var(--font-ui);
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .cleared {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--good);
+  }
+  .empty,
+  .no-habits {
+    padding: 20px;
+    border-radius: 22px;
+    color: var(--on-pastel);
+  }
+  .empty {
+    background: var(--blue);
+  }
+  .empty p {
+    margin: 4px 0 0;
+    font-size: 15px;
+    font-weight: 500;
+  }
+  .empty .big,
+  .no-habits .big {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 700;
+  }
+  .no-habits {
+    border: 0;
+    background: var(--mint);
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .no-habits .cta {
+    margin-top: 6px;
+    font-weight: 700;
+  }
+  .pill {
+    min-height: 48px;
+    padding: 0 18px;
+    border-radius: 14px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .pill.add {
+    border: 1.5px dashed var(--dash);
+    background: transparent;
+    color: var(--ink);
+  }
+  .habits {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .habit {
+    min-height: 48px;
+    max-width: 100%;
+    padding: 0 14px;
+    border-radius: 14px;
+    border: 1.5px dashed var(--dash);
+    background: transparent;
+    color: var(--ink);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s;
+  }
+  .habit.on {
+    border: 1.5px solid transparent;
+    background: var(--mint);
+    color: var(--on-pastel);
+    font-weight: 700;
+  }
+  .habit svg {
+    width: 16px;
+    height: 16px;
+    flex: none;
+    fill: none;
+    stroke: var(--on-pastel);
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .h-title {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .habit:disabled {
+    opacity: 0.6;
+  }
+  .error {
+    margin: 0;
+    padding: 12px 14px;
+    border-radius: 14px;
+    background: var(--peach);
+    color: var(--on-pastel);
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    justify-content: space-between;
+  }
+  .error button {
+    min-height: 48px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 10px;
+    background: var(--on-pastel);
+    color: #fff;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .bar span,
+    .habit {
+      transition: none;
+    }
+  }
+</style>

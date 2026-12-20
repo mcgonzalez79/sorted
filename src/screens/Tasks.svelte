@@ -160,7 +160,7 @@
     border-radius: 14px;
   }
   .seg button {
-    height: 40px;
+    height: 44px; /* with the 4px frame, a 48px+ touch target */
     padding: 0 14px;
     border: 0;
     border-radius: 10px;

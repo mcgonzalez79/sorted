@@ -4,7 +4,8 @@
   import { categoryOf } from '../lib/categories.js';
   import { dueLabel, isLate } from '../lib/dates.js';
 
-  let { task, today, checked = false, onToggle, onEdit, onDelete } = $props();
+  // `action` is an optional extra button at the end of the row (Today's "Move to today").
+  let { task, today, checked = false, onToggle, onEdit, onDelete, action } = $props();
 
   const SWIPE_DELETE = 110; // px to the left that counts as "delete"
   const TAP_SLOP = 8; // movement allowed before a tap becomes a drag
@@ -114,6 +115,11 @@
         </span>
       {/if}
     </button>
+    {#if action}
+      <!-- Only stops the row treating a press on the button as a tap or swipe. -->
+      <!-- svelte-ignore a11y_no_static_element_interactions -->
+      <span class="action" onpointerdown={(e) => e.stopPropagation()}>{@render action(task)}</span>
+    {/if}
   </div>
 </li>
 
@@ -243,6 +249,10 @@
     font: 700 11px var(--font-mono);
     letter-spacing: 0.02em;
     color: var(--on-pastel);
+  }
+  .action {
+    flex: none;
+    display: flex;
   }
   .due {
     font-size: 12px;
