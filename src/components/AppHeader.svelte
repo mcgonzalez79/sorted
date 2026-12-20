@@ -9,7 +9,7 @@
 </script>
 
 <header class="top">
-  <span class="corner"><Shapes tab={nav.tab} /></span>
+  <span class="corner" aria-hidden="true"><Shapes tab={nav.tab} /></span>
   <Logo size={26} />
   <button type="button" class="avatar" aria-label="Profile and settings" aria-haspopup="dialog" onclick={openProfile}>
     <span aria-hidden="true">{initialOf(profile.name)}</span>
@@ -23,24 +23,24 @@
     align-items: center;
     justify-content: space-between;
   }
-  /* The cluster tucks into the screen's top-right corner, cut off by the edges like a sticker. */
+  /* A small, soft cluster in the top-right corner, starting level with the top of the
+     logo. It sits behind everything on the screen (z-index -1), so cards and text stay on top. */
   .corner {
     position: absolute;
-    top: calc(-16px - env(safe-area-inset-top));
+    top: 4px;
     right: -20px;
-    width: 130px;
-    height: 104px;
+    width: 96px;
+    height: 76px;
     overflow: hidden;
-    display: flex;
-    justify-content: flex-end;
-    z-index: 0;
+    z-index: -1;
+    opacity: 0.75;
   }
   .corner :global(.shapes) {
-    margin: -8px -14px 0 0;
-  }
-  .top > :global(*:not(.corner)) {
-    position: relative;
-    z-index: 1;
+    transform: scale(0.7);
+    transform-origin: top right;
+    position: absolute;
+    top: 0;
+    right: 0;
   }
   .avatar {
     width: 44px;

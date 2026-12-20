@@ -110,3 +110,9 @@ textarea {
   white-space: nowrap;
   border: 0;
 }
+
+/* Each screen is its own layer, so the header's pastel shapes (z-index -1) sit
+   above the page background but behind the screen's cards and text. */
+main {
+  isolation: isolate;
+}
