@@ -8,21 +8,20 @@
   import { categoryOf } from '../lib/categories.js';
   import { shortDate } from '../lib/dates.js';
   import { groupItems, itemsOn, monthTag, weekStrip, whenLabel } from '../lib/planner.js';
-  import { goTo } from '../lib/tab.svelte.js';
   import { tasks, loadTasks, addTask, updateTask, deleteTask } from '../lib/tasks.svelte.js';
   import { showToast } from '../lib/toast.svelte.js';
 
   let { today } = $props();
   let picked = $state(null); // a day picked in the strip, or null for the full list
-  let closed = $state({}); // group key -> folded
+  let closed = $state({ nodate: true }); // group key -> folded (No date starts folded)
   let sheet;
 
   const day = $derived(picked && picked !== today ? picked : null);
   const strip = $derived(weekStrip(today, tasks.items));
   const groups = $derived(groupItems(tasks.items, today));
   const dayItems = $derived(day ? itemsOn(tasks.items, day) : []);
-  const anyDated = $derived(groups.some((g) => g.items.length > 0));
-  const undated = $derived(tasks.items.filter((t) => !t.due_date && !t.is_habit && !t.done_at).length);
+  const anyDated = $derived(groups.some((g) => !g.undated && g.items.length > 0));
+  const shownGroups = $derived(anyDated ? groups : groups.filter((g) => g.undated));
 
   function pick(iso) {
     picked = iso === today || iso === picked ? null : iso;
@@ -117,14 +116,15 @@
         <button type="button" class="pill" onclick={() => (picked = null)}>Show everything</button>
       </div>
     </section>
-  {:else if !anyDated}
-    <div class="empty">
-      <p class="big">Your week is wide open.</p>
-      <p>Give a task a due date and it lands here.</p>
-      <button type="button" class="pill add solid" onclick={() => sheet.open(null, { due_date: today })}>+ Add a task</button>
-    </div>
   {:else}
-    {#each groups as g (g.key)}
+    {#if !anyDated}
+      <div class="empty">
+        <p class="big">Your week is wide open.</p>
+        <p>Give a task a due date and it lands here.</p>
+        <button type="button" class="pill add solid" onclick={() => sheet.open(null, { due_date: today })}>+ Add a task</button>
+      </div>
+    {/if}
+    {#each shownGroups as g (g.key)}
       {@const open = !closed[g.key]}
       <section class="group">
         <button
@@ -135,7 +135,7 @@
         >
           <h2>{g.name}</h2>
           <span class="mono sub">{g.sub}</span>
-          <span class="tag mono" style:background={g.late ? 'var(--peach)' : 'var(--lavender)'}>{g.items.length}</span>
+          <span class="tag mono" style:background={g.late ? 'var(--peach)' : g.undated ? 'var(--butter)' : 'var(--lavender)'}>{g.items.length}</span>
           <span class="arrow" aria-hidden="true">{open ? '▾' : '▸'}</span>
         </button>
         {#if open}
@@ -149,14 +149,9 @@
         {/if}
       </section>
     {/each}
-    <p class="done mono">THAT’S EVERYTHING. FUTURE YOU SAYS THANKS.</p>
+    {#if anyDated}<p class="done mono">THAT’S EVERYTHING. FUTURE YOU SAYS THANKS.</p>{/if}
   {/if}
 
-  {#if undated > 0 && !(tasks.loading && tasks.items.length === 0)}
-    <button type="button" class="undated" onclick={() => goTo('tasks')}>
-      {undated === 1 ? '1 task has' : `${undated} tasks have`} no date. See {undated === 1 ? 'it' : 'them'} in Tasks ›
-    </button>
-  {/if}
 </main>
 
 <TaskSheet bind:this={sheet} {today} onSave={save} onDelete={remove} onClose={() => {}} />
@@ -404,18 +399,6 @@
     margin-top: 14px;
     background: var(--on-pastel);
     color: #fff;
-  }
-  .undated {
-    align-self: center;
-    min-height: 44px;
-    padding: 0 12px;
-    border: 0;
-    border-radius: 12px;
-    background: none;
-    color: var(--link);
-    font-size: 14px;
-    font-weight: 600;
-    cursor: pointer;
   }
   .ghost {
     height: 64px;

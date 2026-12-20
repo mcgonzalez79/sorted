@@ -55,6 +55,7 @@ export function weekStrip(start, items) {
 
 /** Label in the left column of a Planner row. */
 export function whenLabel(iso, today) {
+  if (!iso) return 'NO DATE';
   const diff = daysFrom(today, iso);
   const d = fromIso(iso);
   if (diff === 0 || diff === 1) return 'ANYTIME';
@@ -67,9 +68,12 @@ export function whenLabel(iso, today) {
 const byDue = (a, b) =>
   a.due_date === b.due_date ? (a.created_at || '').localeCompare(b.created_at || '') : a.due_date < b.due_date ? -1 : 1;
 
+const byNewest = (a, b) => (b.created_at || '').localeCompare(a.created_at || '');
+
 /**
  * Group the Planner's items: Overdue, Today, Tomorrow, This week (the five
- * days after tomorrow) and Later. Empty groups are left out, except Today.
+ * days after tomorrow), Later, and No date (open tasks without a due date,
+ * so they can be given one). Empty groups are left out, except Today.
  */
 export function groupItems(items, today) {
   const tomorrow = addDays(today, 1);
@@ -86,6 +90,13 @@ export function groupItems(items, today) {
       items: list.filter((t) => t.due_date > tomorrow && t.due_date <= weekEnd),
     },
     { key: 'later', name: 'Later', sub: '', items: list.filter((t) => t.due_date > weekEnd) },
+    {
+      key: 'nodate',
+      name: 'No date',
+      sub: 'TAP ONE TO GIVE IT A DAY',
+      undated: true,
+      items: items.filter((t) => !t.due_date && !t.is_habit && !t.done_at).sort(byNewest),
+    },
   ];
   return groups.filter((g) => g.items.length > 0 || g.key === 'today');
 }

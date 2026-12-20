@@ -25,6 +25,16 @@ test('groupItems sorts tasks into the five groups', () => {
   assert.deepEqual(g.tomorrow, ['2026-12-20']);
   assert.deepEqual(g.week, ['2026-12-21', '2026-12-25']);
   assert.deepEqual(g.later, ['2026-12-26', '2027-01-06']);
+  assert.equal(g.nodate.length, 1);
+});
+
+test('No date group holds open, undated, non-every-day tasks, last', () => {
+  const items = [task(null), task(null, { is_habit: true }), task(null, { done_at: 'x' }), task('2026-12-19')];
+  const groups = groupItems(items, today);
+  const last = groups.at(-1);
+  assert.equal(last.key, 'nodate');
+  assert.equal(last.items.length, 1);
+  assert.equal(whenLabel(null, today), 'NO DATE');
 });
 
 test('groupItems keeps an empty Today and drops other empty groups', () => {
