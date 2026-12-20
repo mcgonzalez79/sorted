@@ -1,0 +1,49 @@
+<script>
+  // A small cluster of login-style pastel shapes: a back shape, a dot, and the tab's own
+  // pastel in front. Used in the header corner and in empty states. Decoration only.
+  import { shapesFor } from '../lib/shapes.js';
+
+  let { tab } = $props();
+  const c = $derived(shapesFor(tab));
+</script>
+
+<span class="shapes" aria-hidden="true">
+  <span class="back" style:background={c[1]}></span>
+  <span class="dot" style:background={c[2]}></span>
+  <span class="front" style:background={c[0]}></span>
+</span>
+
+<style>
+  .shapes {
+    position: relative;
+    display: block;
+    width: 120px;
+    height: 96px;
+    pointer-events: none;
+  }
+  .shapes span {
+    position: absolute;
+    border-radius: 18px;
+  }
+  .back {
+    left: 0;
+    top: 8px;
+    width: 76px;
+    height: 48px;
+    transform: rotate(-10deg);
+  }
+  .dot {
+    left: 80px;
+    top: 0;
+    width: 38px;
+    height: 38px;
+    border-radius: 50% !important;
+  }
+  .front {
+    left: 34px;
+    top: 38px;
+    width: 80px;
+    height: 52px;
+    transform: rotate(8deg);
+  }
+</style>

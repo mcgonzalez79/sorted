@@ -1,7 +1,9 @@
 <script>
   // Bottom sheet for adding or editing a task (the "New task" sheet in the Style 1 design).
-  import { CATEGORIES, EMOJI } from '../lib/categories.js';
+  import EmojiPicker from './EmojiPicker.svelte';
+  import { CATEGORIES } from '../lib/categories.js';
   import { addDays, shortDate } from '../lib/dates.js';
+  import { quickRow, readRecent, saveRecent, pushRecent } from '../lib/emoji.js';
 
   let { today, onSave, onDelete, onClose } = $props();
 
@@ -17,9 +19,15 @@
   let emoji = $state(null);
   let saving = $state(false);
   let showError = $state(false);
+  let recent = $state([]); // recently used emoji, newest first (kept on the phone)
+  let picker;
 
   const tomorrow = $derived(addDays(today, 1));
   const picked = $derived(!daily && due && due !== today && due !== tomorrow);
+  // The quick row: recent emoji first. It's worked out when the sheet opens (and when the
+  // big picker returns one) so tapping an emoji in the row doesn't reshuffle it.
+  let row = $state([]);
+  const QUICK = 5; // five emoji plus "More" fit one line on a phone
 
   /** Open the sheet: pass a task to edit it, or starting values for a new one. */
   export function open(task = null, start = {}) {
@@ -33,6 +41,8 @@
     emoji = src.emoji ?? null;
     saving = false;
     showError = false;
+    recent = readRecent();
+    row = quickRow(recent, emoji, QUICK);
     dialog.showModal();
     // Focus the title for a new task; for an edit, leave the keyboard down until they tap.
     if (!task) titleInput.focus();
@@ -51,6 +61,7 @@
     }
     saving = true;
     const fields = { title, description, due_date: daily ? null : due, is_habit: daily, category, emoji };
+    if (emoji) saveRecent(pushRecent(recent, emoji));
     close();
     await onSave(editing, fields);
     saving = false;
@@ -74,6 +85,11 @@
     }
     dateInput.focus();
     dateInput.click();
+  }
+
+  function fromPicker(e) {
+    emoji = e;
+    if (e && !row.includes(e)) row = quickRow(recent, e, QUICK);
   }
 
   // Tapping the dimmed area above the sheet closes it.
@@ -158,7 +174,7 @@
     <fieldset>
       <legend class="label">Emoji</legend>
       <div class="emoji-row">
-        {#each EMOJI as e (e)}
+        {#each row as e (e)}
           <button
             type="button"
             class="emoji"
@@ -167,6 +183,10 @@
             onclick={() => (emoji = emoji === e ? null : e)}>{e}</button
           >
         {/each}
+        <button type="button" class="emoji more" aria-haspopup="dialog" onclick={() => picker.open(recent, emoji)}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" /></svg>
+          More
+        </button>
       </div>
     </fieldset>
 
@@ -176,6 +196,8 @@
     {/if}
   </form>
 </dialog>
+
+<EmojiPicker bind:this={picker} onPick={fromPicker} />
 
 <style>
   dialog {
@@ -303,7 +325,7 @@
     gap: 8px;
   }
   .chip {
-    min-height: 44px;
+    min-height: 48px;
     padding: 0 14px;
     border-radius: 12px;
     border: 1.5px solid var(--line);
@@ -339,14 +361,8 @@
   }
   .emoji-row {
     display: flex;
+    flex-wrap: wrap;
     gap: 6px;
-    overflow-x: auto;
-    margin: 0 -20px;
-    padding: 2px 20px 4px;
-    scrollbar-width: none;
-  }
-  .emoji-row::-webkit-scrollbar {
-    display: none;
   }
   .emoji {
     flex: none;
@@ -363,6 +379,23 @@
   .emoji[aria-pressed='true'] {
     border: 2px solid var(--ink);
     background: var(--butter);
+  }
+  .more {
+    width: auto;
+    padding: 0 14px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .more svg {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.2;
+    stroke-linecap: round;
   }
   .save {
     background: var(--blue);

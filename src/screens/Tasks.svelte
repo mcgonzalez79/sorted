@@ -3,6 +3,7 @@
   import AppHeader from '../components/AppHeader.svelte';
   import TaskRow from '../components/TaskRow.svelte';
   import TaskSheet from '../components/TaskSheet.svelte';
+  import EmptyState from '../components/EmptyState.svelte';
   import { CATEGORIES } from '../lib/categories.js';
   import { filterTasks, sortTasks } from '../lib/sortTasks.js';
   import { tasks, isCheckedToday, loadTasks, addTask, updateTask, toggleDone, deleteTask } from '../lib/tasks.svelte.js';
@@ -99,18 +100,13 @@
       {#each [1, 2, 3] as n (n)}<li class="ghost card"></li>{/each}
     </ul>
   {:else if visible.length === 0}
-    <div class="empty" class:done={status === 'done'}>
-      {#if status === 'done'}
-        <p class="big">Nothing finished yet.</p>
-        <p>Tick a task off and it lands here.</p>
-      {:else if tasks.items.length === 0 || category === 'all'}
-        <p class="big">Nothing on your plate.</p>
-        <p>Add something you want to get done.</p>
-      {:else}
-        <p class="big">All clear in {chips.find((c) => c.key === category).label}.</p>
-        <p>Nothing to do here right now.</p>
-      {/if}
-    </div>
+    {#if status === 'done'}
+      <EmptyState tab="habits" title="Nothing finished yet." line="Tick a task off and it lands here." />
+    {:else if tasks.items.length === 0 || category === 'all'}
+      <EmptyState tab="tasks" title="Nothing on your plate!" line="Add something you want to get done." />
+    {:else}
+      <EmptyState tab="tasks" title="All clear in {chips.find((c) => c.key === category).label}." line="Nothing to do here right now." />
+    {/if}
   {:else}
     <ul class="list">
       {#each visible as task (task.id)}
@@ -160,7 +156,7 @@
     border-radius: 14px;
   }
   .seg button {
-    height: 40px;
+    height: 44px; /* with the 4px frame, a 48px+ touch target */
     padding: 0 14px;
     border: 0;
     border-radius: 10px;
@@ -247,26 +243,6 @@
     border-radius: 18px;
     opacity: 0.6;
     list-style: none;
-  }
-  .empty {
-    margin-top: 6px;
-    padding: 24px 20px;
-    border-radius: 22px;
-    background: var(--blue);
-    color: var(--on-pastel);
-  }
-  .empty.done {
-    background: var(--mint);
-  }
-  .empty p {
-    margin: 4px 0 0;
-    font-size: 15px;
-    font-weight: 500;
-  }
-  .empty .big {
-    margin: 0;
-    font-size: 22px;
-    font-weight: 700;
   }
   .hint {
     margin: 4px 0 0;

@@ -10,6 +10,8 @@
   import Tasks from './Tasks.svelte';
   import Planner from './Planner.svelte';
   import Habits from './Habits.svelte';
+  import Today from './Today.svelte';
+  import Me from './Me.svelte';
   import { msUntilMidnight } from '../lib/habits.js';
   import { isoDay } from '../lib/dates.js';
   import { nav } from '../lib/tab.svelte.js';
@@ -60,12 +62,16 @@
   });
 </script>
 
-{#if nav.tab === 'planner'}
+{#if nav.tab === 'tasks'}
+  <Tasks {today} />
+{:else if nav.tab === 'planner'}
   <Planner {today} />
 {:else if nav.tab === 'habits'}
   <Habits {today} />
+{:else if nav.tab === 'me'}
+  <Me />
 {:else}
-  <Tasks {today} />
+  <Today {today} />
 {/if}
 
 <Toast {today} />

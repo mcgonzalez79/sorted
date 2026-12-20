@@ -8,5 +8,3 @@ export const CATEGORIES = [
 
 export const categoryOf = (key) => CATEGORIES.find((c) => c.key === key) || null;
 
-// Emoji a kid can stick on a task. Kept short so it fits one scrolling row.
-export const EMOJI = ['📚', '✏️', '🧪', '🎨', '🎵', '⚽', '🎮', '🧹', '🐶', '🛒', '🎂', '💡', '🧺', '🦷', '💪', '⭐'];

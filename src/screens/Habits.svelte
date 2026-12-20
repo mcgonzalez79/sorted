@@ -5,6 +5,7 @@
   // come in milestone 8; XP in milestone 6.
   import AppHeader from '../components/AppHeader.svelte';
   import TaskSheet from '../components/TaskSheet.svelte';
+  import EmptyState from '../components/EmptyState.svelte';
   import { categoryOf } from '../lib/categories.js';
   import { RING, habitList, habitProgress } from '../lib/habits.js';
   import { tasks, loadTasks, addTask, updateTask, toggleDone, deleteTask } from '../lib/tasks.svelte.js';
@@ -56,11 +57,9 @@
   {#if tasks.loading && tasks.items.length === 0}
     <div class="hero ghost card" aria-busy="true" aria-label="Loading habits"></div>
   {:else if habits.length === 0}
-    <div class="empty">
-      <p class="big">No habits yet.</p>
-      <p>Things you do every day, like brushing teeth or reading, go here. Tick them off and they come back fresh tomorrow.</p>
+    <EmptyState tab="habits" title="No habits yet." line="Things you do every day, like brushing teeth or reading, go here. Tick them off and they come back fresh tomorrow.">
       <button type="button" class="pill solid" onclick={addHabit}>+ Add a habit</button>
-    </div>
+    </EmptyState>
   {:else}
     <section class="hero" class:all={p.allDone} aria-label="Today's progress">
       <svg class="ring" viewBox="0 0 84 84" role="img" aria-label="{p.done} of {p.total} habits done">
@@ -315,30 +314,14 @@
     color: var(--on-pastel);
   }
   .pill.solid {
-    margin-top: 14px;
-    background: var(--on-pastel);
-    color: #fff;
+    border: 0;
+    background: var(--mint);
+    color: var(--on-pastel);
   }
   .hint {
     margin: 0;
     font-size: 13px;
     color: var(--muted);
-  }
-  .empty {
-    padding: 24px 20px;
-    border-radius: 22px;
-    background: var(--mint);
-    color: var(--on-pastel);
-  }
-  .empty p {
-    margin: 4px 0 0;
-    font-size: 15px;
-    font-weight: 500;
-  }
-  .empty .big {
-    margin: 0;
-    font-size: 22px;
-    font-weight: 700;
   }
   .error {
     margin: 0;
