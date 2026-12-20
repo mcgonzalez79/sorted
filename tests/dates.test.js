@@ -59,3 +59,12 @@ test('category filter', () => {
   const school = filterTasks(items, { status: 'todo', category: 'school' });
   assert.deepEqual(school.map((t) => t.id).sort(), ['a', 'c']);
 });
+
+test('every-day tasks stay in To do even if they have a done_at', () => {
+  const list = [
+    { id: 'h', is_habit: true, due_date: null, category: 'me', done_at: '2026-12-01T00:00:00Z' },
+    { id: 't', is_habit: false, due_date: null, category: 'me', done_at: null },
+  ];
+  assert.deepEqual(filterTasks(list, { status: 'todo', category: 'all' }).map((t) => t.id), ['h', 't']);
+  assert.deepEqual(filterTasks(list, { status: 'done', category: 'all' }).map((t) => t.id), []);
+});

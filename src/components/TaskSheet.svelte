@@ -12,13 +12,14 @@
   let title = $state('');
   let description = $state('');
   let due = $state(null);
+  let daily = $state(false); // "Every day": the task comes back each morning
   let category = $state(null);
   let emoji = $state(null);
   let saving = $state(false);
   let showError = $state(false);
 
   const tomorrow = $derived(addDays(today, 1));
-  const picked = $derived(due && due !== today && due !== tomorrow);
+  const picked = $derived(!daily && due && due !== today && due !== tomorrow);
 
   /** Open the sheet: pass a task to edit it, or starting values for a new one. */
   export function open(task = null, start = {}) {
@@ -26,7 +27,8 @@
     const src = task || start;
     title = src.title || '';
     description = src.description || '';
-    due = src.due_date ?? null;
+    daily = !!src.is_habit;
+    due = daily ? null : (src.due_date ?? null);
     category = src.category ?? null;
     emoji = src.emoji ?? null;
     saving = false;
@@ -48,7 +50,7 @@
       return;
     }
     saving = true;
-    const fields = { title, description, due_date: due, category, emoji };
+    const fields = { title, description, due_date: daily ? null : due, is_habit: daily, category, emoji };
     close();
     await onSave(editing, fields);
     saving = false;
@@ -64,6 +66,7 @@
     if (dateInput.showPicker) {
       try {
         dateInput.showPicker();
+        daily = false;
         return;
       } catch {
         /* fall through to focus */
@@ -112,8 +115,9 @@
     <fieldset>
       <legend class="label">Due</legend>
       <div class="chips">
-        <button type="button" class="chip" aria-pressed={due === today} onclick={() => (due = due === today ? null : today)}>Today</button>
-        <button type="button" class="chip" aria-pressed={due === tomorrow} onclick={() => (due = due === tomorrow ? null : tomorrow)}>Tomorrow</button>
+        <button type="button" class="chip daily" aria-pressed={daily} onclick={() => ((daily = true), (due = null))}>Every day</button>
+        <button type="button" class="chip" aria-pressed={!daily && due === today} onclick={() => ((daily = false), (due = today))}>Today</button>
+        <button type="button" class="chip" aria-pressed={!daily && due === tomorrow} onclick={() => ((daily = false), (due = tomorrow))}>Tomorrow</button>
         <span class="date-wrap">
           <button type="button" class="chip" aria-pressed={!!picked} onclick={pickDate}>
             {picked ? shortDate(due) : 'Pick a date'}
@@ -125,13 +129,15 @@
             aria-label="Due date"
             bind:this={dateInput}
             value={due || ''}
-            onchange={(e) => (due = e.currentTarget.value || null)}
+            onchange={(e) => {
+              due = e.currentTarget.value || null;
+              if (due) daily = false;
+            }}
           />
         </span>
-        {#if due}
-          <button type="button" class="chip clear" onclick={() => (due = null)}>No date</button>
-        {/if}
+        <button type="button" class="chip" aria-pressed={!daily && !due} onclick={() => ((daily = false), (due = null))}>No date</button>
       </div>
+      {#if daily}<p class="note">Shows up fresh every morning, ready to tick again.</p>{/if}
     </fieldset>
 
     <fieldset>
@@ -311,9 +317,13 @@
     background: var(--on, var(--lavender));
     color: var(--on-pastel);
   }
-  .chip.clear {
+  .chip.daily[aria-pressed='true'] {
+    background: var(--mint);
+  }
+  .note {
+    margin: 8px 0 0;
+    font-size: 13px;
     color: var(--muted);
-    border-style: dashed;
   }
   .date-wrap {
     position: relative;

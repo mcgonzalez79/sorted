@@ -4,7 +4,7 @@
   import { categoryOf } from '../lib/categories.js';
   import { dueLabel, isLate } from '../lib/dates.js';
 
-  let { task, today, onToggle, onEdit, onDelete } = $props();
+  let { task, today, checked = false, onToggle, onEdit, onDelete } = $props();
 
   const SWIPE_DELETE = 110; // px to the left that counts as "delete"
   const TAP_SLOP = 8; // movement allowed before a tap becomes a drag
@@ -15,8 +15,9 @@
   let start = null;
 
   const pending = $derived(String(task.id).startsWith('temp-'));
-  const done = $derived(!!task.done_at);
-  const late = $derived(!done && isLate(task.due_date, today));
+  // An every-day task counts as done once it's ticked today; it unticks itself tomorrow.
+  const done = $derived(task.is_habit ? checked : !!task.done_at);
+  const late = $derived(!done && !task.is_habit && isLate(task.due_date, today));
   const cat = $derived(categoryOf(task.category));
   const due = $derived(dueLabel(task.due_date, today));
 
@@ -104,10 +105,11 @@
       <span class="title" class:done>
         {#if task.emoji}<span class="emoji" aria-hidden="true">{task.emoji}</span>{/if}{task.title}
       </span>
-      {#if cat || late || due}
+      {#if cat || late || due || task.is_habit}
         <span class="meta">
           {#if cat}<span class="tag" style:background={cat.color}>{cat.label.toUpperCase()}</span>{/if}
           {#if late}<span class="tag" style:background="var(--peach)">LATE</span>{/if}
+          {#if task.is_habit}<span class="tag" style:background="var(--mint)">EVERY DAY</span>{/if}
           {#if due}<span class="due mono">{due}</span>{/if}
         </span>
       {/if}

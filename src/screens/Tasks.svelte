@@ -9,7 +9,7 @@
   import { CATEGORIES } from '../lib/categories.js';
   import { isoDay } from '../lib/dates.js';
   import { filterTasks, sortTasks } from '../lib/sortTasks.js';
-  import { tasks, loadTasks, addTask, updateTask, toggleDone, deleteTask, restoreTask, clearTasks } from '../lib/tasks.svelte.js';
+  import { tasks, isCheckedToday, loadTasks, addTask, updateTask, toggleDone, deleteTask, restoreTask, clearTasks } from '../lib/tasks.svelte.js';
 
   let today = $state(isoDay());
   let status = $state('todo');
@@ -21,19 +21,20 @@
   let toast = $state(null); // { text, undo? }
   let toastTimer;
 
-  const left = $derived(tasks.items.filter((t) => !t.done_at).length);
+  const isDone = (t) => (t.is_habit ? isCheckedToday(t) : !!t.done_at);
+  const left = $derived(tasks.items.filter((t) => !isDone(t)).length);
   const doneCount = $derived(tasks.items.length - left);
   const visible = $derived(sortTasks(filterTasks(tasks.items, { status, category }), status === 'done'));
 
   const chips = [{ key: 'all', label: 'All', color: 'var(--butter)' }, ...CATEGORIES];
 
   onMount(() => {
-    loadTasks();
+    loadTasks(today);
     // Coming back to the app (or past midnight): refresh "today" and the list.
     const wake = () => {
       if (document.visibilityState !== 'visible') return;
       today = isoDay();
-      loadTasks();
+      loadTasks(today);
     };
     document.addEventListener('visibilitychange', wake);
     return () => {
@@ -76,21 +77,21 @@
   }
 
   async function toggle(task) {
-    const finishing = !task.done_at;
-    await toggleDone(task);
+    const finishing = !isDone(task);
+    await toggleDone(task, today);
     if (finishing && !tasks.error) showToast({ text: 'NICE WORK' }, 1600);
   }
 
   async function remove(task) {
-    const row = await deleteTask(task.id);
-    if (row) showToast({ text: 'Task deleted', undo: row }, 5000);
+    const deleted = await deleteTask(task.id);
+    if (deleted) showToast({ text: 'Task deleted', undo: deleted }, 5000);
   }
 
   async function undo() {
-    const row = toast?.undo;
+    const deleted = toast?.undo;
     clearTimeout(toastTimer);
     toast = null;
-    if (row) await restoreTask(row);
+    if (deleted) await restoreTask(deleted, today);
   }
 </script>
 
@@ -128,7 +129,7 @@
   {#if tasks.error}
     <p class="error" role="alert">
       {tasks.error}
-      <button type="button" onclick={() => ((tasks.error = ''), loadTasks())}>Retry</button>
+      <button type="button" onclick={() => ((tasks.error = ''), loadTasks(today))}>Retry</button>
     </p>
   {/if}
 
@@ -152,7 +153,7 @@
   {:else}
     <ul class="list">
       {#each visible as task (task.id)}
-        <TaskRow {task} {today} onToggle={toggle} onEdit={(t) => sheet.open(t)} onDelete={remove} />
+        <TaskRow {task} {today} checked={tasks.checkedToday.includes(task.id)} onToggle={toggle} onEdit={(t) => sheet.open(t)} onDelete={remove} />
       {/each}
     </ul>
     {#if status === 'todo'}

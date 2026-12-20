@@ -16,9 +16,13 @@ export function sortTasks(items, showDone) {
   });
 }
 
-/** Filter by status ("todo" or "done") and category key ("all" for every category). */
+/**
+ * Filter by status ("todo" or "done") and category key ("all" for every category).
+ * Every-day tasks always stay in To do (ticked or not), since they come back tomorrow.
+ */
 export function filterTasks(items, { status, category }) {
-  return items.filter(
-    (t) => !!t.done_at === (status === 'done') && (category === 'all' || t.category === category),
-  );
+  return items.filter((t) => {
+    const inDone = !t.is_habit && !!t.done_at;
+    return inDone === (status === 'done') && (category === 'all' || t.category === category);
+  });
 }
