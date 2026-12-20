@@ -1,0 +1,88 @@
+/* Sorted · Style 1 "Pastel Grotesk" design tokens.
+   Light is the default; dark applies with [data-theme="dark"] on <html>.
+   Pastels stay the same in both modes and always take dark text (--on-pastel). */
+
+:root {
+  /* Fonts */
+  --font-ui: 'Space Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-logo: 'Bricolage Grotesque', var(--font-ui);
+
+  /* Pastels (one per section) */
+  --pink: #ffb3c7;     /* Today */
+  --blue: #a8c8ff;     /* Tasks, School */
+  --lavender: #c9b6ff; /* Planner, XP */
+  --mint: #a6ebc9;     /* Habits, done */
+  --butter: #ffe08a;   /* Streak, Me */
+  --peach: #ffc6a5;    /* Late, Home */
+  --on-pastel: #121218;
+
+  /* Shape and spacing */
+  --radius-sm: 9px;
+  --radius: 16px;
+  --radius-lg: 22px;
+  --touch: 48px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+
+  /* Light mode */
+  --bg: #f6f4ff;
+  --card: #ffffff;
+  --card-shadow: 0 2px 0 #e6e1f7;
+  --line: #e6e1f7;
+  --ink: #1c1b29;
+  --muted: #5e5a80;
+  --headline: #d63a50;
+  --link: #2563eb;
+  --good: #15803d;
+  --late: #e07a45;
+  --danger: #b42318;
+  --button: #1c1b29;
+  --button-ink: #ffffff;
+  --focus: #7c3aed;
+  --nav: #ffffff;
+  --nav-shadow: 0 6px 24px rgba(35, 32, 74, 0.1);
+  --icon-today: #d63a50;
+  --icon-tasks: #2563eb;
+  --icon-planner: #7c3aed;
+  --icon-habits: #15803d;
+  --icon-me: #b45309;
+  --logo-ink: #23204a;
+  --logo-circle: #ffffff;
+  --logo-check: #23204a;
+
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  --bg: #1c1c26;
+  --card: #2a2a38;
+  --card-shadow: none;
+  --line: #3a3a4c;
+  --ink: #f4f4f8;
+  --muted: #a3a3b8;
+  --headline: #ffb3c7;
+  --link: #a8c8ff;
+  --good: #a6ebc9;
+  --late: #ffc6a5;
+  --danger: #ffb3c7;
+  --button: #a6ebc9;
+  --button-ink: #121218;
+  --focus: #c9b6ff;
+  --nav: #2a2a38;
+  --nav-shadow: none;
+  --icon-today: #ffb3c7;
+  --icon-tasks: #a8c8ff;
+  --icon-planner: #c9b6ff;
+  --icon-habits: #a6ebc9;
+  --icon-me: #ffe08a;
+  --logo-ink: #f6f4ff;
+  --logo-circle: #a6ebc9;
+  --logo-check: #121218;
+
+  color-scheme: dark;
+}
