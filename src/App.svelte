@@ -1,14 +1,14 @@
 <script>
   import { auth } from './lib/auth.svelte.js';
   import Login from './screens/Login.svelte';
-  import Tasks from './screens/Tasks.svelte';
+  import Home from './screens/Home.svelte';
 </script>
 
 {#if !auth.ready}
   <div class="splash" aria-busy="true" aria-label="Loading Sorted"></div>
 {:else if auth.session}
   {#key auth.session.user.id}
-    <Tasks />
+    <Home />
   {/key}
 {:else}
   <Login />

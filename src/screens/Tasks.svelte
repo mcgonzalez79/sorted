@@ -1,25 +1,19 @@
 <script>
-  // Tasks tab (milestone 2). Until the tab bar arrives in milestone 5, this is
-  // the screen you land on after logging in.
-  import { onMount } from 'svelte';
+  // Tasks tab (milestone 2). Home.svelte loads the tasks and keeps `today` current.
   import Logo from '../components/Logo.svelte';
   import TaskRow from '../components/TaskRow.svelte';
   import TaskSheet from '../components/TaskSheet.svelte';
   import { logOut } from '../lib/auth.svelte.js';
   import { CATEGORIES } from '../lib/categories.js';
-  import { isoDay } from '../lib/dates.js';
   import { filterTasks, sortTasks } from '../lib/sortTasks.js';
-  import { tasks, isCheckedToday, loadTasks, addTask, updateTask, toggleDone, deleteTask, restoreTask, clearTasks } from '../lib/tasks.svelte.js';
+  import { tasks, isCheckedToday, loadTasks, addTask, updateTask, toggleDone, deleteTask } from '../lib/tasks.svelte.js';
+  import { showToast } from '../lib/toast.svelte.js';
 
-  let today = $state(isoDay());
+  let { today } = $props();
   let status = $state('todo');
   let category = $state('all');
   let draft = $state('');
   let sheet;
-
-  // Toast at the bottom: either "Deleted · Undo" or a quick cheer.
-  let toast = $state(null); // { text, undo? }
-  let toastTimer;
 
   const isDone = (t) => (t.is_habit ? isCheckedToday(t) : !!t.done_at);
   const left = $derived(tasks.items.filter((t) => !isDone(t)).length);
@@ -27,28 +21,6 @@
   const visible = $derived(sortTasks(filterTasks(tasks.items, { status, category }), status === 'done'));
 
   const chips = [{ key: 'all', label: 'All', color: 'var(--butter)' }, ...CATEGORIES];
-
-  onMount(() => {
-    loadTasks(today);
-    // Coming back to the app (or past midnight): refresh "today" and the list.
-    const wake = () => {
-      if (document.visibilityState !== 'visible') return;
-      today = isoDay();
-      loadTasks(today);
-    };
-    document.addEventListener('visibilitychange', wake);
-    return () => {
-      document.removeEventListener('visibilitychange', wake);
-      clearTimeout(toastTimer);
-      clearTasks();
-    };
-  });
-
-  function showToast(t, ms) {
-    clearTimeout(toastTimer);
-    toast = t;
-    toastTimer = setTimeout(() => (toast = null), ms);
-  }
 
   async function quickAdd(e) {
     e.preventDefault();
@@ -85,13 +57,6 @@
   async function remove(task) {
     const deleted = await deleteTask(task.id);
     if (deleted) showToast({ text: 'Task deleted', undo: deleted }, 5000);
-  }
-
-  async function undo() {
-    const deleted = toast?.undo;
-    clearTimeout(toastTimer);
-    toast = null;
-    if (deleted) await restoreTask(deleted, today);
   }
 </script>
 
@@ -161,13 +126,6 @@
     {/if}
   {/if}
 </main>
-
-{#if toast}
-  <div class="toast mono" role="status">
-    <span>{toast.text}</span>
-    {#if toast.undo}<button type="button" onclick={undo}>Undo</button>{/if}
-  </div>
-{/if}
 
 <TaskSheet bind:this={sheet} {today} onSave={save} onDelete={remove} onClose={() => {}} />
 
@@ -356,45 +314,6 @@
     background: var(--on-pastel);
     color: #fff;
     font-weight: 700;
-    cursor: pointer;
-  }
-  .toast {
-    position: fixed;
-    left: 50%;
-    transform: translateX(-50%);
-    bottom: calc(24px + env(safe-area-inset-bottom));
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    padding: 6px 6px 6px 20px;
-    min-height: 48px;
-    border-radius: 14px;
-    background: var(--ink);
-    color: var(--bg);
-    font-size: 14px;
-    font-weight: 700;
-    white-space: nowrap;
-    z-index: 5;
-  }
-  .toast:not(:has(button)) {
-    padding-right: 20px;
-  }
-  :global([data-theme='dark']) .toast {
-    background: var(--mint);
-    color: var(--on-pastel);
-  }
-  :global([data-theme='dark']) .toast button {
-    background: var(--on-pastel);
-    color: var(--mint);
-  }
-  .toast button {
-    min-height: 40px;
-    padding: 0 14px;
-    border: 0;
-    border-radius: 10px;
-    background: var(--butter);
-    color: var(--on-pastel);
-    font: 700 14px var(--font-mono);
     cursor: pointer;
   }
 </style>
