@@ -34,6 +34,7 @@
   --card: #ffffff;
   --card-shadow: 0 2px 0 #e6e1f7;
   --line: #e6e1f7;
+  --dash: #8f8aae;
   --ink: #1c1b29;
   --muted: #5e5a80;
   --headline: #d63a50;
@@ -63,6 +64,7 @@
   --card: #2a2a38;
   --card-shadow: none;
   --line: #3a3a4c;
+  --dash: #6a6a82;
   --ink: #f4f4f8;
   --muted: #a3a3b8;
   --headline: #ffb3c7;

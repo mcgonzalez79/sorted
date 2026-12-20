@@ -1,0 +1,82 @@
+<script>
+  // Bottom tab bar, styled as in the Style 1 design. For now it holds the tabs
+  // that exist (Tasks, Planner); Today, Habits and Me join in later milestones.
+  import { nav, goTo } from '../lib/tab.svelte.js';
+
+  const TABS = [
+    { key: 'tasks', label: 'Tasks', color: 'var(--blue)', icon: 'var(--icon-tasks)' },
+    { key: 'planner', label: 'Planner', color: 'var(--lavender)', icon: 'var(--icon-planner)' },
+  ];
+</script>
+
+<nav aria-label="Main">
+  {#each TABS as t (t.key)}
+    <button
+      type="button"
+      class="tab"
+      aria-current={nav.tab === t.key ? 'page' : undefined}
+      style:--on={t.color}
+      style:--icon={t.icon}
+      onclick={() => goTo(t.key)}
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        {#if t.key === 'tasks'}
+          <rect x="3" y="3" width="18" height="18" rx="5" /><path d="M8 12l3 3 5-6" />
+        {:else}
+          <rect x="3" y="5" width="18" height="16" rx="3" /><path d="M3 10h18M8 3v4M16 3v4" />
+        {/if}
+      </svg>
+      {t.label}
+    </button>
+  {/each}
+</nav>
+
+<style>
+  nav {
+    position: fixed;
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: calc(14px + env(safe-area-inset-bottom));
+    width: calc(100% - 24px);
+    max-width: 496px;
+    display: flex;
+    gap: 4px;
+    padding: 6px;
+    border-radius: 22px;
+    background: var(--nav);
+    box-shadow: var(--nav-shadow);
+    z-index: 4;
+  }
+  .tab {
+    flex: 1;
+    height: 56px;
+    border: 0;
+    border-radius: 16px;
+    background: transparent;
+    color: var(--muted);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .tab svg {
+    width: 22px;
+    height: 22px;
+    fill: none;
+    stroke: var(--icon);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .tab[aria-current='page'] {
+    background: var(--on);
+    color: var(--on-pastel);
+  }
+  .tab[aria-current='page'] svg {
+    stroke: var(--on-pastel);
+  }
+</style>
