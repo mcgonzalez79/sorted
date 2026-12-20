@@ -1,6 +1,6 @@
 // Which tab is showing. Remembered on the phone so the app reopens where you left it.
 const KEY = 'sorted.tab';
-const TABS = ['tasks', 'planner'];
+const TABS = ['tasks', 'planner', 'habits'];
 
 function stored() {
   try {
