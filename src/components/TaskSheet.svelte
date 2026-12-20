@@ -73,6 +73,16 @@
     onDelete(task);
   }
 
+  // Taps land on the invisible date input itself, which iPhone Safari needs to open its picker.
+  // Desktop browsers only open the calendar from the icon, so ask for it here too.
+  function openPicker(e) {
+    try {
+      e.currentTarget.showPicker?.();
+    } catch {
+      /* the browser opens its own picker */
+    }
+  }
+
   function pickDate() {
     if (dateInput.showPicker) {
       try {
@@ -145,6 +155,7 @@
             aria-label="Due date"
             bind:this={dateInput}
             value={due || ''}
+            onclick={openPicker}
             onchange={(e) => {
               due = e.currentTarget.value || null;
               if (due) daily = false;
@@ -351,13 +362,21 @@
     position: relative;
     display: inline-flex;
   }
-  /* The real date input sits invisibly under the chip so the phone's own date picker opens. */
+  /* The real date input sits invisibly on top of the chip, so a tap opens the phone's own date picker. */
   .date-input {
     position: absolute;
     inset: 0;
+    z-index: 1;
     opacity: 0;
-    pointer-events: none;
     width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    font-size: 16px;
+    cursor: pointer;
+    -webkit-appearance: none;
+    appearance: none;
   }
   .emoji-row {
     display: flex;
