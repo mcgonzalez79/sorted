@@ -25,6 +25,8 @@ jobs:
       - run: npm ci
       - name: Check database tables and row-level security
         run: npm run test:sql
+      - name: Unit tests
+        run: npm test
       - run: npm run build
       - uses: actions/upload-pages-artifact@v3
         if: github.event_name != 'pull_request'

@@ -13,6 +13,7 @@ Live at **https://mcgonzalez79.github.io/sorted/**, installable on a phone's hom
 npm install
 npm run dev        # http://localhost:5173/sorted/
 npm run build      # production build in dist/
+npm test           # unit tests for due dates and task sorting
 npm run test:sql   # checks the database tables and row-level security in an in-memory Postgres
 ```
 
@@ -32,9 +33,10 @@ Never put the secret (service role) key in this repo.
 src/
   styles/tokens.css   colors, fonts and sizes for light and dark mode
   styles/app.css      shared building blocks (fields, buttons, cards, labels)
-  components/         reusable pieces (Logo)
-  screens/            Login, Home (placeholder until the Today screen)
-  lib/                Supabase client, auth state, light/dark theme
+  components/         reusable pieces (Logo, TaskRow, TaskSheet)
+  screens/            Login, Tasks (the landing screen until the tab bar arrives)
+  lib/                Supabase client, auth state, light/dark theme, tasks store, date helpers
+tests/                unit tests (node --test)
 public/icons/         Tick-o app icons (SVG sources and PNGs; `npm run icons` regenerates the PNGs)
 supabase/
   migrations/         SQL to run in the Supabase SQL Editor, in order
