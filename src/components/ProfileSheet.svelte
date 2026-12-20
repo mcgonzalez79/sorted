@@ -1,9 +1,11 @@
 <script>
+  import { tick } from 'svelte';
   // Profile sheet (milestone 4.5), opened from the header button on every screen:
   // who's logged in, light/dark/match-device theme (saved on this phone), About, Log out.
   import Logo from './Logo.svelte';
   import { logOut } from '../lib/auth.svelte.js';
-  import { profile, initialOf } from '../lib/profile.svelte.js';
+  import { profile, initialOf, saveName } from '../lib/profile.svelte.js';
+  import { NAME_MAX } from '../lib/names.js';
   import { theme, setTheme } from '../lib/theme.svelte.js';
   import { fromIso } from '../lib/dates.js';
 
@@ -17,13 +19,38 @@
 
   let dialog;
   let leaving = $state(false);
+  let editing = $state(false); // changing the display name
+  let draft = $state('');
+  let nameError = $state('');
+  let savingName = $state(false);
+  let nameInput = $state();
+
+  async function startEdit() {
+    draft = profile.name;
+    nameError = '';
+    editing = true;
+    await tick();
+    nameInput?.focus();
+    nameInput?.select();
+  }
+
+  async function submitName(e) {
+    e.preventDefault();
+    savingName = true;
+    nameError = await saveName(draft);
+    savingName = false;
+    if (!nameError) editing = false;
+  }
 
   $effect(() => {
     if (profile.sheetOpen && !dialog.open) dialog.showModal();
     if (!profile.sheetOpen && dialog.open) dialog.close();
   });
 
-  const close = () => (profile.sheetOpen = false);
+  const close = () => {
+    profile.sheetOpen = false;
+    editing = false;
+  };
   const backdrop = (e) => e.target === dialog && close();
 
   async function out() {
@@ -44,13 +71,40 @@
       </button>
     </div>
 
-    <div class="who">
-      <span class="avatar" aria-hidden="true">{initialOf(profile.name)}</span>
-      <div class="who-text">
-        <p class="name">{profile.name || 'You'}</p>
-        {#if profile.email}<p class="email mono">{profile.email}</p>{/if}
+    {#if editing}
+      <form class="who" onsubmit={submitName} novalidate>
+        <span class="avatar" aria-hidden="true">{initialOf(draft || profile.name)}</span>
+        <div class="who-text grow">
+          <label class="label mono" for="display-name">WHAT SHOULD WE CALL YOU?</label>
+          <input
+            id="display-name"
+            class="name-field"
+            bind:this={nameInput}
+            bind:value={draft}
+            maxlength={NAME_MAX}
+            autocomplete="nickname"
+            autocapitalize="words"
+            enterkeyhint="done"
+            aria-invalid={nameError ? 'true' : undefined}
+            aria-describedby={nameError ? 'display-name-error' : undefined}
+          />
+          {#if nameError}<p id="display-name-error" class="name-error" role="alert">{nameError}</p>{/if}
+          <div class="name-actions">
+            <button type="submit" class="small solid" disabled={savingName}>{savingName ? 'Saving…' : 'Save'}</button>
+            <button type="button" class="small" onclick={() => (editing = false)}>Cancel</button>
+          </div>
+        </div>
+      </form>
+    {:else}
+      <div class="who">
+        <span class="avatar" aria-hidden="true">{initialOf(profile.name)}</span>
+        <div class="who-text grow">
+          <p class="name">{profile.name || 'You'}</p>
+          {#if profile.email}<p class="email mono">{profile.email}</p>{/if}
+        </div>
+        <button type="button" class="small" aria-label="Change your name" onclick={startEdit}>Edit</button>
       </div>
-    </div>
+    {/if}
 
     <fieldset>
       <legend class="label mono">THEME</legend>
@@ -177,6 +231,53 @@
   }
   .who-text {
     min-width: 0;
+  }
+  .grow {
+    flex: 1;
+  }
+  .who .label {
+    color: var(--on-pastel);
+    opacity: 0.75;
+    display: block;
+    margin-bottom: 6px;
+  }
+  .name-field {
+    width: 100%;
+    height: 48px;
+    border-radius: 14px;
+    border: 2px solid var(--on-pastel);
+    background: #fff;
+    color: var(--on-pastel);
+    padding: 0 12px;
+    font-size: 18px;
+    font-weight: 700;
+    outline: none;
+  }
+  .name-error {
+    margin: 6px 0 0;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .name-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .small {
+    flex: none;
+    min-height: 48px;
+    padding: 0 16px;
+    border-radius: 14px;
+    border: 1.5px solid var(--on-pastel);
+    background: transparent;
+    color: var(--on-pastel);
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .small.solid {
+    background: var(--on-pastel);
+    color: var(--butter);
   }
   .name {
     margin: 0;

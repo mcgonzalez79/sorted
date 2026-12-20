@@ -12,7 +12,7 @@
 
   let dialog;
   let grid;
-  let strip;
+  let strip = $state();
   let moreLeft = $state(false); // the tab strip has icons out of view on that side
   let moreRight = $state(false);
   let data = $state(null);
