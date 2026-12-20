@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { todayTasks, todayProgress, greeting, dayTag, firstName } from '../src/lib/today.js';
+import { todayTasks, todayProgress, greeting, dayTag } from '../src/lib/today.js';
 
 const T = '2026-12-20';
 const local = (h) => new Date(2026, 11, 20, h).toISOString();
@@ -43,8 +43,6 @@ test('greeting changes with the time of day', () => {
   assert.equal(greeting('', new Date(2026, 11, 20, 2)), 'Up late.');
 });
 
-test('dayTag and firstName', () => {
+test('dayTag', () => {
   assert.equal(dayTag('2026-12-19'), 'SAT · DEC 19');
-  assert.equal(firstName('maya.g@example.com'), 'Maya');
-  assert.equal(firstName(''), '');
 });

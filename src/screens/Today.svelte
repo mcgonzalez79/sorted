@@ -2,20 +2,22 @@
   // Today tab (milestone 5), as in the Style 1 design: a greeting, today's progress
   // across tasks and habits, what's due today or late, and today's habits to tick.
   // Streak and XP cards join in milestones 8 and 6.
-  import Logo from '../components/Logo.svelte';
+  import AppHeader from '../components/AppHeader.svelte';
   import TaskRow from '../components/TaskRow.svelte';
   import TaskSheet from '../components/TaskSheet.svelte';
-  import { auth, logOut } from '../lib/auth.svelte.js';
+  import EmptyState from '../components/EmptyState.svelte';
+  import Shapes from '../components/Shapes.svelte';
+  import { profile } from '../lib/profile.svelte.js';
   import { habitList } from '../lib/habits.js';
   import { goTo } from '../lib/tab.svelte.js';
-  import { todayTasks, todayProgress, greeting, dayTag, firstName } from '../lib/today.js';
+  import { todayTasks, todayProgress, greeting, dayTag } from '../lib/today.js';
   import { tasks, isCheckedToday, loadTasks, addTask, updateTask, toggleDone, deleteTask } from '../lib/tasks.svelte.js';
   import { showToast } from '../lib/toast.svelte.js';
 
   let { today } = $props();
   let sheet;
 
-  const name = $derived(firstName(auth.session?.user?.email));
+  const name = $derived(profile.name);
   const hello = $derived(greeting(name));
   const plate = $derived(todayTasks(tasks.items, today));
   const habits = $derived(habitList(tasks.items));
@@ -54,10 +56,7 @@
 {/snippet}
 
 <main class="screen">
-  <header class="top">
-    <Logo size={26} />
-    <button class="logout" type="button" onclick={logOut}>Log out</button>
-  </header>
+  <AppHeader />
 
   <div>
     <p class="mono kicker">{dayTag(today)}</p>
@@ -76,6 +75,7 @@
   {:else}
     {#if p.total > 0}
     <section class="progress" class:all={p.total > 0 && p.left === 0} aria-label="Today's progress">
+        {#if p.left === 0}<span class="cheer"><Shapes tab="planner" /></span>{/if}
         <div class="p-head">
           <span class="p-title">{p.left === 0 ? 'All sorted. W secured.' : 'Today’s progress'}</span>
           <span class="mono count" role="img" aria-label="{p.finished} of {p.total} done"
@@ -99,10 +99,7 @@
       </div>
 
       {#if open.length === 0 && plate.done.length === 0}
-        <div class="empty">
-          <p class="big">Nothing due today.</p>
-          <p>Your plate is clear. Enjoy it, add something for today, or plan ahead in the Planner.</p>
-        </div>
+        <EmptyState tab="today" title="Nothing due today!" line="Your plate is clear. Enjoy it, add something for today, or plan ahead in the Planner." />
       {:else}
         {#if open.length === 0}
           <p class="cleared">Everything due today is done. Nice.</p>
@@ -130,11 +127,8 @@
         {/if}
       </div>
       {#if habits.length === 0}
-        <button type="button" class="no-habits" onclick={addHabit}>
-          <span class="big">No habits yet.</span>
-          <span>Things you do every day, like reading or walking the dog, show up here to tick.</span>
-          <span class="cta">+ Add a habit</span>
-        </button>
+        <p class="no-habits">Things you do every day, like reading or walking the dog, show up here to tick.</p>
+        <button type="button" class="pill add" onclick={addHabit}>+ Add a habit</button>
       {:else}
         <div class="habits" role="group" aria-label="Today's habits">
           {#each habits as h (h.id)}
@@ -170,22 +164,6 @@
     flex-direction: column;
     gap: 16px;
   }
-  .top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-  }
-  .logout {
-    min-height: 48px;
-    padding: 0 12px;
-    border: 0;
-    background: none;
-    color: var(--muted);
-    font-size: 14px;
-    font-weight: 600;
-    cursor: pointer;
-    border-radius: 12px;
-  }
   .kicker {
     margin: 0;
     font-size: 13px;
@@ -209,7 +187,21 @@
     color: var(--on-pastel);
   }
   .progress.all {
+    position: relative;
+    overflow: hidden;
     background: var(--mint);
+    padding-right: 110px;
+  }
+  /* "All sorted": the shapes pop up in the card's corner. */
+  .cheer {
+    position: absolute;
+    right: -18px;
+    bottom: -30px;
+  }
+  .progress.all .p-head,
+  .progress.all .pieces,
+  .progress.all .bar {
+    position: relative;
   }
   .progress.ghost {
     height: 82px;
@@ -225,11 +217,6 @@
     margin: 0;
     font-size: 16px;
     font-weight: 700;
-  }
-  .p-line {
-    margin: 4px 0 0;
-    font-size: 14px;
-    font-weight: 500;
   }
   .count {
     font-size: 24px;
@@ -319,40 +306,10 @@
     font-weight: 600;
     color: var(--good);
   }
-  .empty,
   .no-habits {
-    padding: 20px;
-    border-radius: 22px;
-    color: var(--on-pastel);
-  }
-  .empty {
-    background: var(--blue);
-  }
-  .empty p {
-    margin: 4px 0 0;
-    font-size: 15px;
-    font-weight: 500;
-  }
-  .empty .big,
-  .no-habits .big {
     margin: 0;
-    font-size: 20px;
-    font-weight: 700;
-  }
-  .no-habits {
-    border: 0;
-    background: var(--mint);
-    text-align: left;
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
     font-size: 15px;
-    font-weight: 500;
-    cursor: pointer;
-  }
-  .no-habits .cta {
-    margin-top: 6px;
-    font-weight: 700;
+    color: var(--muted);
   }
   .pill {
     min-height: 48px;

@@ -57,8 +57,3 @@ export function dayTag(iso) {
   return `${wd} · ${md}`;
 }
 
-/** First name to greet: the part of the email before the @ (and before any dot), capitalised. */
-export function firstName(email = '') {
-  const part = (email.split('@')[0] || '').split(/[._+-]/)[0];
-  return part ? part[0].toUpperCase() + part.slice(1) : '';
-}

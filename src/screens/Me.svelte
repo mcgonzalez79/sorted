@@ -1,14 +1,14 @@
 <script>
   // Me tab (milestone 5): who's logged in and a few numbers that exist today.
   // Level, XP and badges fill this screen in milestones 6 and 7, as in the Style 1 design.
-  import Logo from '../components/Logo.svelte';
-  import { auth, logOut } from '../lib/auth.svelte.js';
-  import { firstName } from '../lib/today.js';
+  import AppHeader from '../components/AppHeader.svelte';
+  import { auth } from '../lib/auth.svelte.js';
+  import { profile, initialOf, openProfile } from '../lib/profile.svelte.js';
   import { habitList } from '../lib/habits.js';
   import { tasks } from '../lib/tasks.svelte.js';
 
-  const name = $derived(firstName(auth.session?.user?.email) || 'You');
-  const initial = $derived([...name][0].toUpperCase());
+  const name = $derived(profile.name || 'You');
+  const initial = $derived(initialOf(profile.name));
   const done = $derived(tasks.items.filter((t) => !t.is_habit && t.done_at).length);
   const todo = $derived(tasks.items.filter((t) => !t.is_habit && !t.done_at).length);
   const habits = $derived(habitList(tasks.items));
@@ -16,9 +16,7 @@
 </script>
 
 <main class="screen">
-  <header class="top">
-    <Logo size={26} />
-  </header>
+  <AppHeader />
 
   <div class="who">
     <div class="avatar" aria-hidden="true">{initial}</div>
@@ -40,7 +38,7 @@
     <p>Every task and habit you tick will earn XP. Level up from Rookie Planner to Day Boss and unlock badges.</p>
   </section>
 
-  <button type="button" class="btn btn-ghost out" onclick={logOut}>Log out</button>
+  <button type="button" class="btn btn-ghost out" aria-haspopup="dialog" onclick={openProfile}>Theme, About and Log out</button>
 </main>
 
 <style>
@@ -52,11 +50,6 @@
     display: flex;
     flex-direction: column;
     gap: 16px;
-  }
-  .top {
-    display: flex;
-    align-items: center;
-    min-height: 48px;
   }
   .who {
     display: flex;

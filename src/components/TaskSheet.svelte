@@ -21,13 +21,13 @@
   let showError = $state(false);
   let recent = $state([]); // recently used emoji, newest first (kept on the phone)
   let picker;
-  let rowEl;
 
   const tomorrow = $derived(addDays(today, 1));
   const picked = $derived(!daily && due && due !== today && due !== tomorrow);
   // The quick row: recent emoji first. It's worked out when the sheet opens (and when the
   // big picker returns one) so tapping an emoji in the row doesn't reshuffle it.
   let row = $state([]);
+  const QUICK = 5; // five emoji plus "More" fit one line on a phone
 
   /** Open the sheet: pass a task to edit it, or starting values for a new one. */
   export function open(task = null, start = {}) {
@@ -42,7 +42,7 @@
     saving = false;
     showError = false;
     recent = readRecent();
-    row = quickRow(recent, emoji);
+    row = quickRow(recent, emoji, QUICK);
     dialog.showModal();
     // Focus the title for a new task; for an edit, leave the keyboard down until they tap.
     if (!task) titleInput.focus();
@@ -89,9 +89,7 @@
 
   function fromPicker(e) {
     emoji = e;
-    if (e && !row.includes(e)) row = quickRow(recent, e);
-    // Show the start of the row, where a newly picked emoji lands.
-    requestAnimationFrame(() => rowEl?.scrollTo({ left: 0 }));
+    if (e && !row.includes(e)) row = quickRow(recent, e, QUICK);
   }
 
   // Tapping the dimmed area above the sheet closes it.
@@ -175,7 +173,7 @@
 
     <fieldset>
       <legend class="label">Emoji</legend>
-      <div class="emoji-row" bind:this={rowEl}>
+      <div class="emoji-row">
         {#each row as e (e)}
           <button
             type="button"
@@ -363,14 +361,8 @@
   }
   .emoji-row {
     display: flex;
+    flex-wrap: wrap;
     gap: 6px;
-    overflow-x: auto;
-    margin: 0 -20px;
-    padding: 2px 20px 4px;
-    scrollbar-width: none;
-  }
-  .emoji-row::-webkit-scrollbar {
-    display: none;
   }
   .emoji {
     flex: none;

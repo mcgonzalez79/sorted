@@ -4,6 +4,7 @@
   // Tap a day in the strip to see just that day; tap a task to edit it.
   import AppHeader from '../components/AppHeader.svelte';
   import TaskSheet from '../components/TaskSheet.svelte';
+  import EmptyState from '../components/EmptyState.svelte';
   import { categoryOf } from '../lib/categories.js';
   import { shortDate } from '../lib/dates.js';
   import { habitList, habitProgress } from '../lib/habits.js';
@@ -129,11 +130,9 @@
     </section>
   {:else}
     {#if !anyDated}
-      <div class="empty">
-        <p class="big">Your week is wide open.</p>
-        <p>Give a task a due date and it lands here.</p>
+      <EmptyState tab="planner" title="Your week is wide open." line="Give a task a due date and it lands here.">
         <button type="button" class="pill add solid" onclick={() => sheet.open(null, { due_date: today })}>+ Add a task</button>
-      </div>
+      </EmptyState>
     {/if}
     {#each shownGroups as g (g.key)}
       {@const open = !closed[g.key]}
@@ -437,9 +436,9 @@
     color: var(--on-pastel);
   }
   .pill.solid {
-    margin-top: 14px;
-    background: var(--on-pastel);
-    color: #fff;
+    border: 0;
+    background: var(--lavender);
+    color: var(--on-pastel);
   }
   .ghost {
     height: 64px;
