@@ -17,8 +17,6 @@ body {
   line-height: 1.4;
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
-  /* The app has its own pull-to-refresh (PullRefresh.svelte), so turn off the browser's. */
-  overscroll-behavior-y: contain;
 }
 
 #app {

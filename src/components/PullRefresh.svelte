@@ -1,6 +1,7 @@
 <script>
   // Pull down from the top of any screen to refresh: checks for a new version of
   // the app and reloads with fresh tasks. Touch only; ignored while a sheet is open.
+  // Home-screen app only: browser tabs keep the browser's own pull-to-refresh.
   import { onMount } from 'svelte';
   import { pullDistance, refreshApp } from '../lib/refresh.js';
 
@@ -13,6 +14,11 @@
   const ready = $derived(dist >= READY);
 
   onMount(() => {
+    // In a browser tab the browser has its own pull-to-refresh (Safari on iPhone
+    // too), so ours only runs in the installed home-screen app.
+    const installed = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+    if (!installed) return;
+
     function down(e) {
       if (busy || e.touches.length !== 1 || window.scrollY > 0) return;
       if (document.querySelector('dialog[open]')) return;
