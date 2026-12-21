@@ -60,7 +60,8 @@
     class="pull"
     class:ready
     class:busy
-    style:transform="translate(-50%, {dist - 52}px)"
+    style:transform="translate(-50%, {dist - 40}px)"
+    style:opacity={busy ? 1 : Math.min(1, dist / READY)}
     role="status"
     aria-label={busy ? 'Refreshing' : ready ? 'Let go to refresh' : 'Pull to refresh'}
   >
@@ -71,26 +72,23 @@
 {/if}
 
 <style>
+  /* Just the arrow, no button: it follows the finger, darkens when a release will refresh, and spins while refreshing. */
   .pull {
     position: fixed;
     top: env(safe-area-inset-top);
     left: 50%;
     z-index: 50;
-    width: 44px;
-    height: 44px;
-    border-radius: 50%;
+    width: 32px;
+    height: 32px;
     display: grid;
     place-items: center;
-    background: var(--card);
     color: var(--muted);
-    box-shadow: var(--card-shadow), 0 4px 14px rgba(0, 0, 0, 0.12);
     pointer-events: none;
-    transition: background 0.15s, color 0.15s;
+    transition: color 0.15s;
   }
   .pull.ready,
   .pull.busy {
-    background: var(--lavender);
-    color: var(--on-pastel);
+    color: var(--ink);
   }
   svg {
     width: 22px;
