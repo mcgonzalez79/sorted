@@ -42,8 +42,7 @@ export async function checkForUpdate() {
 }
 
 /**
- * The "Refresh app" button in the profile sheet, and pull-to-refresh in the
- * home-screen app (PullRefresh.svelte): fetch the newest version if
+ * The "Refresh app" button in the profile sheet: fetch the newest version if
  * there is one, then reload, which also loads fresh tasks.
  */
 export async function refreshApp() {
@@ -71,8 +70,3 @@ export async function refreshApp() {
   location.reload();
 }
 
-/** How far the pull indicator moves for a finger pull of `dy` px (it lags behind, then stops). */
-export function pullDistance(dy, max = 110) {
-  if (dy <= 0) return 0;
-  return Math.min(max, dy * 0.5);
-}
