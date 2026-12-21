@@ -1,6 +1,9 @@
 // Order for the Tasks list.
-// To do: soonest due date first, undated tasks after dated ones, newest first among equals.
+// To do: soonest due date first (then by time, timed before anytime), undated tasks after dated ones,
+// newest first among equals.
 // Done: most recently finished first.
+import { byTime } from './dates.js';
+
 export function sortTasks(items, showDone) {
   const list = [...items];
   if (showDone) {
@@ -12,6 +15,8 @@ export function sortTasks(items, showDone) {
       if (!b.due_date) return -1;
       return a.due_date < b.due_date ? -1 : 1;
     }
+    const t = byTime(a, b);
+    if (t) return t;
     return (b.created_at || '').localeCompare(a.created_at || '');
   });
 }

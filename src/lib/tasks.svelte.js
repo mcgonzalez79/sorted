@@ -6,7 +6,7 @@ import { supabase } from './supabase.js';
 // Changes show on screen right away and roll back if Supabase says no.
 export const tasks = $state({ items: [], checkedToday: [], loading: true, error: '' });
 
-const COLUMNS = 'id, title, description, due_date, category, emoji, is_habit, done_at, created_at, updated_at';
+const COLUMNS = 'id, title, description, due_date, due_time, category, emoji, is_habit, done_at, created_at, updated_at';
 const OFFLINE = "Couldn't save that. Check your connection and try again.";
 
 function fail(error, rollback) {
@@ -55,9 +55,11 @@ function clean(fields) {
   const out = { ...fields };
   if ('title' in out) out.title = out.title.trim();
   if ('description' in out) out.description = out.description?.trim() || null;
-  for (const k of ['due_date', 'category', 'emoji']) if (k in out) out[k] = out[k] || null;
+  for (const k of ['due_date', 'due_time', 'category', 'emoji']) if (k in out) out[k] = out[k] || null;
+  if ('due_date' in out && !out.due_date) out.due_time = null; // a time needs a day
   if (out.is_habit) {
     out.due_date = null; // every day has no single due date
+    out.due_time = null;
     out.done_at = null;
   }
   return out;
@@ -65,7 +67,7 @@ function clean(fields) {
 
 export async function addTask(fields) {
   const row = clean(fields);
-  const temp = { id: `temp-${crypto.randomUUID()}`, description: null, due_date: null, category: null, emoji: null,
+  const temp = { id: `temp-${crypto.randomUUID()}`, description: null, due_date: null, due_time: null, category: null, emoji: null,
     is_habit: false, done_at: null, created_at: new Date().toISOString(), ...row };
   tasks.items = [temp, ...tasks.items];
   const { data, error } = await supabase.from('items').insert(row).select(COLUMNS).single();

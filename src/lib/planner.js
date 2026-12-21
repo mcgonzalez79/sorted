@@ -1,6 +1,6 @@
 // Planner logic (milestone 3): the week strip and the grouped list.
 // Pure functions so they can be unit tested without the browser.
-import { addDays, daysFrom, fromIso } from './dates.js';
+import { addDays, byTime, daysFrom, fromIso, timeLabel } from './dates.js';
 import { categoryOf } from './categories.js';
 
 const DOW = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
@@ -53,12 +53,15 @@ export function weekStrip(start, items) {
   });
 }
 
-/** Label in the left column of a Planner row. */
-export function whenLabel(iso, today) {
+/**
+ * Label in the left column of a Planner row. Today and tomorrow (their group
+ * already names the day) show the time, or ANYTIME; other days show the day.
+ */
+export function whenLabel(iso, today, time = null) {
   if (!iso) return 'NO DATE';
   const diff = daysFrom(today, iso);
   const d = fromIso(iso);
-  if (diff === 0 || diff === 1) return 'ANYTIME';
+  if (diff === 0 || diff === 1) return timeLabel(time) || 'ANYTIME';
   if (diff < 0 && diff > -7) return `WAS ${DOW[d.getDay()]}`;
   if (diff > 1 && diff < 7) return DOW[d.getDay()];
   const label = `${MON[d.getMonth()]} ${d.getDate()}`;
@@ -66,7 +69,11 @@ export function whenLabel(iso, today) {
 }
 
 const byDue = (a, b) =>
-  a.due_date === b.due_date ? (a.created_at || '').localeCompare(b.created_at || '') : a.due_date < b.due_date ? -1 : 1;
+  a.due_date === b.due_date
+    ? byTime(a, b) || (a.created_at || '').localeCompare(b.created_at || '')
+    : a.due_date < b.due_date
+      ? -1
+      : 1;
 
 const byNewest = (a, b) => (b.created_at || '').localeCompare(a.created_at || '');
 

@@ -7,7 +7,7 @@
   import TaskSheet from '../components/TaskSheet.svelte';
   import EmptyState from '../components/EmptyState.svelte';
   import { categoryOf } from '../lib/categories.js';
-  import { addDays, shortDate } from '../lib/dates.js';
+  import { addDays, shortDate, timeLabel } from '../lib/dates.js';
   import { fly } from 'svelte/transition';
   import { habitList, habitProgress } from '../lib/habits.js';
   import { goTo } from '../lib/tab.svelte.js';
@@ -87,9 +87,11 @@
 </script>
 
 {#snippet row(t, late)}
+  {@const when = whenLabel(t.due_date, today, t.due_time)}
+  {@const at = timeLabel(t.due_time)}
   <li>
     <button type="button" class="item card" class:late onclick={() => sheet.open(t)}>
-      <span class="when mono">{whenLabel(t.due_date, today)}</span>
+      <span class="when mono">{when}{#if at && at !== when}<span class="at">{at}</span>{/if}</span>
       <span class="body">
         <span class="title">{#if t.emoji}<span class="emoji" aria-hidden="true">{t.emoji}</span>{/if}{t.title}</span>
         <span><span class="tag mono" style:background={tagColor(t, late)}>{late ? 'LATE · ' : ''}{tagText(t)}</span></span>
@@ -396,6 +398,11 @@
   .item.late {
     outline: 1.5px dashed var(--late);
     outline-offset: -1.5px;
+  }
+  .at {
+    display: block;
+    margin-top: 2px;
+    font-weight: 600;
   }
   .when {
     width: 60px;

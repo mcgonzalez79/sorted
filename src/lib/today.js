@@ -1,5 +1,5 @@
 // Today screen logic (milestone 5). Pure functions so they can be unit tested.
-import { isoDay } from './dates.js';
+import { byTime, isoDay } from './dates.js';
 
 /** The local day a task was finished, or null. */
 const doneDay = (t) => (t.done_at ? isoDay(new Date(t.done_at)) : null);
@@ -7,7 +7,7 @@ const doneDay = (t) => (t.done_at ? isoDay(new Date(t.done_at)) : null);
 /**
  * What's on today's plate (every-day tasks aside):
  * - late: not done, due before today (oldest first)
- * - due: not done, due today (newest first)
+ * - due: not done, due today (by time, then newest first)
  * - done: due today or earlier and finished today (most recent first)
  */
 export function todayTasks(items, today) {
@@ -21,8 +21,8 @@ export function todayTasks(items, today) {
     } else if (t.due_date < today) late.push(t);
     else due.push(t);
   }
-  late.sort((a, b) => (a.due_date < b.due_date ? -1 : a.due_date > b.due_date ? 1 : 0));
-  due.sort((a, b) => (b.created_at || '').localeCompare(a.created_at || ''));
+  late.sort((a, b) => (a.due_date < b.due_date ? -1 : a.due_date > b.due_date ? 1 : byTime(a, b)));
+  due.sort((a, b) => byTime(a, b) || (b.created_at || '').localeCompare(a.created_at || ''));
   done.sort((a, b) => (b.done_at || '').localeCompare(a.done_at || ''));
   return { late, due, done };
 }

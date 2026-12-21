@@ -56,3 +56,20 @@ export function dueLabel(due, today) {
 export function shortDate(iso) {
   return fromIso(iso).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
 }
+
+/** "15:30:00" or "15:30" as "3:30 PM"; '' when there's no time. */
+export function timeLabel(time) {
+  if (!time) return '';
+  const [h, m] = time.split(':').map(Number);
+  return `${h % 12 || 12}:${pad(m)} ${h < 12 ? 'AM' : 'PM'}`;
+}
+
+/** Order two tasks due the same day: timed ones first, earliest first; untimed ("anytime") after. */
+export function byTime(a, b) {
+  const x = (a.due_time || '').slice(0, 5);
+  const y = (b.due_time || '').slice(0, 5);
+  if (x === y) return 0;
+  if (!x) return 1;
+  if (!y) return -1;
+  return x < y ? -1 : 1;
+}

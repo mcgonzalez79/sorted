@@ -2,7 +2,7 @@
   // One task in the list. Tap the checkbox to finish it, tap the rest to edit,
   // or swipe left to delete (the screen offers Undo afterwards).
   import { categoryOf } from '../lib/categories.js';
-  import { dueLabel, isLate } from '../lib/dates.js';
+  import { dueLabel, isLate, timeLabel } from '../lib/dates.js';
 
   // `action` is an optional extra button at the end of the row (Today's "Move to today").
   let { task, today, checked = false, onToggle, onEdit, onDelete, action } = $props();
@@ -20,7 +20,7 @@
   const done = $derived(task.is_habit ? checked : !!task.done_at);
   const late = $derived(!done && !task.is_habit && isLate(task.due_date, today));
   const cat = $derived(categoryOf(task.category));
-  const due = $derived(dueLabel(task.due_date, today));
+  const due = $derived([dueLabel(task.due_date, today), timeLabel(task.due_time)].filter(Boolean).join(' · '));
 
   function down(e) {
     if (pending || e.button > 0) return;

@@ -32,9 +32,23 @@ const supabaseStub = `
 
 const db = new PGlite();
 await db.exec(supabaseStub);
-await db.exec(await read('migrations/0001_foundation.sql'));
-// Running it twice must also work (safe to re-run)
-await db.exec(await read('migrations/0001_foundation.sql'));
+const migrations = ['migrations/0001_foundation.sql', 'migrations/0002_due_time.sql'];
+for (const m of migrations) await db.exec(await read(m));
+// Running them twice must also work (safe to re-run)
+for (const m of migrations) await db.exec(await read(m));
+
+// A time needs a date
+await db.exec(`insert into public.items (user_id, title, due_date, due_time)
+  select id, 'timed', '2026-12-21', '15:30' from auth.users limit 1`);
+let refused = false;
+try {
+  await db.exec(`insert into public.items (user_id, title, due_time) select id, 'no date', '15:30' from auth.users limit 1`);
+} catch {
+  refused = true;
+}
+if (!refused) throw new Error('a time without a date should be refused');
+await db.exec('delete from public.items');
+console.log('due_time: needs a date, as planned');
 
 const profiles = await db.query('select display_name from public.profiles order by display_name');
 console.log('profiles created:', profiles.rows.map((r) => r.display_name).join(', '));

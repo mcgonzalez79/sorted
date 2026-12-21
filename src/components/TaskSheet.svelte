@@ -2,7 +2,7 @@
   // Bottom sheet for adding or editing a task (the "New task" sheet in the Style 1 design).
   import EmojiPicker from './EmojiPicker.svelte';
   import { CATEGORIES } from '../lib/categories.js';
-  import { addDays, shortDate } from '../lib/dates.js';
+  import { addDays, shortDate, timeLabel } from '../lib/dates.js';
   import { quickRow, readRecent, saveRecent, pushRecent } from '../lib/emoji.js';
 
   let { today, onSave, onDelete, onClose } = $props();
@@ -14,6 +14,7 @@
   let title = $state('');
   let description = $state('');
   let due = $state(null);
+  let time = $state(null); // "HH:MM" or null for any time
   let daily = $state(false); // "Every day": the task comes back each morning
   let category = $state(null);
   let emoji = $state(null);
@@ -37,6 +38,7 @@
     description = src.description || '';
     daily = !!src.is_habit;
     due = daily ? null : (src.due_date ?? null);
+    time = due ? (src.due_time || '').slice(0, 5) || null : null;
     category = src.category ?? null;
     emoji = src.emoji ?? null;
     saving = false;
@@ -60,7 +62,8 @@
       return;
     }
     saving = true;
-    const fields = { title, description, due_date: daily ? null : due, is_habit: daily, category, emoji };
+    const dueDate = daily ? null : due;
+    const fields = { title, description, due_date: dueDate, due_time: dueDate ? time : null, is_habit: daily, category, emoji };
     if (emoji) saveRecent(pushRecent(recent, emoji));
     close();
     await onSave(editing, fields);
@@ -166,6 +169,28 @@
       </div>
       {#if daily}<p class="note">Shows up fresh every morning, ready to tick again.</p>{/if}
     </fieldset>
+
+    {#if !daily && due}
+      <fieldset>
+        <legend class="label">Time</legend>
+        <div class="chips">
+          <button type="button" class="chip" aria-pressed={!time} onclick={() => (time = null)}>Any time</button>
+          <span class="date-wrap">
+            <button type="button" class="chip" aria-pressed={!!time} tabindex="-1">
+              {time ? timeLabel(time) : 'Pick a time'}
+            </button>
+            <input
+              class="date-input"
+              type="time"
+              aria-label="Due time"
+              value={time || ''}
+              onclick={openPicker}
+              onchange={(e) => (time = e.currentTarget.value || null)}
+            />
+          </span>
+        </div>
+      </fieldset>
+    {/if}
 
     <fieldset>
       <legend class="label">Category</legend>
