@@ -18,6 +18,7 @@
   import { nav } from '../lib/tab.svelte.js';
   import { hideToast } from '../lib/toast.svelte.js';
   import { loadTasks, startNewDay, clearTasks } from '../lib/tasks.svelte.js';
+  import { checkForUpdate, watchForUpdates } from '../lib/refresh.js';
 
   let today = $state(isoDay());
 
@@ -45,12 +46,15 @@
     loadTasks(today);
     loadProfile(auth.session.user);
     armMidnight();
+    watchForUpdates();
+    checkForUpdate();
     // Coming back to the app: the phone may have slept through midnight (timers pause
     // in the background), so check the day first, then refresh the list.
     const wake = () => {
       if (document.visibilityState !== 'visible') return;
       if (!rollIfNewDay()) loadTasks(today);
       armMidnight();
+      checkForUpdate();
     };
     document.addEventListener('visibilitychange', wake);
     return () => {
