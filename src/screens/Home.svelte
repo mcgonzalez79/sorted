@@ -6,7 +6,6 @@
   import Toast from '../components/Toast.svelte';
   import ProfileSheet from '../components/ProfileSheet.svelte';
   import NamePrompt from '../components/NamePrompt.svelte';
-  import PullRefresh from '../components/PullRefresh.svelte';
   import { auth } from '../lib/auth.svelte.js';
   import { loadProfile, clearProfile } from '../lib/profile.svelte.js';
   import Tasks from './Tasks.svelte';
@@ -84,4 +83,3 @@
 <ProfileSheet />
 <NamePrompt />
 <TabBar />
-<PullRefresh />

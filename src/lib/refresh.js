@@ -42,9 +42,8 @@ export async function checkForUpdate() {
 }
 
 /**
- * Pull-to-refresh (PullRefresh.svelte): fetch the newest version if there is one,
- * then reload, which also loads fresh tasks. Home-screen apps on iPhone have no
- * pull-to-refresh of their own.
+ * The "Refresh app" button in the profile sheet: fetch the newest version if
+ * there is one, then reload, which also loads fresh tasks.
  */
 export async function refreshApp() {
   try {
@@ -71,8 +70,3 @@ export async function refreshApp() {
   location.reload();
 }
 
-/** How far the pull indicator moves for a finger pull of `dy` px (it lags behind, then stops). */
-export function pullDistance(dy, max = 110) {
-  if (dy <= 0) return 0;
-  return Math.min(max, dy * 0.5);
-}

@@ -1,13 +1,15 @@
 <script>
   import { tick } from 'svelte';
   // Profile sheet (milestone 4.5), opened from the header button on every screen:
-  // who's logged in, light/dark/match-device theme (saved on this phone), About, Log out.
+  // who's logged in, light/dark/match-device theme (saved on this phone), About (with a
+  // Refresh app button), Log out.
   import Logo from './Logo.svelte';
   import { logOut } from '../lib/auth.svelte.js';
   import { profile, initialOf, saveName } from '../lib/profile.svelte.js';
   import { NAME_MAX } from '../lib/names.js';
   import { theme, setTheme } from '../lib/theme.svelte.js';
   import { fromIso } from '../lib/dates.js';
+  import { refreshApp } from '../lib/refresh.js';
 
   const THEMES = [
     { key: 'light', label: 'Light' },
@@ -19,6 +21,7 @@
 
   let dialog;
   let leaving = $state(false);
+  let refreshing = $state(false);
   let editing = $state(false); // changing the display name
   let draft = $state('');
   let nameError = $state('');
@@ -125,6 +128,15 @@
         <Logo size={30} />
         <p class="tagline">Your tasks, plans and habits, all in one place.</p>
         <p class="meta mono">VERSION {version} · BUILT {built.toUpperCase()}</p>
+        <button
+          type="button"
+          class="refresh"
+          disabled={refreshing}
+          onclick={() => ((refreshing = true), refreshApp())}
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true" class:spin={refreshing}><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5" /></svg>
+          {refreshing ? 'Checking for updates…' : 'Refresh app'}
+        </button>
       </div>
     </section>
 
@@ -365,6 +377,48 @@
     font-weight: 700;
     letter-spacing: 0.04em;
     color: var(--muted);
+  }
+  .refresh {
+    margin-top: 14px;
+    min-height: 44px;
+    padding: 0 16px;
+    border-radius: 14px;
+    border: 1.5px solid var(--line);
+    background: var(--card);
+    color: var(--ink);
+    font: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+  }
+  .refresh:disabled {
+    cursor: progress;
+    color: var(--muted);
+  }
+  .refresh svg {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .refresh svg.spin {
+    animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .refresh svg.spin {
+      animation: none;
+    }
   }
   .logout {
     min-height: 52px;
