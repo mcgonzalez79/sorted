@@ -88,3 +88,45 @@
 
   color-scheme: dark;
 }
+
+/* Holiday looks, on for that day only (lib/holidays.js sets data-holiday on <html>). */
+:root[data-holiday='christmas'] {
+  --mint: #93d8ae;
+  --hero: #c8303c;
+  --hero-done: #1f6b4a;
+  --hero-ink: #ffffff;
+  --piece: rgba(255, 255, 255, 0.28);
+  --piece-on: repeating-linear-gradient(115deg, #fff 0 6px, #f4a3a8 6px 11px);
+  --tab-on: #c8303c;
+  --tab-on-ink: #ffffff;
+  --logo-circle: #c8303c;
+  --logo-ring: #c8303c;
+  --logo-check: #ffffff;
+}
+
+:root[data-holiday='christmas']:not([data-theme='dark']) {
+  --bg: #f1f7f2;
+  --card-shadow: 0 2px 0 #d5e5da;
+  --line: #d5e5da;
+  --dash: #7fa08c;
+  --ink: #16241d;
+  --muted: #4c6558;
+  --headline: #b8202f;
+  --link: #1c6b47;
+  --logo-ink: #16402c;
+  --icon-today: #b8202f;
+}
+
+:root[data-holiday='christmas'][data-theme='dark'] {
+  --bg: #15231d;
+  --card: #21352c;
+  --nav: #21352c;
+  --line: #34503f;
+  --dash: #6d9080;
+  --ink: #f4f8f4;
+  --muted: #a5bfb1;
+  --headline: #ffd36b;
+  --link: #93d8ae;
+  --logo-ink: #f4f8f4;
+  --icon-today: #ff9c9c;
+}

@@ -41,10 +41,10 @@ export function todayProgress({ late, due, done }, habits, checkedIds) {
   return { total, finished, left, headline };
 }
 
-/** A friendly hello that changes through the day. */
-export function greeting(name, now = new Date()) {
+/** A friendly hello that changes through the day, or a holiday's own hello. */
+export function greeting(name, now = new Date(), holiday = null) {
   const h = now.getHours();
-  const hi = h < 5 ? 'Up late' : h < 12 ? 'Morning' : h < 17 ? 'What’s up' : 'Evening';
+  const hi = holiday ? holiday.hello : h < 5 ? 'Up late' : h < 12 ? 'Morning' : h < 17 ? 'What’s up' : 'Evening';
   return name ? `${hi}, ${name}.` : `${hi}.`;
 }
 

@@ -18,6 +18,7 @@
   import { nav } from '../lib/tab.svelte.js';
   import { hideToast } from '../lib/toast.svelte.js';
   import { loadTasks, startNewDay, clearTasks } from '../lib/tasks.svelte.js';
+  import { setThemeDay } from '../lib/theme.svelte.js';
   import { checkForUpdate, watchForUpdates } from '../lib/refresh.js';
 
   let today = $state(isoDay());
@@ -29,6 +30,7 @@
     if (now === today) return false;
     today = now;
     startNewDay(today);
+    setThemeDay(today); // holiday looks start and end with the day
     return true;
   }
 
@@ -43,6 +45,7 @@
   }
 
   onMount(() => {
+    setThemeDay(today);
     loadTasks(today);
     loadProfile(auth.session.user);
     armMidnight();

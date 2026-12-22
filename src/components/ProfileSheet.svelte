@@ -7,7 +7,8 @@
   import { logOut } from '../lib/auth.svelte.js';
   import { profile, initialOf, saveName } from '../lib/profile.svelte.js';
   import { NAME_MAX } from '../lib/names.js';
-  import { theme, setTheme } from '../lib/theme.svelte.js';
+  import { theme, setTheme, toggleHolidayPreview } from '../lib/theme.svelte.js';
+  import { showToast } from '../lib/toast.svelte.js';
   import { fromIso } from '../lib/dates.js';
   import { refreshApp } from '../lib/refresh.js';
 
@@ -50,7 +51,18 @@
     if (!profile.sheetOpen && dialog.open) dialog.close();
   });
 
+  // Hidden on purpose: tapping the version five times shows the holiday look early, so
+  // it can be checked without spoiling the surprise. It ends when the app reloads.
+  let versionTaps = 0;
+  function tapVersion() {
+    if (++versionTaps < 5) return;
+    close();
+    const shown = toggleHolidayPreview();
+    showToast({ text: shown ? `${shown.name.toUpperCase()} PREVIEW` : 'PREVIEW OFF' }, 2000);
+  }
+
   const close = () => {
+    versionTaps = 0;
     profile.sheetOpen = false;
     editing = false;
   };
@@ -127,7 +139,7 @@
       <div class="about-card">
         <Logo size={30} />
         <p class="tagline">Your tasks, plans and habits, all in one place.</p>
-        <p class="meta mono">VERSION {version} · BUILT {built.toUpperCase()}</p>
+        <button type="button" class="meta mono" onclick={tapVersion}>VERSION {version} · BUILT {built.toUpperCase()}</button>
         <button
           type="button"
           class="refresh"
@@ -372,7 +384,12 @@
     font-weight: 500;
   }
   .meta {
+    display: block;
     margin: 8px 0 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    touch-action: manipulation; /* quick taps shouldn't zoom */
     font-size: 11px;
     font-weight: 700;
     letter-spacing: 0.04em;

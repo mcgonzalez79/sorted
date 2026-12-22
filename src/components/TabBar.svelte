@@ -81,10 +81,10 @@
     stroke-linejoin: round;
   }
   .tab[aria-current='page'] {
-    background: var(--on);
-    color: var(--on-pastel);
+    background: var(--tab-on, var(--on));
+    color: var(--tab-on-ink, var(--on-pastel));
   }
   .tab[aria-current='page'] svg {
-    stroke: var(--on-pastel);
+    stroke: var(--tab-on-ink, var(--on-pastel));
   }
 </style>

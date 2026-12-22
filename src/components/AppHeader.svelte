@@ -6,10 +6,11 @@
   import Shapes from './Shapes.svelte';
   import { profile, initialOf, openProfile } from '../lib/profile.svelte.js';
   import { nav } from '../lib/tab.svelte.js';
+  import { theme } from '../lib/theme.svelte.js';
 </script>
 
 <header class="top">
-  <span class="corner" aria-hidden="true"><Shapes tab={nav.tab} /></span>
+  <span class="corner" class:holiday={theme.holiday} aria-hidden="true"><Shapes tab={nav.tab} /></span>
   <Logo size={26} />
   <button type="button" class="avatar" aria-label="Profile and settings" aria-haspopup="dialog" onclick={openProfile}>
     <span aria-hidden="true">{initialOf(profile.name)}</span>
@@ -34,6 +35,12 @@
     overflow: hidden;
     z-index: -1;
     opacity: 0.75;
+  }
+  /* Holiday drawings are solid, with a little more room so nothing is cut off. */
+  .corner.holiday {
+    width: 104px;
+    height: 80px;
+    opacity: 1;
   }
   .corner :global(.shapes) {
     transform: scale(0.7);
