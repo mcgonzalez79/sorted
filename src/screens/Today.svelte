@@ -6,9 +6,11 @@
   import TaskRow from '../components/TaskRow.svelte';
   import TaskSheet from '../components/TaskSheet.svelte';
   import EmptyState from '../components/EmptyState.svelte';
+  import Snow from '../components/Snow.svelte';
   import Shapes from '../components/Shapes.svelte';
   import { profile } from '../lib/profile.svelte.js';
   import { habitList } from '../lib/habits.js';
+  import { theme } from '../lib/theme.svelte.js';
   import { goTo } from '../lib/tab.svelte.js';
   import { todayTasks, todayProgress, greeting, dayTag } from '../lib/today.js';
   import { tasks, isCheckedToday, loadTasks, addTask, updateTask, toggleDone, deleteTask } from '../lib/tasks.svelte.js';
@@ -18,7 +20,7 @@
   let sheet;
 
   const name = $derived(profile.name);
-  const hello = $derived(greeting(name));
+  const hello = $derived(greeting(name, new Date(), theme.holiday));
   const plate = $derived(todayTasks(tasks.items, today));
   const habits = $derived(habitList(tasks.items));
   const p = $derived(todayProgress(plate, habits, tasks.checkedToday));
@@ -74,10 +76,11 @@
     <div class="progress ghost" aria-busy="true" aria-label="Loading today"></div>
   {:else}
     {#if p.total > 0}
-    <section class="progress" class:all={p.total > 0 && p.left === 0} aria-label="Today's progress">
+    <section class="progress" class:all={p.total > 0 && p.left === 0} class:snowy={theme.holiday?.key === 'christmas'} aria-label="Today's progress">
+        {#if theme.holiday?.key === 'christmas'}<Snow falling={p.left === 0} />{/if}
         {#if p.left === 0}<span class="cheer"><Shapes tab="planner" /></span>{/if}
         <div class="p-head">
-          <span class="p-title">{p.left === 0 ? 'All sorted. W secured.' : 'Today’s progress'}</span>
+          <span class="p-title">{p.left === 0 ? theme.holiday?.allDone || 'All sorted. W secured.' : 'Today’s progress'}</span>
           <span class="mono count" role="img" aria-label="{p.finished} of {p.total} done"
             >{p.finished}<span class="of">/{p.total}</span></span
           >
@@ -183,14 +186,23 @@
   .progress {
     padding: 16px 18px;
     border-radius: 22px;
-    background: var(--pink);
-    color: var(--on-pastel);
+    background: var(--hero, var(--pink));
+    color: var(--hero-ink, var(--on-pastel));
   }
   .progress.all {
     position: relative;
     overflow: hidden;
-    background: var(--mint);
+    background: var(--hero-done, var(--mint));
     padding-right: 110px;
+  }
+  /* Christmas: room for the snow along the top. */
+  .progress.snowy {
+    position: relative;
+    overflow: hidden;
+    padding-top: 32px;
+  }
+  .progress.snowy .of {
+    opacity: 0.85;
   }
   /* "All sorted": the shapes pop up in the card's corner. */
   .cheer {
@@ -217,6 +229,7 @@
     margin: 0;
     font-size: 16px;
     font-weight: 700;
+    white-space: pre-line;
   }
   .count {
     font-size: 24px;
@@ -236,10 +249,10 @@
   .bar {
     height: 10px;
     border-radius: 4px;
-    background: rgba(18, 18, 24, 0.18);
+    background: var(--piece, rgba(18, 18, 24, 0.18));
   }
   .pieces span.on {
-    background: var(--on-pastel);
+    background: var(--piece-on, var(--on-pastel));
   }
   .bar {
     margin-top: 10px;
@@ -249,7 +262,7 @@
   .bar span {
     display: block;
     height: 100%;
-    background: var(--on-pastel);
+    background: var(--piece-on, var(--on-pastel));
     border-radius: 999px;
     transition: width 0.3s ease;
   }

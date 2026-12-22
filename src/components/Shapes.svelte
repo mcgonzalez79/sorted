@@ -1,16 +1,23 @@
 <script>
   // A small cluster of login-style pastel shapes: a back shape, a dot, and the tab's own
   // pastel in front. Used in the header corner and in empty states. Decoration only.
+  // On Christmas they turn into gifts and an ornament.
+  import HolidayGifts from './HolidayGifts.svelte';
   import { shapesFor } from '../lib/shapes.js';
+  import { theme } from '../lib/theme.svelte.js';
 
   let { tab } = $props();
   const c = $derived(shapesFor(tab));
 </script>
 
 <span class="shapes" aria-hidden="true">
-  <span class="back" style:background={c[1]}></span>
-  <span class="dot" style:background={c[2]}></span>
-  <span class="front" style:background={c[0]}></span>
+  {#if theme.holiday?.key === 'christmas'}
+    <HolidayGifts />
+  {:else}
+    <span class="back" style:background={c[1]}></span>
+    <span class="dot" style:background={c[2]}></span>
+    <span class="front" style:background={c[0]}></span>
+  {/if}
 </span>
 
 <style>
