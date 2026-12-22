@@ -130,3 +130,43 @@
   --logo-ink: #f4f8f4;
   --icon-today: #ff9c9c;
 }
+
+:root[data-holiday='newyear'] {
+  --hero: #34309a;
+  --hero-done: #5a2a8c;
+  --hero-ink: #ffffff;
+  --piece: rgba(255, 255, 255, 0.24);
+  --piece-on: #ffd36b;
+  --tab-on: #34309a;
+  --tab-on-ink: #ffffff;
+  --logo-circle: #ffc93d;
+  --logo-ring: #ffc93d;
+  --logo-check: #1d1b4b;
+}
+
+:root[data-holiday='newyear']:not([data-theme='dark']) {
+  --bg: #fbf6ea;
+  --card-shadow: 0 2px 0 #ebe1c8;
+  --line: #ebe1c8;
+  --dash: #a39670;
+  --ink: #1b1a38;
+  --muted: #625d6e;
+  --headline: #5b32c4;
+  --link: #34309a;
+  --logo-ink: #1d1b4b;
+  --icon-today: #5b32c4;
+}
+
+:root[data-holiday='newyear'][data-theme='dark'] {
+  --bg: #14142b;
+  --card: #23234a;
+  --nav: #23234a;
+  --line: #393968;
+  --dash: #7474a8;
+  --ink: #f7f5ff;
+  --muted: #adabd0;
+  --headline: #ffd36b;
+  --link: #c9b6ff;
+  --logo-ink: #f7f5ff;
+  --icon-today: #ffd36b;
+}

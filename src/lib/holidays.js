@@ -9,6 +9,14 @@ export const HOLIDAYS = [
     allDone: 'All sorted.\nYou sleighed.',
     bar: { light: '#F1F7F2', dark: '#15231D' }, // phone status bar, same as --bg
   },
+  {
+    key: 'newyear',
+    name: 'New Year’s',
+    isOn: (iso) => iso.endsWith('-01-01'),
+    hello: 'Happy New Year',
+    allDone: 'All sorted.\n1 for 1 this year.',
+    bar: { light: '#FBF6EA', dark: '#14142B' },
+  },
 ];
 
 /** The holiday on a local calendar day ("YYYY-MM-DD"), or null. */
