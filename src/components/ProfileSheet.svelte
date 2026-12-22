@@ -7,7 +7,7 @@
   import { logOut } from '../lib/auth.svelte.js';
   import { profile, initialOf, saveName } from '../lib/profile.svelte.js';
   import { NAME_MAX } from '../lib/names.js';
-  import { theme, setTheme, toggleHolidayPreview } from '../lib/theme.svelte.js';
+  import { theme, setTheme, nextHolidayPreview } from '../lib/theme.svelte.js';
   import { showToast } from '../lib/toast.svelte.js';
   import { fromIso } from '../lib/dates.js';
   import { refreshApp } from '../lib/refresh.js';
@@ -57,7 +57,7 @@
   function tapVersion() {
     if (++versionTaps < 5) return;
     close();
-    const shown = toggleHolidayPreview();
+    const shown = nextHolidayPreview();
     showToast({ text: shown ? `${shown.name.toUpperCase()} PREVIEW` : 'PREVIEW OFF' }, 2000);
   }
 

@@ -1,7 +1,7 @@
 <script>
   // The Tick-o wordmark: "sorted" with the o drawn as a checked circle.
   // Colors come from the theme tokens, so it switches with light/dark mode.
-  // On Christmas the o is an ornament.
+  // On Christmas the o is an ornament, on New Year's it sparkles.
   import { theme } from '../lib/theme.svelte.js';
 
   let { size = 52 } = $props();
@@ -12,6 +12,7 @@
     <circle cx="50" cy="50" r="43" class="circle" />
     <path d="M31 51l13 13 26-28" class="check" />
     {#if theme.holiday?.key === 'christmas'}<rect x="37" y="-16" width="26" height="20" rx="5" fill="#d9a62e" />{/if}
+    {#if theme.holiday?.key === 'newyear'}<path d="M50 -12V-30M20 -4L10 -20M80 -4L90 -20" class="sparks" />{/if}
   </svg><span aria-hidden="true">rted</span>
 </span>
 
@@ -39,6 +40,12 @@
   }
   :global([data-theme='dark']) .circle {
     stroke: var(--logo-circle);
+  }
+  .sparks {
+    fill: none;
+    stroke: var(--logo-circle);
+    stroke-width: 10;
+    stroke-linecap: round;
   }
   .check {
     fill: none;
