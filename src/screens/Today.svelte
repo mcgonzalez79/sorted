@@ -8,6 +8,7 @@
   import EmptyState from '../components/EmptyState.svelte';
   import Snow from '../components/Snow.svelte';
   import Confetti from '../components/Confetti.svelte';
+  import Stars from '../components/Stars.svelte';
   import Shapes from '../components/Shapes.svelte';
   import { profile } from '../lib/profile.svelte.js';
   import { habitList } from '../lib/habits.js';
@@ -77,9 +78,10 @@
     <div class="progress ghost" aria-busy="true" aria-label="Loading today"></div>
   {:else}
     {#if p.total > 0}
-    <section class="progress" class:all={p.total > 0 && p.left === 0} class:snowy={theme.holiday?.key === 'christmas'} class:party={theme.holiday?.key === 'newyear'} aria-label="Today's progress">
+    <section class="progress" class:all={p.total > 0 && p.left === 0} class:snowy={theme.holiday?.key === 'christmas'} class:party={theme.holiday?.key.startsWith('newyear')} aria-label="Today's progress">
         {#if theme.holiday?.key === 'christmas'}<Snow falling={p.left === 0} />{/if}
         {#if theme.holiday?.key === 'newyear'}<Confetti falling={p.left === 0} />{/if}
+        {#if theme.holiday?.key === 'newyear-eve'}<Stars twinkling={p.left === 0} />{/if}
         {#if p.left === 0}<span class="cheer"><Shapes tab="planner" /></span>{/if}
         <div class="p-head">
           <span class="p-title">{p.left === 0 ? theme.holiday?.allDone || 'All sorted. W secured.' : 'Today’s progress'}</span>
@@ -214,6 +216,9 @@
   }
   .progress.party.all {
     padding-right: 128px;
+  }
+  :global([data-holiday='newyear-eve']) .progress.party.all {
+    padding-right: 140px; /* the clock is wider than the hat */
   }
   .progress.party .of {
     opacity: 0.85;

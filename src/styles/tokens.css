@@ -131,7 +131,8 @@
   --icon-today: #ff9c9c;
 }
 
-:root[data-holiday='newyear'] {
+/* New Year's Eve and New Year's Day share a look; Eve's card is quieter. */
+:root[data-holiday^='newyear'] {
   --hero: #34309a;
   --hero-done: #5a2a8c;
   --hero-ink: #ffffff;
@@ -144,7 +145,7 @@
   --logo-check: #1d1b4b;
 }
 
-:root[data-holiday='newyear']:not([data-theme='dark']) {
+:root[data-holiday^='newyear']:not([data-theme='dark']) {
   --bg: #fbf6ea;
   --card-shadow: 0 2px 0 #ebe1c8;
   --line: #ebe1c8;
@@ -157,7 +158,7 @@
   --icon-today: #5b32c4;
 }
 
-:root[data-holiday='newyear'][data-theme='dark'] {
+:root[data-holiday^='newyear'][data-theme='dark'] {
   --bg: #14142b;
   --card: #23234a;
   --nav: #23234a;
@@ -169,4 +170,16 @@
   --link: #c9b6ff;
   --logo-ink: #f7f5ff;
   --icon-today: #ffd36b;
+}
+
+:root[data-holiday='newyear-eve'] {
+  --hero: #29266e;
+  --hero-done: #34309a;
+  --tab-on: #29266e;
+}
+
+:root[data-holiday='newyear-eve'][data-theme='dark'] {
+  --hero: #34309a;
+  --hero-done: #453fc0;
+  --tab-on: #34309a;
 }

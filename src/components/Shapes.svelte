@@ -16,6 +16,8 @@
     <HolidayGifts />
   {:else if theme.holiday?.key === 'newyear'}
     <HolidayParty />
+  {:else if theme.holiday?.key === 'newyear-eve'}
+    <HolidayParty eve />
   {:else}
     <span class="back" style:background={c[1]}></span>
     <span class="dot" style:background={c[2]}></span>

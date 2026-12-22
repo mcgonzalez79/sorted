@@ -10,6 +10,14 @@ export const HOLIDAYS = [
     bar: { light: '#F1F7F2', dark: '#15231D' }, // phone status bar, same as --bg
   },
   {
+    key: 'newyear-eve',
+    name: 'New Year’s Eve',
+    isOn: (iso) => iso.endsWith('-12-31'),
+    hello: 'Last day of {year}',
+    allDone: 'All sorted.\nSee you next year.',
+    bar: { light: '#FBF6EA', dark: '#14142B' },
+  },
+  {
     key: 'newyear',
     name: 'New Year’s',
     isOn: (iso) => iso.endsWith('-01-01'),
