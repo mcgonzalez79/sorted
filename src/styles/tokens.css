@@ -93,10 +93,12 @@
 
 /* Color themes unlocked by level (milestone 8, lib/looks.js sets data-look on <html>, never on a
    holiday). Each one swaps the six pastels, which keep their jobs and their names: --pink is
-   always the lead color (Today), --blue School, and so on. No :root here, so a swatch on the Me tab can wear one too. */
+   always the lead color (Today), --blue School, and so on. --hero is Today's progress card, where
+   ThemeScene.svelte draws. No :root here, so a swatch on the Me tab can wear one too. */
 [data-look]:not([data-theme='dark']) {
   --card-shadow: 0 2px 0 var(--line);
   --good: #12703a;
+  --logo-circle: var(--pink);
   --icon-today: var(--headline);
 }
 
@@ -124,6 +126,8 @@
   --mint: #9becd1;
   --butter: #ffe59a;
   --peach: #ffc3a8;
+  --hero: linear-gradient(#a6e6f8, #6ccbeb);
+  --hero-done: linear-gradient(#a8f0dc, #6ccbeb);
 }
 
 [data-look='ocean']:not([data-theme='dark']) {
@@ -156,6 +160,8 @@
   --mint: #b5e8bd;
   --butter: #ffdc80;
   --peach: #ffc493;
+  --hero: linear-gradient(#ffcf8a, #ff9a8b);
+  --hero-done: linear-gradient(#b9a5f2, #ff9fb0);
 }
 
 [data-look='sunset']:not([data-theme='dark']) {
@@ -188,6 +194,8 @@
   --mint: #93e0b2;
   --butter: #f5df86;
   --peach: #f7c196;
+  --hero: linear-gradient(#d9f0b0, #b5df8a);
+  --hero-done: linear-gradient(#ffe9a0, #b9e39a);
 }
 
 [data-look='forest']:not([data-theme='dark']) {
@@ -220,6 +228,8 @@
   --mint: #9ff0da;
   --butter: #fff08f;
   --peach: #ffbdb0;
+  --hero: linear-gradient(#ffc4e6, #ff9ed6);
+  --hero-done: linear-gradient(#d9c2ff, #ffa8da);
 }
 
 [data-look='bubblegum']:not([data-theme='dark']) {
@@ -252,6 +262,11 @@
   --mint: #88eedd;
   --butter: #ffe47c;
   --peach: #ffb9a0;
+  --hero: linear-gradient(#1c1650, #3f2d94);
+  --hero-done: linear-gradient(#3a1f78, #7a3fa8);
+  --hero-ink: #ffffff;
+  --piece: rgba(255, 255, 255, 0.26);
+  --piece-on: #ffe47c;
 }
 
 [data-look='galaxy']:not([data-theme='dark']) {

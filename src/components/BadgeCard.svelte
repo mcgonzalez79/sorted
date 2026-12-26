@@ -1,58 +1,86 @@
 <script>
-  // All the badges on the Me tab. Tapping one says how to get it and how far along it is.
+  // All the badges on the Me tab, as medals. Tapping one says how to get it and how far along it
+  // is; until then the card talks about the one that's closest.
   import BadgeIcon from './BadgeIcon.svelte';
-  import { BADGES, progressLine } from '../lib/badges.js';
+  import { BADGES, badgeOf, nextBadge, progressLine } from '../lib/badges.js';
   import { badges } from '../lib/badges.svelte.js';
 
   let picked = $state(null);
-  const badge = $derived(BADGES.find((b) => b.key === picked));
-  const progress = $derived(badges.progress[picked]);
+  const next = $derived(nextBadge(badges.earned, badges.progress));
+  const badge = $derived(badgeOf(picked) || next);
+  const progress = $derived(badges.progress[badge?.key]);
+  const count = $derived(BADGES.filter((b) => badges.earned[b.key]).length);
+  const share = (key) => {
+    const p = badges.progress[key];
+    return p ? Math.min(1, p.have / p.need) * 100 : 0;
+  };
   const day = (iso) => new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
 </script>
 
 <section aria-labelledby="badges-title">
-  <h2 id="badges-title">Badges</h2>
+  <div class="head">
+    <h2 id="badges-title">Badges</h2>
+    <span class="mono count">{count} OF {BADGES.length}</span>
+  </div>
   <div class="card box">
     <div class="grid">
       {#each BADGES as b (b.key)}
         {@const earned = !!badges.earned[b.key]}
         <button type="button" class:earned aria-pressed={picked === b.key} onclick={() => (picked = picked === b.key ? null : b.key)}>
           <BadgeIcon badge={b} {earned} />
-          <span>{b.name}<span class="sr-only">{earned ? ', earned' : ', not earned yet'}</span></span>
+          <span class="name">{b.name}<span class="sr-only">{earned ? ', earned' : ', not earned yet'}</span></span>
+          {#if !earned}<span class="mini" aria-hidden="true"><span style:width="{share(b.key)}%"></span></span>{/if}
         </button>
       {/each}
     </div>
     <div class="more" aria-live="polite">
       {#if badge}
-        <p>{badge.how}</p>
-        {#if badges.earned[picked]}
-          <p class="mono small got">EARNED {day(badges.earned[picked]).toUpperCase()}</p>
-        {:else if progress}
-          <div class="bar" aria-hidden="true"><span style:width="{Math.min(1, progress.have / progress.need) * 100}%"></span></div>
-          <p class="small">{progressLine(badge, progress)}</p>
-        {/if}
+        <BadgeIcon {badge} earned={!!badges.earned[badge.key]} size={60} />
+        <div class="words">
+          <p class="mono k">{badges.earned[badge.key] ? `EARNED ${day(badges.earned[badge.key]).toUpperCase()}` : badge === next ? 'CLOSEST' : 'TO EARN'}</p>
+          <p class="title">{badge.name}</p>
+          <p class="how">{badge.how}</p>
+          {#if !badges.earned[badge.key] && progress}
+            <div class="bar" aria-hidden="true"><span style:width="{share(badge.key)}%"></span></div>
+            <p class="small">{progressLine(badge, progress)}</p>
+          {/if}
+        </div>
       {:else}
-        <p class="small">Tap a badge to see how to get it.</p>
+        <p class="title">You have every badge. Legend.</p>
       {/if}
     </div>
   </div>
 </section>
 
 <style>
+  .head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 10px;
+  }
   h2 {
-    margin: 0 0 10px;
-    font-size: 20px;
-    font-weight: 600;
+    margin: 0;
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  .count {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: var(--muted);
   }
   .box {
-    padding: 10px 6px 14px;
+    padding: 12px 6px 8px;
   }
   .grid {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 4px;
+    gap: 6px 2px;
   }
   button {
+    min-width: 0;
     padding: 8px 2px;
     border: 0;
     border-radius: 16px;
@@ -62,48 +90,81 @@
     flex-direction: column;
     align-items: center;
     gap: 6px;
-    font-size: 12px;
-    font-weight: 600;
-    line-height: 1.2;
     text-align: center;
     cursor: pointer;
+  }
+  button :global(.medal) {
+    width: min(72px, 100%);
+    height: auto;
+  }
+  button[aria-pressed='true'] {
+    outline: 2px solid var(--dash);
+    outline-offset: -2px;
   }
   .earned {
     color: var(--ink);
   }
-  button[aria-pressed='true'] {
-    background: var(--bg);
-  }
-  .more {
-    margin: 10px 8px 0;
-    padding-top: 12px;
-    border-top: 1.5px solid var(--line);
-  }
-  p {
-    margin: 0;
-    font-size: 15px;
-    font-weight: 500;
-  }
-  .small {
-    font-size: 13px;
-    color: var(--muted);
-  }
-  .got {
-    margin-top: 4px;
+  .name {
+    font-size: 12px;
     font-weight: 700;
-    color: var(--good);
+    line-height: 1.2;
   }
+  .mini,
   .bar {
-    height: 8px;
-    margin: 8px 0 6px;
+    display: block;
     border-radius: 999px;
     background: var(--line);
     overflow: hidden;
   }
+  .mini {
+    width: 44px;
+    height: 5px;
+    margin-top: auto;
+  }
+  .mini span,
   .bar span {
     display: block;
     height: 100%;
     border-radius: 999px;
     background: var(--ink);
+  }
+  .more {
+    margin: 8px 6px 0;
+    padding: 14px 6px 8px;
+    border-top: 1.5px solid var(--line);
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .words {
+    flex: 1;
+    min-width: 0;
+  }
+  p {
+    margin: 0;
+  }
+  .k {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+  }
+  .title {
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+  .how {
+    margin-top: 2px;
+    font-size: 14px;
+    font-weight: 500;
+  }
+  .bar {
+    height: 8px;
+    margin: 8px 0 4px;
+  }
+  .small {
+    font-size: 13px;
+    color: var(--muted);
   }
 </style>

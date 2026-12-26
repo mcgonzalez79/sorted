@@ -2,10 +2,12 @@
   // A small cluster of login-style pastel shapes: a back shape, a dot, and the tab's own
   // pastel in front. Used in the header corner and in empty states. Decoration only.
   // On Christmas they turn into gifts and an ornament, on New Year's into party things,
-  // and other holidays have their own drawings.
+  // and other holidays and the unlocked color themes
+  // have their own drawings.
   import HolidayArt from './HolidayArt.svelte';
   import HolidayGifts from './HolidayGifts.svelte';
   import HolidayParty from './HolidayParty.svelte';
+  import ThemeArt from './ThemeArt.svelte';
   import { shapesFor } from '../lib/shapes.js';
   import { theme } from '../lib/theme.svelte.js';
 
@@ -22,6 +24,8 @@
     <HolidayParty eve />
   {:else if theme.holiday}
     <HolidayArt name={theme.holiday.key} />
+  {:else if theme.drawn}
+    <ThemeArt name={theme.drawn} />
   {:else}
     <span class="back" style:background={c[1]}></span>
     <span class="dot" style:background={c[2]}></span>

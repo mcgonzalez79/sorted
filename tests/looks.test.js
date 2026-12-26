@@ -1,7 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { BADGES, progressLine } from '../src/lib/badges.js';
+import { BADGES, nextBadge, progressLine } from '../src/lib/badges.js';
+import { HOLIDAY_BITS, bitsFor } from '../src/lib/holidayBits.js';
 import { AVATARS, LOOKS, avatarOf, lookOf, unlockLine, unlocksBetween } from '../src/lib/looks.js';
 
 test('every level from 2 to 10 unlocks something', () => {
@@ -83,3 +84,16 @@ for (const look of LOOKS) {
     });
   }
 }
+
+test('nextBadge picks the closest one', () => {
+  const progress = { 'tasks-10': { have: 3, need: 10 }, 'school-10': { have: 9, need: 10 }, 'habits-7': { have: 7, need: 7 } };
+  assert.equal(nextBadge({ 'habits-7': 'x' }, progress).key, 'school-10');
+  assert.equal(nextBadge({}, {}).key, 'tasks-10');
+  assert.equal(nextBadge(Object.fromEntries(BADGES.map((b) => [b.key, 'x'])), progress), null);
+});
+
+test('every unlocked theme has its own shapes, and holidays win', () => {
+  for (const l of LOOKS.slice(1)) assert.ok(bitsFor(null, l.key).path, l.name);
+  assert.equal(bitsFor(null, null), null);
+  assert.equal(bitsFor({ key: 'halloween' }, 'ocean'), HOLIDAY_BITS.halloween);
+});

@@ -1,9 +1,10 @@
 <script>
   // Color themes and avatar items on the Me tab, with the level that unlocks each.
-  // Tapping a locked color theme shows it for a few seconds.
+  // Tapping a color theme plays its Today card once; a locked one is also on for a few seconds.
   import Avatar from './Avatar.svelte';
   import LookSwatch from './LookSwatch.svelte';
-  import { AVATARS, LOOKS } from '../lib/looks.js';
+  import ThemeScene from './ThemeScene.svelte';
+  import { AVATARS, LOOKS, lookOf } from '../lib/looks.js';
   import { profile, initialOf, saveOutfit } from '../lib/profile.svelte.js';
   import { theme, endPeek, peekLook } from '../lib/theme.svelte.js';
   import { showToast } from '../lib/toast.svelte.js';
@@ -17,9 +18,19 @@
     if (!(await saveOutfit(change))) showToast({ text: 'COULDN’T SAVE THAT' }, 2500);
   }
 
+  const shown = $derived(lookOf(theme.peek || theme.look));
+  let played = $state(0.15); // how far along the preview's scene is
+  let timer;
+  function play() {
+    clearTimeout(timer);
+    played = 0;
+    timer = setTimeout(() => (played = 1), 400);
+  }
+
   function pickLook(l) {
+    play();
     if (open(l, theme.look === l.key)) return wear({ look: l.key });
-    if (!theme.holiday) peekLook(l.key);
+    peekLook(l.key);
     showToast({ text: `${l.name.toUpperCase()} · LEVEL ${l.level}` }, 2500);
   }
 
@@ -28,7 +39,11 @@
     showToast({ text: `${a.name.toUpperCase()} · LEVEL ${a.level}` }, 2500);
   }
 
-  $effect(() => endPeek); // leaving the tab ends a peek
+  // Leaving the tab ends a peek
+  $effect(() => () => {
+    clearTimeout(timer);
+    endPeek();
+  });
 </script>
 
 {#snippet tag(x, on)}
@@ -46,6 +61,16 @@
 
 <section aria-labelledby="looks-title">
   <h2 id="looks-title">Color themes</h2>
+  {#key shown.key}
+    <div class="preview" data-look={shown.key} data-theme={theme.resolved}>
+      <p>{shown.name}<span class="mono">{theme.peek ? 'PEEK' : 'YOUR TODAY CARD'}</span></p>
+      {#if shown.key === 'pastel'}
+        <div class="plain"><span style:width="{played * 100}%"></span></div>
+      {:else}
+        <ThemeScene name={shown.key} share={played} />
+      {/if}
+    </div>
+  {/key}
   <div class="card grid">
     {#each LOOKS as l (l.key)}
       {@const on = theme.look === l.key}
@@ -57,7 +82,7 @@
     {/each}
   </div>
   <p class="note">
-    {theme.holiday ? `${theme.holiday.name} colors are on today. Your theme comes back tomorrow.` : 'Tap a locked one for a quick peek.'}
+    {theme.holiday ? `${theme.holiday.name} colors are on today. Your theme comes back tomorrow.` : 'Each one has its own drawings, and a Today card that moves as you get things done. Tap a locked one for a peek.'}
   </p>
 </section>
 
@@ -80,6 +105,51 @@
     margin: 0 0 10px;
     font-size: 20px;
     font-weight: 600;
+  }
+  .preview {
+    --pace: 3.5s;
+    position: relative;
+    margin-bottom: 10px;
+    padding-top: 12px;
+    border-radius: 22px;
+    background: var(--hero, var(--pink));
+    color: var(--hero-ink, var(--on-pastel));
+    overflow: hidden;
+  }
+  /* Pastel has no scene, just the plain bar; same height, so the themes below don't jump */
+  .plain {
+    aspect-ratio: 340 / 70;
+    padding: 0 16px;
+    display: flex;
+    align-items: center;
+  }
+  .plain::before {
+    content: '';
+    position: absolute;
+    left: 16px;
+    right: 16px;
+    height: 10px;
+    border-radius: 999px;
+    background: rgba(18, 18, 24, 0.18);
+  }
+  .plain span {
+    height: 10px;
+    border-radius: 999px;
+    background: var(--on-pastel);
+    transition: width var(--pace) ease-in-out;
+    z-index: 1;
+  }
+  .preview p {
+    margin: 0 16px 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-size: 16px;
+    font-weight: 700;
+  }
+  .preview .mono {
+    font-size: 11px;
+    letter-spacing: 0.06em;
   }
   .grid {
     display: grid;

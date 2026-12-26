@@ -6,6 +6,8 @@
   import TaskRow from '../components/TaskRow.svelte';
   import TaskSheet from '../components/TaskSheet.svelte';
   import StreakCard from '../components/StreakCard.svelte';
+  import NextBadge from '../components/NextBadge.svelte';
+  import ThemeScene from '../components/ThemeScene.svelte';
   import LevelCard from '../components/LevelCard.svelte';
   import EmptyState from '../components/EmptyState.svelte';
   import Snow from '../components/Snow.svelte';
@@ -29,7 +31,7 @@
 
   const name = $derived(profile.name);
   const hello = $derived(greeting(name, new Date(), theme.holiday));
-  const bits = $derived(bitsFor(theme.holiday));
+  const bits = $derived(bitsFor(theme.holiday, theme.drawn));
   const plate = $derived(todayTasks(tasks.items, today));
   const allHabits = $derived(habitList(tasks.items));
   const habits = $derived(habitsOn(tasks.items, today)); // the ones that repeat today
@@ -86,11 +88,12 @@
     <div class="progress ghost" aria-busy={tasks.loading} aria-label="Loading today"></div>
   {:else}
     {#if p.total > 0}
-    <section class="progress" class:all={p.total > 0 && p.left === 0} class:snowy={theme.holiday?.key === 'christmas'} class:party={theme.holiday && theme.holiday.key !== 'christmas'} aria-label="Today's progress">
+    <section class="progress" class:all={p.total > 0 && p.left === 0} class:snowy={theme.holiday?.key === 'christmas'} class:party={theme.holiday && theme.holiday.key !== 'christmas'} class:drawn={theme.drawn} aria-label="Today's progress">
         {#if theme.holiday?.key === 'christmas'}<Snow falling={p.left === 0} />{/if}
-        {#if theme.holiday?.key === 'newyear' || bits}<Confetti falling={p.left === 0} {bits} />{/if}
+        {#if theme.holiday?.key === 'newyear' || (theme.holiday && bits)}<Confetti falling={p.left === 0} {bits} />{/if}
         {#if theme.holiday?.key === 'newyear-eve'}<Stars twinkling={p.left === 0} />{/if}
-        {#if p.left === 0}<span class="cheer"><Shapes tab="planner" /></span>{/if}
+        {#if theme.drawn && p.left === 0}<Confetti falling sprinkle={false} {bits} />{/if}
+        {#if p.left === 0 && !theme.drawn}<span class="cheer"><Shapes tab="planner" /></span>{/if}
         <div class="p-head">
           <span class="p-title">{p.left === 0 ? theme.holiday?.allDone || 'All sorted. W secured.' : 'Today’s progress'}</span>
           <span class="mono count" role="img" aria-label="{p.finished} of {p.total} done"
@@ -104,6 +107,7 @@
         {:else}
           <div class="bar" aria-hidden="true"><span style:width="{(p.finished / p.total) * 100}%"></span></div>
         {/if}
+        {#if theme.drawn}<div class="scene"><ThemeScene name={theme.drawn} share={p.finished / p.total} /></div>{/if}
     </section>
     {/if}
 
@@ -113,6 +117,7 @@
         {#if xp.loaded}<LevelCard info={levelInfo(xp.total)} wide={!showStreak} />{/if}
       </div>
     {/if}
+    <NextBadge />
 
     <section aria-labelledby="up-next">
       <div class="sec-head">
@@ -248,6 +253,15 @@
   .progress.party .cheer {
     right: 4px;
     bottom: 4px;
+  }
+  /* Color themes: a scene fills the bottom of the card, edge to edge. */
+  .progress.drawn {
+    position: relative;
+    overflow: hidden;
+    padding: 16px 18px 0;
+  }
+  .scene {
+    margin: 10px -18px 0;
   }
   /* "All sorted": the shapes pop up in the card's corner. */
   .cheer {

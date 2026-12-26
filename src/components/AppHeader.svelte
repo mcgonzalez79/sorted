@@ -11,7 +11,7 @@
 </script>
 
 <header class="top">
-  <span class="corner" class:holiday={theme.holiday} aria-hidden="true"><Shapes tab={nav.tab} /></span>
+  <span class="corner" class:drawn={theme.holiday || theme.drawn} aria-hidden="true"><Shapes tab={nav.tab} /></span>
   <Logo size={26} />
   <button type="button" class="avatar" aria-label="Profile and settings" aria-haspopup="dialog" onclick={openProfile}>
     <Avatar initial={initialOf(profile.name)} item={profile.avatar} />
@@ -37,8 +37,8 @@
     z-index: -1;
     opacity: 0.75;
   }
-  /* Holiday drawings are solid, with a little more room so nothing is cut off. */
-  .corner.holiday {
+  /* Holiday and color theme drawings are solid, with a little more room so nothing is cut off. */
+  .corner.drawn {
     width: 104px;
     height: 80px;
     opacity: 1;

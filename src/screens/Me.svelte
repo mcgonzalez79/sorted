@@ -40,6 +40,8 @@
     </div>
   </div>
 
+  {#if badges.loaded}<BadgeCard />{/if}
+
   {#if xp.loaded}
     <section class="next" aria-label="Next level">
       <div class="next-head">
@@ -61,7 +63,6 @@
     {/if}
   </div>
 
-  {#if badges.loaded}<BadgeCard />{/if}
   {#if xp.loaded && profile.canDress}<LookPicker level={info.level} />{/if}
 
   <section class="earn card" aria-labelledby="earn-title">

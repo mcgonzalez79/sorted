@@ -25,10 +25,12 @@
   const streak = $derived(
     habitStreak(tasks.items, { pastDays: tasks.pastDays, lastDay: tasks.lastDay, tickedToday: tasks.checkedToday.length > 0 }, today),
   );
+  // One badge and nothing else: it gets the whole stage
+  const solo = $derived(party && !party.day && !party.newLevel && party.badges.length === 1 ? party.badges[0] : null);
   const title = $derived.by(() => {
     if (party?.day) return theme.holiday?.allDone || 'All\nsorted.';
     if (party?.newLevel) return `Level ${party.newLevel}.`;
-    return party?.badges.length > 1 ? 'New badges.' : 'New badge.';
+    return solo ? `${solo.name}.` : 'New badges.';
   });
 
   let failed = $state(false);
@@ -39,7 +41,7 @@
 
   // White pieces vanish on a light page, so they're left out here (they stay on the cards).
   const bits = $derived.by(() => {
-    const b = bitsFor(theme.holiday);
+    const b = bitsFor(theme.holiday, theme.drawn);
     return b && { ...b, colors: b.colors.filter((c) => c !== '#ffffff') };
   });
 
@@ -68,7 +70,7 @@
 <dialog bind:this={dialog} aria-labelledby="party-title" onclose={clearCelebration}>
   {#if party}
     <div class="page">
-      <div class="sky" aria-hidden="true">
+      <div class="sky" class:small={solo} aria-hidden="true">
         {#each PIECES as [x, y, w, h, turn], i (i)}
           {#if bits}
             <svg
@@ -92,7 +94,9 @@
         {/each}
       </div>
 
-      <p class="mono kicker">{dayTag(today)}{party.day ? ` · ${party.total}/${party.total}` : ''}</p>
+      {#if solo}<div class="stage"><BadgeIcon badge={solo} size={180} /></div>{/if}
+
+      <p class="mono kicker">{solo ? 'NEW BADGE · ' : ''}{dayTag(today)}{party.day ? ` · ${party.total}/${party.total}` : ''}</p>
       <h1 id="party-title" class:long={title.length > 14}>{title}</h1>
       {#if party.day}
         <p class="line">Everything for today is done. You crushed it.</p>
@@ -102,14 +106,14 @@
       {:else if party.newLevel}
         <p class="line">You’re a {titleOf(party.newLevel)} now. Next up: {info.nextTitle}.</p>
       {:else}
-        <p class="line">Yours to keep. See them all on the Me tab.</p>
+        <p class="line">Yours to keep. See your badges on the Me tab.</p>
       {/if}
 
-      {#if party.badges.length || (party.unlocks.length && profile.canDress)}
+      {#if (party.badges.length && !solo) || (party.unlocks.length && profile.canDress)}
         <ul class="got">
           {#each party.badges as b (b.key)}
             <li class="card">
-              <BadgeIcon badge={b} />
+              <BadgeIcon badge={b} size={64} />
               <div class="what"><p class="mono k">NEW BADGE</p><p class="what-name">{b.name}</p></div>
             </li>
           {/each}
@@ -189,6 +193,21 @@
     position: relative;
     flex: 0 1 260px;
     min-height: 120px;
+  }
+  .sky.small {
+    flex-basis: 120px;
+  }
+  .stage {
+    --medal-edge: var(--bg);
+    align-self: center;
+    margin-bottom: 18px;
+    animation: land 0.6s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+  }
+  @keyframes land {
+    from {
+      transform: scale(0.2) rotate(-25deg);
+      opacity: 0;
+    }
   }
   .sky span,
   .sky svg {
@@ -337,6 +356,7 @@
   }
   @media (prefers-reduced-motion: reduce) {
     dialog[open],
+    .stage,
     .sky span,
     .sky svg {
       animation: none;
