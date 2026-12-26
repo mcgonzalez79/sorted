@@ -19,7 +19,7 @@ export const theme = $state({
   previewing: false,
   look: lookOf(localStorage.getItem(LOOK_KEY)).key,
   peek: null, // a locked color theme being shown for a few seconds
-  drawn: null, // the color theme whose drawings are on screen: null for Pastel and on holidays
+  drawn: null, // the color theme whose drawings are on screen: null for the plain ones and on holidays
 });
 
 let day = isoDay();
@@ -35,9 +35,9 @@ function apply() {
   else delete root.dataset.holiday;
   // Only one of the two is ever set, so their colors never mix
   const look = lookOf(theme.peek || theme.look);
-  theme.drawn = look.key === 'pastel' || theme.holiday ? null : look.key;
-  if (theme.drawn) root.dataset.look = theme.drawn;
-  else delete root.dataset.look;
+  theme.drawn = look.plain || theme.holiday ? null : look.key;
+  if (look.key === 'pastel' || theme.holiday) delete root.dataset.look;
+  else root.dataset.look = look.key;
   const bar = theme.holiday?.bar || look.bar;
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', bar[theme.resolved]);
 }

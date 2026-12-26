@@ -58,7 +58,7 @@
   {#key shown.key}
     <div class="preview" data-look={shown.key} data-theme={theme.resolved}>
       <p>{shown.name}<span class="mono">{theme.peek ? 'PEEK' : 'YOUR TODAY CARD'}</span></p>
-      {#if shown.key === 'pastel'}
+      {#if shown.plain}
         <div class="plain"><span style:width="{played * 100}%"></span></div>
       {:else}
         <ThemeScene name={shown.key} share={played} />
@@ -76,7 +76,7 @@
     {/each}
   </div>
   <p class="note">
-    {theme.holiday ? `${theme.holiday.name} colors are on today. Your theme comes back tomorrow.` : 'Each one has its own drawings, and a Today card that moves as you get things done. Tap a locked one for a peek.'}
+    {theme.holiday ? `${theme.holiday.name} colors are on today. Your theme comes back tomorrow.` : 'Pastel and Slate are yours from the start. The others have their own drawings, and a Today card that moves as you get things done. Tap a locked one for a peek.'}
   </p>
 </section>
 
@@ -96,7 +96,7 @@
     color: var(--hero-ink, var(--on-pastel));
     overflow: hidden;
   }
-  /* Pastel has no scene, just the plain bar; same height, so the themes below don't jump */
+  /* The plain themes have no scene, just the plain bar; same height, so the themes below don't jump */
   .plain {
     aspect-ratio: 340 / 70;
     padding: 0 16px;

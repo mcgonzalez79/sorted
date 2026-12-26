@@ -1,12 +1,15 @@
 // What levels unlock (milestone 8): color themes at the even levels (here), avatar parts at the
-// odd ones (avatar.js). Some avatar parts come with a badge instead. A theme's colors live in tokens.css under [data-look="<key>"]; `bar` is the
-// phone's status bar, the same as --bg. Its drawings are in ThemeArt, ThemeScene,
+// odd ones (avatar.js). Some avatar parts come with a badge instead. Pastel and Slate are free.
+// A theme's colors live in tokens.css under [data-look="<key>"]; `bar` is the phone's status bar,
+// the same as --bg. Its drawings are in ThemeArt, ThemeScene,
 // Logo and holidayBits.js.
 // Pure, so it can be unit tested.
 import { PARTS } from './avatar.js';
 
 export const LOOKS = [
-  { key: 'pastel', name: 'Pastel', level: 1, bar: { light: '#F6F4FF', dark: '#1C1C26' } },
+  // plain: just the colors, with the usual shapes instead of its own drawings
+  { key: 'pastel', name: 'Pastel', level: 1, plain: true, bar: { light: '#F6F4FF', dark: '#1C1C26' } },
+  { key: 'slate', name: 'Slate', level: 1, plain: true, bar: { light: '#F0F3F7', dark: '#161B21' } },
   { key: 'ocean', name: 'Ocean', level: 2, bar: { light: '#E9F6FB', dark: '#0F2029' } },
   { key: 'arcade', name: 'Arcade', level: 2, bar: { light: '#EFF1F7', dark: '#12141F' } },
   { key: 'sunset', name: 'Sunset', level: 4, bar: { light: '#FFF1E8', dark: '#28171F' } },

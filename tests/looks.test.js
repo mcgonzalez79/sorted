@@ -36,6 +36,10 @@ test('unlockLine says what is next', () => {
   assert.equal(unlockLine(11), '');
 });
 
+test('two themes are free: Pastel and Slate', () => {
+  assert.deepEqual(LOOKS.filter((l) => l.level === 1).map((l) => l.key), ['pastel', 'slate']);
+});
+
 test('an unknown look falls back to the usual one', () => {
   assert.equal(lookOf(null), LOOKS[0]);
   assert.equal(lookOf('nope'), LOOKS[0]);
@@ -130,7 +134,7 @@ test('nextBadge picks the closest one', () => {
 });
 
 test('every unlocked theme has its own shapes, and holidays win', () => {
-  for (const l of LOOKS.slice(1)) assert.ok(bitsFor(null, l.key).path, l.name);
+  for (const l of LOOKS.filter((x) => !x.plain)) assert.ok(bitsFor(null, l.key).path, l.name);
   assert.equal(bitsFor(null, null), null);
   assert.equal(bitsFor({ key: 'halloween' }, 'ocean'), HOLIDAY_BITS.halloween);
 });

@@ -1,5 +1,6 @@
 <script>
-  // A tiny picture of a color theme, in its own colors, with its header drawing.
+  // A tiny picture of a color theme, in its own colors, with its header drawing
+  // (or the usual shapes).
   // The data-* attributes make tokens.css apply here instead of to the whole page.
   import ThemeArt from './ThemeArt.svelte';
   import { theme } from '../lib/theme.svelte.js';
@@ -7,7 +8,7 @@
 </script>
 
 <span class="swatch" data-look={look.key} data-theme={theme.resolved} aria-hidden="true">
-  {#if look.key === 'pastel'}
+  {#if look.plain}
     <span class="a"></span><span class="b"></span><span class="c"></span><span class="d"></span>
   {:else}
     <span class="art"><ThemeArt name={look.key} /></span>

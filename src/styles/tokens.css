@@ -91,7 +91,7 @@
   color-scheme: dark;
 }
 
-/* Color themes unlocked by level (milestone 8, lib/looks.js sets data-look on <html>, never on a
+/* Color themes, most of them unlocked by level (milestone 8, lib/looks.js sets data-look on <html>, never on a
    holiday). Each one swaps the six pastels, which keep their jobs and their names: --pink is
    always the lead color (Today), --blue School, and so on. --hero is Today's progress card, where
    ThemeScene.svelte draws. No :root here, so a swatch on the Me tab can wear one too. */
@@ -117,6 +117,43 @@
   --icon-me: var(--butter);
   --logo-ink: var(--ink);
   --logo-circle: var(--pink);
+}
+
+/* Slate is free and plain, like Pastel: grays, blues and greens */
+[data-look='slate'] {
+  --pink: #86b8f2;
+  --blue: #a9d6f5;
+  --lavender: #bfcbdc;
+  --mint: #8fdcab;
+  --butter: #c6dfa8;
+  --peach: #cdd4da;
+}
+
+[data-look='slate']:not([data-theme='dark']) {
+  --bg: #f0f3f7;
+  --line: #d8dfe8;
+  --dash: #8592a3;
+  --ink: #17202b;
+  --muted: #51606f;
+  --headline: #1d5fbf;
+  --link: #1d5fbf;
+  --button: #17202b;
+  --focus: #1d5fbf;
+  --icon-tasks: #0369a1;
+  --icon-planner: #475569;
+  --icon-me: #4d7c0f;
+  --logo-ink: #17202b;
+  --logo-check: #17202b;
+}
+
+[data-look='slate'][data-theme='dark'] {
+  --bg: #161b21;
+  --card: #232b34;
+  --line: #35404c;
+  --dash: #6b7a8a;
+  --ink: #f2f5f8;
+  --muted: #a2afbd;
+  --late: #ffc6a5; /* its peach is gray, and late should stand out */
 }
 
 [data-look='ocean'] {
