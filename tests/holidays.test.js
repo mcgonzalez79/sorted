@@ -32,17 +32,15 @@ test("New Year's Eve says which year is ending", () => {
 
 test('previews go through the holidays, soonest first', () => {
   const keys = (iso) => comingUp(iso).map((h) => h.key);
-  const year = ['valentines', 'stpatricks', 'easter', 'july4', 'halloween', 'thanksgiving', 'christmas', 'newyear-eve', 'newyear'];
+  const year = ['valentines', 'stpatricks', 'cinco', 'july4', 'halloween', 'thanksgiving', 'christmas', 'newyear-eve', 'newyear'];
   assert.deepEqual(keys('2027-01-01'), year);
   assert.deepEqual(keys('2026-12-31'), ['newyear', ...year.slice(0, -1)]);
   assert.deepEqual(keys('2027-10-31'), [...year.slice(5), ...year.slice(0, 5)]);
 });
 
-test('Easter and Thanksgiving move with the year', () => {
-  for (const day of ['2027-03-28', '2028-04-16', '2029-04-01', '2030-04-21', '2038-04-25']) {
-    assert.equal(holidayFor(day)?.key, 'easter', day);
-  }
-  assert.equal(holidayFor('2028-03-28'), null);
+test('Cinco de Mayo is May 5, and Thanksgiving moves with the year', () => {
+  assert.equal(holidayFor('2027-05-05')?.key, 'cinco');
+  assert.equal(holidayFor('2027-05-04'), null);
   for (const day of ['2027-11-25', '2028-11-23', '2029-11-22', '2030-11-28']) {
     assert.equal(holidayFor(day)?.key, 'thanksgiving', day);
   }
@@ -58,7 +56,7 @@ test('every holiday is on for exactly one day a year', () => {
       if (h) seen.push(h.key);
     }
     assert.deepEqual(seen, [
-      'newyear', 'valentines', 'stpatricks', 'easter', 'july4', 'halloween', 'thanksgiving', 'christmas', 'newyear-eve',
+      'newyear', 'valentines', 'stpatricks', 'cinco', 'july4', 'halloween', 'thanksgiving', 'christmas', 'newyear-eve',
     ]);
   }
 });

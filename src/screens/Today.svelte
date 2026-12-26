@@ -234,6 +234,11 @@
   .progress.party.all {
     padding-right: 128px;
   }
+  /* The holidays through the year draw wider than the New Year's sign: shrink them to keep the count clear. */
+  :global([data-holiday]:not([data-holiday^='newyear'])) .progress.party .cheer {
+    transform: scale(0.82);
+    transform-origin: bottom right;
+  }
   :global([data-holiday='newyear-eve']) .progress.party.all {
     padding-right: 140px; /* the clock is wider than the hat */
   }

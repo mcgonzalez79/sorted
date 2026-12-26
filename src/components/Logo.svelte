@@ -2,7 +2,7 @@
   // The Tick-o wordmark: "sorted" with the o drawn as a checked circle.
   // Colors come from the theme tokens, so it switches with light/dark mode.
   // On Christmas the o is an ornament, on New Year's it sparkles, and other holidays
-  // turn it into a heart, a clover, an egg, a pumpkin or an acorn.
+  // turn it into a heart, a clover, a pumpkin or an acorn.
   import { theme } from '../lib/theme.svelte.js';
 
   let { size = 52 } = $props();
@@ -13,8 +13,6 @@
   <span aria-hidden="true">s</span><svg viewBox="0 0 100 100" aria-hidden="true">
     {#if key === 'valentines'}
       <path d="M50 92C-14 48 10 -4 50 22C90 -4 114 48 50 92Z" class="circle" />
-    {:else if key === 'easter'}
-      <path d="M50 0C76 0 91 34 91 56A41 41 0 0 1 9 56C9 34 24 0 50 0Z" class="circle" />
     {:else}
       <circle cx="50" cy="50" r="43" class="circle" />
     {/if}

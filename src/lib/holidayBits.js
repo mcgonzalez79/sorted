@@ -17,7 +17,7 @@ const LEAF = 'M0 -6.5C4.5 -3.5 4.5 1.5 0.6 4V7.5H-0.6V4C-4.5 1.5 -4.5 -3.5 0 -6.
 export const HOLIDAY_BITS = {
   valentines: { path: HEART, colors: ['#ffb3c7', '#ffffff', '#ff7aa2', '#ffd0dc'], rises: true },
   stpatricks: { path: SHAMROCK, colors: ['#8fd694', '#ffd36b', '#c4ecb0', '#5fbf72'] },
-  easter: { path: FLOWER, colors: ['#ffb3c7', '#ffe08a', '#c9b6ff', '#a6ebc9'] },
+  cinco: { path: FLOWER, colors: ['#ff8fb1', '#ffd36b', '#8fe0e3', '#ffb366', '#c9b6ff'] },
   july4: { path: STAR, colors: ['#ffffff', '#ff8a94', '#a8c8ff'] },
   halloween: { path: BAT, colors: ['#ffab4a', '#c9a6ff', '#ff8a3c'], rises: true },
   thanksgiving: { path: LEAF, colors: ['#ffc073', '#f08a4b', '#e8c45a', '#d9643a'] },

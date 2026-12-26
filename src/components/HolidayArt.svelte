@@ -7,6 +7,13 @@
   const HEART = 'M0 14C-23 -1 -15 -17 0 -7C15 -17 23 -1 0 14Z';
   const RAYS = Array.from({ length: 10 }, (_, i) => i * 36);
   const PETALS = Array.from({ length: 5 }, (_, i) => i * 72);
+  // A papel picado flag: flat top on the string, zigzag bottom. x, y = top left.
+  function picado(x, y, w, h, teeth = 5) {
+    const t = w / teeth;
+    let d = `M${x} ${y}H${x + w}V${y + h - 6}`;
+    for (let i = teeth; i > 0; i--) d += `L${x + (i - 0.5) * t} ${y + h}L${x + (i - 1) * t} ${y + h - 6}`;
+    return d + 'Z';
+  }
 </script>
 
 <svg width="120" height="96" viewBox="0 0 120 96" aria-hidden="true">
@@ -31,23 +38,22 @@
       <rect x="65" y="64" width="18" height="17" rx="3" fill="none" stroke="#ffd36b" stroke-width="4" />
       <rect x="34" y="80" width="80" height="11" rx="5.5" fill="#2b9350" />
     </g>
-  {:else if name === 'easter'}
-    <g transform="translate(17 34) rotate(-14)">
-      <path d="M0 -26C12 -26 19 -6 19 5A19 19 0 0 1 -19 5C-19 -6 -12 -26 0 -26Z" fill="#c9b6ff" />
-      <path d="M-17 -5l6 -5 6 5 5.5 -5 5.5 5 6 -5 5 5" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round" />
-      <path d="M-17 11H17" stroke="#ffe08a" stroke-width="5" />
+  {:else if name === 'cinco'}
+    <g transform="translate(17 34) rotate(-12)">
+      <path d="M-24 -20H24" stroke="#8a6a4a" stroke-width="2.5" />
+      <path d={picado(-20, -20, 40, 40)} fill="#ff6f9c" />
+      <circle cx="-8" cy="-6" r="3.5" fill="var(--bg)" /><circle cx="8" cy="-6" r="3.5" fill="var(--bg)" />
+      <path d="M0 2l5 6l-5 6l-5 -6z" fill="var(--bg)" />
     </g>
     <g transform="translate(103 22)">
-      {#each PETALS as a (a)}<circle cy="-10" r="7.5" transform="rotate({a})" fill="#ff9dc0" />{/each}
-      <circle r="6" fill="#ffe08a" />
+      {#each PETALS as a (a)}<circle cy="-10" r="7.5" transform="rotate({a})" fill="#ffb366" />{/each}
+      <circle r="6" fill="#ff5a7a" />
     </g>
     <g transform="rotate(8 74 64)">
-      <ellipse cx="54" cy="58" rx="12" ry="15" fill="#a6ebc9" />
-      <ellipse cx="75" cy="56" rx="12" ry="15" fill="#ffb3c7" />
-      <ellipse cx="96" cy="58" rx="12" ry="15" fill="#ffe08a" />
-      <path d="M36 62H112L105 86Q104 91 99 91H49Q44 91 43 86Z" fill="#c98a4b" />
-      <path d="M39 72H109M42 82H106" stroke="#a96d34" stroke-width="3" />
-      <rect x="33" y="58" width="82" height="9" rx="4.5" fill="#dba566" />
+      <path d="M30 40H118" stroke="#8a6a4a" stroke-width="3" />
+      <path d={picado(36, 40, 76, 50)} fill="#22a7ad" />
+      <path d="M52 76l5 -7l5 7l-5 7zM86 76l5 -7l5 7l-5 7z" fill="var(--bg)" />
+      <circle cx="74" cy="78" r="4.5" fill="var(--bg)" />
     </g>
   {:else if name === 'july4'}
     <g transform="translate(17 36) rotate(-18)">

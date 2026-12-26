@@ -23,7 +23,11 @@
   );
   const title = $derived(party?.day ? theme.holiday?.allDone || 'All\nsorted.' : `Level ${party?.newLevel}.`);
 
-  const bits = $derived(bitsFor(theme.holiday));
+  // White pieces vanish on a light page, so they're left out here (they stay on the cards).
+  const bits = $derived.by(() => {
+    const b = bitsFor(theme.holiday);
+    return b && { ...b, colors: b.colors.filter((c) => c !== '#ffffff') };
+  });
 
   $effect(() => {
     if (party && !dialog.open) dialog.showModal();

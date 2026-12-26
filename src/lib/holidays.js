@@ -10,18 +10,6 @@ function isNthWeekday(iso, month, weekday, n) {
   return m === month && Math.ceil(d / 7) === n && new Date(y, m - 1, d).getDay() === weekday;
 }
 
-/** Easter Sunday of a year (Western churches), by the usual Gregorian calendar rule. */
-export function easterOf(year) {
-  const a = year % 19;
-  const b = Math.floor(year / 100);
-  const c = year % 100;
-  const d = (19 * a + b - Math.floor(b / 4) - Math.floor((b - Math.floor((b + 8) / 25) + 1) / 3) + 15) % 30;
-  const e = (32 + 2 * (b % 4) + 2 * Math.floor(c / 4) - d - (c % 4)) % 7;
-  const f = d + e - 7 * Math.floor((a + 11 * d + 22 * e) / 451) + 114;
-  const pad = (n) => String(n).padStart(2, '0');
-  return `${year}-${pad(Math.floor(f / 31))}-${pad((f % 31) + 1)}`;
-}
-
 export const HOLIDAYS = [
   {
     key: 'valentines',
@@ -40,12 +28,12 @@ export const HOLIDAYS = [
     bar: { light: '#F3F9E6', dark: '#14210F' },
   },
   {
-    key: 'easter',
-    name: 'Easter',
-    isOn: (iso) => iso === easterOf(parts(iso)[0]),
-    hello: 'Happy Easter',
-    allDone: 'All sorted.\nEgg-cellent.',
-    bar: { light: '#ECF7FC', dark: '#13212B' },
+    key: 'cinco',
+    name: 'Cinco de Mayo',
+    isOn: (iso) => iso.endsWith('-05-05'),
+    hello: 'Happy Cinco de Mayo',
+    allDone: 'All sorted.\n¡Qué bien!',
+    bar: { light: '#FFF6EC', dark: '#221812' },
   },
   {
     key: 'july4',
