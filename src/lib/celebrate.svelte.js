@@ -1,8 +1,10 @@
 // What happens when something gets ticked, the same on every tab (milestone 7): a small burst
 // of confetti and a sound right away, then the XP it earned once it's saved. Finishing the
-// whole day, or reaching a new level, opens the big celebration.
+// whole day, reaching a new level or earning a badge opens the big celebration.
+import { loadBadges } from './badges.svelte.js';
 import { habitsOn } from './habits.js';
 import { cheer, levelInfo } from './levels.js';
+import { rewardsOf, unlocksBetween } from './looks.js';
 import { profile } from './profile.svelte.js';
 import { playFanfare, playTick } from './sound.svelte.js';
 import { tasks, isCheckedToday, toggleDone } from './tasks.svelte.js';
@@ -11,7 +13,7 @@ import { todayProgress, todayTasks } from './today.js';
 import { loadXp, xp } from './xp.svelte.js';
 
 // burst: a counter that goes up for each small burst
-// party: the big celebration on screen, or null: { day, total, newLevel, bonus }
+// party: the big celebration on screen, or null: { day, total, newLevel, bonus, badges, unlocks }
 export const celebration = $state({ burst: 0, party: null });
 
 const isDone = (t) => (t.is_habit ? isCheckedToday(t) : !!t.done_at);
@@ -48,16 +50,24 @@ export async function toggleTask(task, today) {
   if (!saved) return;
   const now = progress(today);
   const daySorted = finishing && leftBefore > 0 && now.left === 0;
-  const gained = await loadXp(profile.id, today);
+  const [gained, newBadges] = await Promise.all([loadXp(profile.id, today), loadBadges()]);
   if (!finishing) return;
 
   const level = levelInfo(xp.total).level;
-  const newLevel = loaded && level > levelInfo(best).level ? level : null;
+  const bestLevel = levelInfo(best).level;
+  const newLevel = loaded && level > bestLevel ? level : null;
   const bonus = xp.bonusDay === today;
   const day = daySorted && firstPartyOn(today);
-  if (day || newLevel) {
+  if (day || newLevel || newBadges.length) {
     playFanfare();
-    celebration.party = { day, total: now.total, newLevel, bonus };
+    celebration.party = {
+      day,
+      total: now.total,
+      newLevel,
+      bonus,
+      badges: newBadges,
+      unlocks: [...rewardsOf(newBadges.map((b) => b.key)), ...(newLevel ? unlocksBetween(bestLevel, newLevel) : [])],
+    };
   } else {
     showToast({ text: cheer(gained, bonus && !hadBonus) }, 1800);
   }

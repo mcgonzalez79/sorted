@@ -1,8 +1,8 @@
 <script>
   // Confetti for a holiday's progress card: a sprinkle along the top edge, and falling
   // pieces once everything is done. The card needs position: relative and overflow: hidden.
-  // `bits` (lib/holidayBits.js) swaps the plain pieces for the holiday's own shapes.
-  let { falling = false, bits = null } = $props();
+  // `sprinkle={false}` leaves out the top edge. `bits` (lib/holidayBits.js) swaps the plain pieces for the holiday's own shapes.
+  let { falling = false, bits = null, sprinkle = true } = $props();
 
   const COLORS = $derived(bits?.colors || ['#ffd36b', '#ff8fb1', '#8fd3ff', '#a6ebc9', '#c9b6ff']);
   // x (%), y (px), turn (degrees)
@@ -26,11 +26,11 @@
 {/snippet}
 
 <svg class="confetti" aria-hidden="true">
-  {#each TOP as [x, y, turn], i (i)}
+  {#if sprinkle}{#each TOP as [x, y, turn], i (i)}
     <svg x="{x}%" overflow="visible">
       {@render piece(y, turn, COLORS[i % COLORS.length])}
     </svg>
-  {/each}
+  {/each}{/if}
   {#if falling}
     {#each FALL as [x, y, turn, s], i (i)}
       <svg x="{x}%" overflow="visible">

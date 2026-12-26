@@ -11,7 +11,8 @@
   let tap = null; // the last tap: { x, y, at }
 
   function pieces() {
-    const colors = bitsFor(theme.holiday)?.colors || COLORS;
+    const bits = bitsFor(theme.holiday, theme.drawn);
+    const colors = bits?.colors || COLORS;
     return Array.from({ length: 16 }, (_, i) => {
       const angle = (i / 16) * 2 * Math.PI + Math.random() * 0.4;
       const reach = 46 + Math.random() * 50;
@@ -22,6 +23,7 @@
         w: 6 + (i % 3) * 3,
         h: 6 + ((i + 1) % 3) * 4,
         color: colors[i % colors.length],
+        path: theme.drawn ? bits.path : null, // a color theme's own shapes
       };
     });
   }
@@ -52,13 +54,13 @@
     <div class="burst" style:left="{b.x}px" style:top="{b.y}px">
       {#each b.pieces as p, i (i)}
         <span
-          style:width="{p.w}px"
-          style:height="{p.h}px"
-          style:background={p.color}
+          style:width="{p.path ? 12 + p.w : p.w}px"
+          style:height="{p.path ? 12 + p.w : p.h}px"
+          style:background={p.path ? null : p.color}
           style:--dx="{p.dx}px"
           style:--dy="{p.dy}px"
           style:--turn="{p.turn}deg"
-        ></span>
+        >{#if p.path}<svg viewBox="-9 -9 18 18"><path d={p.path} fill={p.color} /></svg>{/if}</span>
       {/each}
     </div>
   {/each}

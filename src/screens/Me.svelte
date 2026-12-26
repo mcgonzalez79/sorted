@@ -1,20 +1,29 @@
 <script>
-  // Me tab, as in the Style 1 design: who's logged in, their level and XP (milestone 7) and a
-  // few numbers. Badges and color themes join in milestone 8.
+  // Me tab, as in the Style 1 design: who's logged in, their level and XP (milestone 7), a
+  // few numbers, and badges, color themes and the avatar maker (milestone 8).
   import AppHeader from '../components/AppHeader.svelte';
+  import Avatar from '../components/Avatar.svelte';
+  import AvatarMaker from '../components/AvatarMaker.svelte';
+  import BadgeCard from '../components/BadgeCard.svelte';
+  import LookPicker from '../components/LookPicker.svelte';
   import { auth } from '../lib/auth.svelte.js';
+  import { badges } from '../lib/badges.svelte.js';
   import { profile, initialOf, openProfile } from '../lib/profile.svelte.js';
   import { habitStreak } from '../lib/habits.js';
   import { POINTS, levelInfo } from '../lib/levels.js';
+  import { unlockLine } from '../lib/looks.js';
   import { tasks } from '../lib/tasks.svelte.js';
   import { xp } from '../lib/xp.svelte.js';
 
   let { today } = $props();
+  let maker = $state();
 
   const name = $derived(profile.name || 'You');
   const initial = $derived(initialOf(profile.name));
   const info = $derived(levelInfo(xp.total));
-  const done = $derived(tasks.items.filter((t) => !t.is_habit && t.done_at).length);
+  // The database's count also has finished tasks that were deleted since, the same as the badges
+  const done = $derived(badges.progress['tasks-100']?.have ?? tasks.items.filter((t) => !t.is_habit && t.done_at).length);
+  const unlocks = $derived(profile.canDress ? unlockLine(info.level + 1) : '');
   const streak = $derived(
     habitStreak(tasks.items, { pastDays: tasks.pastDays, lastDay: tasks.lastDay, tickedToday: tasks.checkedToday.length > 0 }, today),
   );
@@ -24,7 +33,14 @@
   <AppHeader />
 
   <div class="who">
-    <div class="avatar" aria-hidden="true">{initial}</div>
+    {#if profile.canDress && xp.loaded}
+      <button type="button" class="avatar" aria-label="Change your avatar" aria-haspopup="dialog" onclick={() => maker.show()}>
+        <Avatar {initial} avatar={profile.avatar} />
+        <span class="pen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19z" /></svg></span>
+      </button>
+    {:else}
+      <div class="avatar" aria-hidden="true"><Avatar {initial} avatar={profile.avatar} /></div>
+    {/if}
     <div>
       <h1>{name}</h1>
       <p class="mono sub" class:rank={xp.loaded}>
@@ -33,6 +49,8 @@
     </div>
   </div>
 
+  {#if badges.loaded}<BadgeCard />{/if}
+
   {#if xp.loaded}
     <section class="next" aria-label="Next level">
       <div class="next-head">
@@ -40,15 +58,24 @@
         <span class="mono count">{info.into}/{info.span} XP</span>
       </div>
       <div class="bar" aria-hidden="true"><span style:width="{info.share * 100}%"></span></div>
-      <p>{info.toGo} XP to go to level {info.level + 1}.</p>
+      <p>{info.toGo} XP to go to level {info.level + 1}. {unlocks}</p>
     </section>
   {/if}
 
   <div class="stats" aria-busy={tasks.loading && tasks.items.length === 0}>
     <div class="stat card"><span class="n">{done}</span><span class="mono k">TASKS DONE</span></div>
     <div class="stat card"><span class="n">{streak.days}</span><span class="mono k">DAY STREAK</span></div>
-    <div class="stat card"><span class="n">{xp.loaded ? xp.total : '–'}</span><span class="mono k">TOTAL XP</span></div>
+    {#if badges.loaded}
+      <div class="stat card"><span class="n">{Object.keys(badges.earned).length}</span><span class="mono k">BADGES</span></div>
+    {:else}
+      <div class="stat card"><span class="n">{xp.loaded ? xp.total : '–'}</span><span class="mono k">TOTAL XP</span></div>
+    {/if}
   </div>
+
+  {#if xp.loaded && profile.canDress}
+    <LookPicker level={info.level} />
+    <AvatarMaker bind:this={maker} level={info.level} />
+  {/if}
 
   <section class="earn card" aria-labelledby="earn-title">
     <h2 id="earn-title">How to earn XP</h2>
@@ -58,9 +85,8 @@
       <li><span>Tick all of today’s habits</span><span class="mono pts">+{POINTS.allHabits}</span></li>
     </ul>
   </section>
-  <p class="soon">Badges and color themes are coming next.</p>
 
-  <button type="button" class="btn btn-ghost out" aria-haspopup="dialog" onclick={openProfile}>Theme, About and Log out</button>
+  <button type="button" class="btn btn-ghost out" aria-haspopup="dialog" onclick={openProfile}>Profile settings</button>
 </main>
 
 <style>
@@ -79,17 +105,46 @@
     gap: 14px;
   }
   .avatar {
-    width: 64px;
-    height: 64px;
+    position: relative;
+    width: 92px;
+    height: 92px;
+    margin-top: 14px; /* room for the hats */
+    padding: 0;
+    border: 0;
     flex: none;
-    border-radius: 22px;
+    border-radius: 30px;
     background: var(--butter);
     color: var(--on-pastel);
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 28px;
+    font-size: 40px;
     font-weight: 700;
+  }
+  button.avatar {
+    cursor: pointer;
+  }
+  .pen {
+    position: absolute;
+    right: -6px;
+    bottom: -6px;
+    width: 32px;
+    height: 32px;
+    border: 3px solid var(--bg);
+    border-radius: 50%;
+    background: var(--button);
+    color: var(--button-ink);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .pen svg {
+    width: 14px;
+    height: 14px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.6;
+    stroke-linejoin: round;
   }
   h1 {
     margin: 0;
@@ -202,11 +257,6 @@
     color: var(--on-pastel);
     font-size: 13px;
     font-weight: 700;
-  }
-  .soon {
-    margin: 0;
-    font-size: 14px;
-    color: var(--muted);
   }
   .out {
     min-height: 48px;
