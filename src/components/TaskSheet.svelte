@@ -2,7 +2,8 @@
   // Bottom sheet for adding or editing a task (the "New task" sheet in the Style 1 design).
   import EmojiPicker from './EmojiPicker.svelte';
   import { CATEGORIES } from '../lib/categories.js';
-  import { addDays, shortDate, timeLabel } from '../lib/dates.js';
+  import { addDays, fromIso, shortDate, timeLabel } from '../lib/dates.js';
+  import { DAY_NAMES, SCHOOL_DAYS, WEEK, cleanDays, repeatMode } from '../lib/habits.js';
   import { quickRow, readRecent, saveRecent, pushRecent } from '../lib/emoji.js';
 
   let { today, onSave, onDelete, onClose } = $props();
@@ -15,7 +16,9 @@
   let description = $state('');
   let due = $state(null);
   let time = $state(null); // "HH:MM" or null for any time
-  let daily = $state(false); // "Every day": the task comes back each morning
+  let daily = $state(false); // "Repeats": a habit, which comes back on its days
+  let repeat = $state('every'); // 'every', 'school' or 'pick'
+  let days = $state([]); // the weekdays for 'pick', 0 = Sunday
   let category = $state(null);
   let emoji = $state(null);
   let saving = $state(false);
@@ -37,6 +40,8 @@
     title = src.title || '';
     description = src.description || '';
     daily = !!src.is_habit;
+    repeat = repeatMode(src.repeat_days);
+    days = src.repeat_days ? [...src.repeat_days] : [];
     due = daily ? null : (src.due_date ?? null);
     time = due ? (src.due_time || '').slice(0, 5) || null : null;
     category = src.category ?? null;
@@ -63,11 +68,24 @@
     }
     saving = true;
     const dueDate = daily ? null : due;
-    const fields = { title, description, due_date: dueDate, due_time: dueDate ? time : null, is_habit: daily, category, emoji };
+    const repeatDays = !daily || repeat === 'every' ? null : cleanDays(repeat === 'school' ? SCHOOL_DAYS : days);
+    const fields = { title, description, due_date: dueDate, due_time: dueDate ? time : null, is_habit: daily, repeat_days: repeatDays, category, emoji };
     if (emoji) saveRecent(pushRecent(recent, emoji));
     close();
     await onSave(editing, fields);
     saving = false;
+  }
+
+  function setRepeat(mode) {
+    // Picking days starts from what was chosen: the school days, or just today.
+    if (mode === 'pick' && repeat !== 'pick') days = repeat === 'school' ? [...SCHOOL_DAYS] : days.length ? days : [fromIso(today).getDay()];
+    repeat = mode;
+  }
+
+  // The last picked day stays on: a habit needs at least one.
+  function toggleDay(d) {
+    if (!days.includes(d)) days = [...days, d];
+    else if (days.length > 1) days = days.filter((x) => x !== d);
   }
 
   function remove() {
@@ -144,7 +162,7 @@
     <fieldset>
       <legend class="label">Due</legend>
       <div class="chips">
-        <button type="button" class="chip daily" aria-pressed={daily} onclick={() => ((daily = true), (due = null))}>Every day</button>
+        <button type="button" class="chip daily" aria-pressed={daily} onclick={() => ((daily = true), (due = null))}>Repeats</button>
         <button type="button" class="chip" aria-pressed={!daily && due === today} onclick={() => ((daily = false), (due = today))}>Today</button>
         <button type="button" class="chip" aria-pressed={!daily && due === tomorrow} onclick={() => ((daily = false), (due = tomorrow))}>Tomorrow</button>
         <span class="date-wrap">
@@ -167,8 +185,34 @@
         </span>
         <button type="button" class="chip" aria-pressed={!daily && !due} onclick={() => ((daily = false), (due = null))}>No date</button>
       </div>
-      {#if daily}<p class="note">Shows up fresh every morning, ready to tick again.</p>{/if}
     </fieldset>
+
+    {#if daily}
+      <fieldset>
+        <legend class="label">Repeats on</legend>
+        <div class="chips">
+          <button type="button" class="chip daily" aria-pressed={repeat === 'every'} onclick={() => setRepeat('every')}>Every day</button>
+          <button type="button" class="chip daily" aria-pressed={repeat === 'school'} onclick={() => setRepeat('school')}>School days</button>
+          <button type="button" class="chip daily" aria-pressed={repeat === 'pick'} onclick={() => setRepeat('pick')}>Pick days</button>
+        </div>
+        {#if repeat === 'pick'}
+          <div class="days" role="group" aria-label="Days">
+            {#each WEEK as d (d)}
+              <button type="button" class="chip daily day" aria-pressed={days.includes(d)} aria-label={DAY_NAMES[d]} onclick={() => toggleDay(d)}
+                >{DAY_NAMES[d][0]}</button
+              >
+            {/each}
+          </div>
+        {/if}
+        <p class="note">
+          {repeat === 'every'
+            ? 'Shows up fresh every morning, ready to tick again.'
+            : repeat === 'school'
+              ? 'Shows up Monday to Friday. Weekends are off.'
+              : 'Shows up on these days only.'}
+        </p>
+      </fieldset>
+    {/if}
 
     {#if !daily && due}
       <fieldset>
@@ -377,6 +421,15 @@
   }
   .chip.daily[aria-pressed='true'] {
     background: var(--mint);
+  }
+  .days {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .chip.day {
+    padding: 0;
   }
   .note {
     margin: 8px 0 0;
