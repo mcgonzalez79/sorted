@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { groupItems, itemsOn, weekStrip, whenLabel, rangeTag, monthTag, dayTag, plannable } from '../src/lib/planner.js';
+import { allItemsOn, dateTag, monthDays, monthStart, searchItems, groupItems, itemsOn, weekStrip, whenLabel, rangeTag, monthTag, dayTag, plannable } from '../src/lib/planner.js';
 
 const today = '2026-12-19'; // a Saturday, as in the design
 let n = 0;
@@ -72,4 +72,72 @@ test('whenLabel', () => {
 
 test('itemsOn', () => {
   assert.equal(itemsOn([task('2026-12-22'), task('2026-12-23')], '2026-12-22').length, 1);
+});
+
+test('monthStart moves by whole months, across years', () => {
+  assert.equal(monthStart('2026-12-31'), '2026-12-01');
+  assert.equal(monthStart('2026-12-31', 1), '2027-01-01');
+  assert.equal(monthStart('2027-03-31', -1), '2027-02-01');
+});
+
+test('monthDays lays the month out from Sunday, clock changes included', () => {
+  const dec = monthDays('2026-12-01', []); // Dec 1 is a Tuesday
+  assert.deepEqual(dec.slice(0, 3).map((d) => d && d.num), [null, null, 1]);
+  assert.equal(dec.at(-1).iso, '2026-12-31');
+  assert.equal(monthDays('2028-02-01', []).at(-1).iso, '2028-02-29');
+  for (const m of ['2026-03-01', '2026-11-01']) assert.equal(new Set(monthDays(m, []).filter(Boolean).map((d) => d.iso)).size, m === '2026-03-01' ? 31 : 30);
+});
+
+test('monthDays dots: one per open category, at most three, mint when all is done', () => {
+  const on = (day, category, extra) => task(day, { category, ...extra });
+  const items = [
+    on('2026-12-05', 'school'), on('2026-12-05', 'school'), on('2026-12-05', 'home', { done_at: 'x' }),
+    on('2026-12-06', 'fun', { done_at: 'x' }),
+    on('2026-12-07', 'school'), on('2026-12-07', 'home'), on('2026-12-07', 'fun'), on('2026-12-07', 'me'),
+    on('2026-12-08', 'me', { is_habit: true }), task(null),
+  ];
+  const day = (n) => monthDays('2026-12-01', items).find((d) => d?.num === n);
+  assert.deepEqual(day(5).dots, ['var(--blue)']);
+  assert.deepEqual([day(5).open, day(5).done], [2, 1]);
+  assert.deepEqual(day(6).dots, ['var(--mint)']);
+  assert.equal(day(7).dots.length, 3);
+  assert.deepEqual(day(8).dots, []);
+});
+
+test('allItemsOn keeps finished tasks, last', () => {
+  const items = [task('2026-12-22', { done_at: 'x', due_time: '08:00' }), task('2026-12-22'), task('2026-12-22', { is_habit: true })];
+  assert.deepEqual(allItemsOn(items, '2026-12-22').map((t) => !!t.done_at), [false, true]);
+});
+
+test('searchItems looks in titles, notes and emoji, in any case', () => {
+  const items = [
+    task('2026-12-25', { title: 'Call Grandma’s house', emoji: '☎️' }),
+    task('2026-12-10', { title: 'Café visit', done_at: 'x' }),
+    task('2026-12-12', { title: 'Shopping', description: 'Buy a gift for GRANDMA' }),
+    task(null, { title: 'Grandma album' }),
+    task(null, { title: 'Text grandma', is_habit: true }),
+    task('2026-12-20', { title: 'Grandma lunch' }),
+  ];
+  const find = (q) => searchItems(items, q, today).map((g) => [g.key, g.results.map((r) => r.task.title)]);
+  assert.deepEqual(find('grandma'), [
+    ['ahead', ['Grandma lunch', 'Call Grandma’s house']], ['past', ['Shopping']], ['nodate', ['Grandma album']], ['habits', ['Text grandma']],
+  ]);
+  assert.deepEqual(find("grandma's call"), [['ahead', ['Call Grandma’s house']]]);
+  assert.deepEqual(find('cafe'), [['past', ['Café visit']]]);
+  assert.deepEqual(find('☎'), [['ahead', ['Call Grandma’s house']]]);
+  assert.deepEqual(find('  '), []);
+  assert.deepEqual(find('zebra'), []);
+  assert.equal(searchItems(items, 'gift', today)[0].results[0].note, 'Buy a gift for GRANDMA');
+  assert.equal(searchItems(items, 'shopping', today)[0].results[0].note, '');
+});
+
+test('searchItems lists earlier tasks latest first', () => {
+  const items = [task('2026-12-01', { title: 'a1' }), task('2026-12-15', { title: 'a2' })];
+  assert.deepEqual(searchItems(items, 'a', today)[0].results.map((r) => r.task.title), ['a2', 'a1']);
+});
+
+test('dateTag', () => {
+  assert.equal(dateTag('2026-12-19', today), 'TODAY');
+  assert.equal(dateTag('2026-12-25', today), 'DEC 25');
+  assert.equal(dateTag('2027-01-06', today), 'JAN 6 ’27');
 });

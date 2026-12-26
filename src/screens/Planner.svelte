@@ -3,15 +3,21 @@
   // dated tasks grouped into Overdue, Today, Tomorrow, This week and Later.
   // Tap a day in the strip to see just that day; tap a task to edit it.
   // The strip moves a week at a time with the arrows or a sideways swipe.
+  // Month (milestone 9) swaps the strip for a whole month, with the picked day's tasks under it
+  // (finished ones too) and a search box. It always opens on Week.
+  import { tick } from 'svelte';
   import AppHeader from '../components/AppHeader.svelte';
+  import MonthGrid from '../components/MonthGrid.svelte';
   import TaskSheet from '../components/TaskSheet.svelte';
   import EmptyState from '../components/EmptyState.svelte';
   import { categoryOf } from '../lib/categories.js';
-  import { addDays, shortDate, timeLabel } from '../lib/dates.js';
+  import { addDays, daysFrom, shortDate, timeLabel } from '../lib/dates.js';
   import { fly } from 'svelte/transition';
   import { habitProgress, habitsOn } from '../lib/habits.js';
   import { goTo } from '../lib/tab.svelte.js';
-  import { groupItems, itemsOn, monthTag, weekStrip, whenLabel } from '../lib/planner.js';
+  import {
+    allItemsOn, dateTag, dayTag, groupItems, itemsOn, monthStart, monthTag, searchItems, weekStrip, whenLabel,
+  } from '../lib/planner.js';
   import { tasks, loadTasks, addTask, updateTask, deleteTask } from '../lib/tasks.svelte.js';
   import { showToast } from '../lib/toast.svelte.js';
 
@@ -34,15 +40,81 @@
   const habits = $derived(habitProgress(habitsOn(tasks.items, today), tasks.checkedToday));
   const shownGroups = $derived(anyDated ? groups : groups.filter((g) => g.undated));
 
-  function moveWeek(step) {
+  // Month view. One day is always picked: today, until another is tapped.
+  let mode = $state('week'); // 'week' or 'month'
+  let monthPick = $state(null); // the picked day, or null for today
+  let query = $state('');
+  let lastQuery = $state(''); // the search a jump came from, for the way back
+  let foundId = $state(null); // the task a search result jumped to, outlined in the list
+  let list = $state();
+
+  const monthDay = $derived(monthPick || today);
+  const month = $derived(monthStart(monthDay));
+  const monthItems = $derived(allItemsOn(tasks.items, monthDay));
+  const searching = $derived(mode === 'month' && query.trim() !== '');
+  const results = $derived(searching ? searchItems(tasks.items, query, today) : []);
+  const resultCount = $derived(results.reduce((n, g) => n + g.results.length, 0));
+  const away = $derived(mode === 'month' ? monthDay !== today : shift !== 0);
+
+  function show(next) {
+    if (next === mode) return;
+    // Keep looking at the same day in the other view.
+    if (next === 'month') {
+      monthPick = day || (shift ? stripMid : null);
+    } else {
+      picked = monthPick === today ? null : monthPick;
+      shift = picked ? Math.floor((daysFrom(today, picked) + 2) / 7) * 7 : 0;
+    }
+    query = lastQuery = '';
+    foundId = null;
+    mode = next;
+  }
+
+  function pickMonthDay(iso) {
+    monthPick = iso === today ? null : iso;
+    foundId = null;
+  }
+
+  /** One week or one month, back (-1) or forward (1). A new month opens on today or its 1st. */
+  function move(step) {
     dir = step;
-    shift += step * 7;
+    if (mode === 'week') {
+      shift += step * 7;
+      return;
+    }
+    const start = monthStart(month, step);
+    pickMonthDay(start === monthStart(today) ? today : start);
   }
 
   function backToToday() {
+    if (mode === 'month') {
+      dir = monthDay > today ? -1 : 1;
+      pickMonthDay(today);
+      return;
+    }
     dir = shift > 0 ? -1 : 1;
     shift = 0;
     picked = null;
+  }
+
+  /** Tapping a search result goes to its day. A task without a day opens; a habit is on its own tab. */
+  async function openResult(t) {
+    if (t.is_habit) return goTo('habits');
+    if (!t.due_date) return sheet.open(t);
+    pickMonthDay(t.due_date);
+    foundId = t.id;
+    lastQuery = query;
+    query = '';
+    await tick();
+    const row = list?.querySelector('.found');
+    row?.focus({ preventScroll: true });
+    row?.scrollIntoView({ block: 'center' });
+  }
+
+  function backToResults() {
+    query = lastQuery;
+    lastQuery = '';
+    foundId = null;
   }
 
   function swipeStart(e) {
@@ -56,7 +128,7 @@
     const dy = e.clientY - swipe.y;
     swipe = null;
     swiped = Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5;
-    if (swiped) moveWeek(dx < 0 ? 1 : -1);
+    if (swiped) move(dx < 0 ? 1 : -1);
     setTimeout(() => (swiped = false));
   }
 
@@ -86,19 +158,28 @@
   const tagText = (t) => categoryOf(t.category)?.label.toUpperCase() || 'NO CATEGORY';
 </script>
 
-{#snippet row(t, late)}
-  {@const when = whenLabel(t.due_date, today, t.due_time)}
-  {@const at = timeLabel(t.due_time)}
+{#snippet row(t, { when, at = '', note = '', late = false, onTap = () => sheet.open(t) })}
   <li>
-    <button type="button" class="item card" class:late onclick={() => sheet.open(t)}>
+    <button type="button" class="item card" class:late class:found={t.id === foundId} onclick={onTap}>
       <span class="when mono">{when}{#if at && at !== when}<span class="at">{at}</span>{/if}</span>
       <span class="body">
-        <span class="title">{#if t.emoji}<span class="emoji" aria-hidden="true">{t.emoji}</span>{/if}{t.title}</span>
-        <span><span class="tag mono" style:background={tagColor(t, late)}>{late ? 'LATE · ' : ''}{tagText(t)}</span></span>
+        <span class="title" class:finished={!!t.done_at}>{#if t.emoji}<span class="emoji" aria-hidden="true">{t.emoji}</span>{/if}{t.title}</span>
+        {#if note}<span class="note">{note}</span>{/if}
+        <span class="tags">
+          <span class="tag mono" style:background={tagColor(t, late)}>{late ? 'LATE · ' : ''}{tagText(t)}</span>
+          {#if t.done_at}<span class="tag mono" style:background="var(--mint)">DONE</span>{/if}
+        </span>
       </span>
       <span class="chev" aria-hidden="true">›</span>
     </button>
   </li>
+{/snippet}
+
+{#snippet dayActions(iso, label, onBack)}
+  <div class="actions">
+    <button type="button" class="pill add" onclick={() => sheet.open(null, { due_date: iso })}>+ Add for {shortDate(iso)}</button>
+    {#if onBack}<button type="button" class="pill" onclick={onBack}>{label}</button>{/if}
+  </div>
 {/snippet}
 
 <main class="screen">
@@ -106,18 +187,61 @@
 
   <div class="top">
     <div>
-      <p class="mono month">{monthTag(day || (shift ? stripMid : today))}</p>
+      <p class="mono month">{monthTag(mode === 'month' ? month : day || (shift ? stripMid : today))}</p>
       <h1>Planner</h1>
     </div>
-    <div class="nav">
-      {#if shift !== 0}
-        <button type="button" class="pill now" onclick={backToToday}>This week</button>
-      {/if}
-      <button type="button" class="arrow-btn" aria-label="Earlier week" onclick={() => moveWeek(-1)}>‹</button>
-      <button type="button" class="arrow-btn" aria-label="Later week" onclick={() => moveWeek(1)}>›</button>
-    </div>
+    {#if !searching}
+      <div class="nav">
+        {#if away}
+          <button type="button" class="pill now" aria-label={mode === 'month' ? 'Back to today' : null} onclick={backToToday}>{mode === 'month' ? 'Today' : 'This week'}</button>
+        {/if}
+        <button type="button" class="arrow-btn" aria-label="Earlier {mode}" onclick={() => move(-1)}>‹</button>
+        <button type="button" class="arrow-btn" aria-label="Later {mode}" onclick={() => move(1)}>›</button>
+      </div>
+    {/if}
   </div>
 
+  <div class="seg card" role="group" aria-label="View">
+    <button type="button" aria-pressed={mode === 'week'} onclick={() => show('week')}>Week</button>
+    <button type="button" aria-pressed={mode === 'month'} onclick={() => show('month')}>Month</button>
+  </div>
+
+  {#if mode === 'month'}
+    <form class="search card" role="search" onsubmit={(e) => (e.preventDefault(), document.activeElement?.blur())}>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" /></svg>
+      <label class="sr-only" for="planner-search">Search your tasks</label>
+      <input
+        id="planner-search"
+        type="text"
+        bind:value={query}
+        placeholder="Search your tasks…"
+        maxlength="100"
+        autocomplete="off"
+        enterkeyhint="search"
+        onkeydown={(e) => e.key === 'Escape' && (query = '')}
+      />
+      {#if query}
+        <button type="button" class="clear" aria-label="Clear search" onclick={() => (query = '')}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+        </button>
+      {/if}
+    </form>
+    {#if !searching}
+      {#key month}
+        <div
+          class="swipe"
+          role="presentation"
+          in:fly={{ x: dir * 40, duration: 180 }}
+          onpointerdown={swipeStart}
+          onpointerup={swipeEnd}
+          onpointercancel={() => (swipe = null)}
+          onclickcapture={stripClick}
+        >
+          <MonthGrid {month} picked={monthDay} {today} items={tasks.items} onPick={pickMonthDay} />
+        </div>
+      {/key}
+    {/if}
+  {:else}
   {#key shift}
   <div
     class="strip"
@@ -147,6 +271,7 @@
     {/each}
   </div>
   {/key}
+  {/if}
 
   {#if tasks.error}
     <p class="error" role="alert">
@@ -155,7 +280,7 @@
     </p>
   {/if}
 
-  {#if !day && habits.total > 0}
+  {#if mode === 'week' && !day && habits.total > 0}
     <button type="button" class="habits card" class:all={habits.allDone} onclick={() => goTo('habits')}>
       <span class="hcount mono">{habits.done}/{habits.total}</span>
       <span class="body">
@@ -170,6 +295,47 @@
     <ul class="list" aria-busy={tasks.loading} aria-label="Loading planner">
       {#each [1, 2, 3] as n (n)}<li class="ghost card"></li>{/each}
     </ul>
+  {:else if searching}
+    <p class="sr-only" role="status">{resultCount === 1 ? '1 result' : `${resultCount} results`}</p>
+    {#each results as g (g.key)}
+      <section class="group">
+        <div class="group-head static">
+          <h2>{g.name}</h2>
+          <span class="tag mono" style:background="var(--lavender)">{g.results.length}</span>
+        </div>
+        <ul class="list">
+          {#each g.results as { task: t, note } (t.id)}
+            {@render row(t, {
+              when: t.is_habit ? 'REPEATS' : t.due_date ? dateTag(t.due_date, today) : 'NO DATE',
+              at: timeLabel(t.due_time),
+              note,
+              late: g.key === 'past' && !t.done_at,
+              onTap: () => openResult(t),
+            })}
+          {/each}
+        </ul>
+      </section>
+    {:else}
+      <EmptyState tab="planner" title="Nothing found." line="Try another word, or part of one. An emoji works too." />
+    {/each}
+  {:else if mode === 'month'}
+    <section class="group" bind:this={list}>
+      <div class="group-head static">
+        <h2>{monthDay === today ? 'Today' : shortDate(monthDay)}</h2>
+        {#if monthDay === today}<span class="mono sub">{dayTag(today)}</span>{/if}
+        <span class="tag mono" style:background="var(--lavender)">{monthItems.length}</span>
+      </div>
+      {#if monthItems.length}
+        <ul class="list">
+          {#each monthItems as t (t.id)}
+            {@render row(t, { when: timeLabel(t.due_time) || 'ANYTIME', late: monthDay < today && !t.done_at })}
+          {/each}
+        </ul>
+      {:else}
+        <p class="none">Nothing {monthDay < today ? 'was due' : 'due'} {monthDay === today ? 'today. Enjoy it.' : 'this day.'}</p>
+      {/if}
+      {@render dayActions(monthDay, 'Back to results', lastQuery && foundId ? backToResults : null)}
+    </section>
   {:else if day}
     <section class="group">
       <div class="group-head static">
@@ -178,7 +344,7 @@
       </div>
       {#if dayItems.length}
         <ul class="list">
-          {#each dayItems as t (t.id)}{@render row(t, day < today)}{/each}
+          {#each dayItems as t (t.id)}{@render row(t, { when: whenLabel(t.due_date, today, t.due_time), at: timeLabel(t.due_time), late: day < today })}{/each}
         </ul>
       {:else}
         <div class="empty">
@@ -186,10 +352,7 @@
           <p>A free day. Want to plan something?</p>
         </div>
       {/if}
-      <div class="actions">
-        <button type="button" class="pill add" onclick={() => sheet.open(null, { due_date: day })}>+ Add for {shortDate(day)}</button>
-        <button type="button" class="pill" onclick={() => (picked = null)}>Show everything</button>
-      </div>
+      {@render dayActions(day, 'Show everything', () => (picked = null))}
     </section>
   {:else}
     {#if !anyDated}
@@ -214,7 +377,7 @@
         {#if open}
           {#if g.items.length}
             <ul class="list">
-              {#each g.items as t (t.id)}{@render row(t, !!g.late)}{/each}
+              {#each g.items as t (t.id)}{@render row(t, { when: whenLabel(t.due_date, today, t.due_time), at: timeLabel(t.due_time), late: !!g.late })}{/each}
             </ul>
           {:else}
             <p class="none">Nothing due today. Enjoy it.</p>
@@ -254,11 +417,13 @@
   }
   .top {
     display: flex;
+    flex-wrap: wrap; /* on the narrowest phones the buttons drop below the title */
     align-items: flex-end;
     justify-content: space-between;
     gap: 12px;
   }
   .nav {
+    margin-left: auto;
     display: flex;
     align-items: center;
     gap: 6px;
@@ -280,6 +445,72 @@
   .now {
     min-height: 44px;
     padding: 0 14px;
+  }
+  .seg {
+    display: flex;
+    padding: 4px;
+    border-radius: 14px;
+  }
+  .seg button {
+    flex: 1;
+    height: 40px;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--muted);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .seg button[aria-pressed='true'] {
+    background: var(--lavender);
+    color: var(--on-pastel);
+  }
+  .search {
+    display: flex;
+    align-items: center;
+    padding: 0 4px 0 14px;
+    border-radius: 16px;
+  }
+  .search:focus-within {
+    outline: 2px solid var(--lavender);
+  }
+  .search svg {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: var(--muted);
+    stroke-width: 2.2;
+    stroke-linecap: round;
+  }
+  .search input {
+    flex: 1;
+    min-width: 0;
+    height: 48px;
+    border: 0;
+    outline: none;
+    background: transparent;
+    padding: 0 10px;
+    font-size: 16px; /* 16px stops iOS zooming into the field */
+    font-weight: 500;
+  }
+  .search input::placeholder {
+    color: var(--muted);
+  }
+  .clear {
+    flex: none;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    background: transparent;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+  .swipe {
+    touch-action: pan-y;
   }
   .strip {
     touch-action: pan-y;
@@ -355,6 +586,9 @@
   .group-head.static h2 {
     flex: 1;
   }
+  .group-head.static h2:has(+ .sub) {
+    flex: none;
+  }
   .sub {
     flex: 1;
     font-size: 12px;
@@ -399,6 +633,10 @@
     outline: 1.5px dashed var(--late);
     outline-offset: -1.5px;
   }
+  .item.found {
+    outline: 2.5px solid var(--focus);
+    outline-offset: -1px;
+  }
   .at {
     display: block;
     margin-top: 2px;
@@ -422,6 +660,22 @@
     font-size: 16px;
     font-weight: 600;
     overflow-wrap: anywhere;
+  }
+  .title.finished {
+    text-decoration: line-through;
+    color: var(--muted);
+  }
+  .note {
+    font-size: 13px;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
   }
   .emoji {
     margin-right: 6px;
