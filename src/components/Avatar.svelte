@@ -13,10 +13,10 @@
   const skin = $derived(SKINS[avatar.skin]);
   const dye = $derived(HAIR_COLORS[avatar.dye]);
   // Tall hair doesn't fit under a hat that covers the head
-  const covered = $derived(['cap', 'beanie', 'wizard'].includes(avatar.hat));
+  const covered = $derived(['cap', 'beanie', 'wizard', 'grad'].includes(avatar.hat));
   const hair = $derived(covered && ['spiky', 'bun', 'curly', 'afro', 'swoop'].includes(avatar.hair) ? (avatar.hair === 'afro' || avatar.hair === 'curly' ? 'bushy' : 'buzz') : avatar.hair);
 
-  const FUR = { cat: '#8f8ba6', panda: '#33323d', fox: '#f28a3a', robot: '#7d89a8', alien: '#6a55c9', dragon: '#c8372d' };
+  const FUR = { cat: '#8f8ba6', panda: '#33323d', fox: '#f28a3a', robot: '#7d89a8', alien: '#6a55c9', dragon: '#c8372d', bird: '#2a78c8' };
   const SHIRTS = ['#3d74e0', '#d6455b', '#2f9d6b', '#e58a2c', '#7a55d6'];
   const shirt = $derived(person ? SHIRTS[avatar.back % SHIRTS.length] : FUR[avatar.base]);
   const STAR = 'M0 -11L3.2 -4.2L10.5 -3.4L5 1.6L6.5 8.9L0 5.2L-6.5 8.9L-5 1.6L-10.5 -3.4L-3.2 -4.2Z';
@@ -80,6 +80,9 @@
         <path d="M32 16Q54 16 53 32Q51 45 32 53Q13 45 11 32Q10 16 32 16Z" fill="#8fdc62" />
         <ellipse cx="23.5" cy="35" rx="5.2" ry="7.5" transform="rotate(-24 23.5 35)" fill="#1b2430" /><ellipse cx="40.5" cy="35" rx="5.2" ry="7.5" transform="rotate(24 40.5 35)" fill="#1b2430" /><circle cx="22.5" cy="32" r="1.7" fill="#fff" /><circle cx="38.5" cy="32" r="1.7" fill="#fff" />
         <path d="M28.5 46q3.5 2.5 7 0" stroke="#3f7d26" stroke-width="2" stroke-linecap="round" fill="none" />
+      {:else if avatar.base === 'bird'}
+        <path d="M30 20Q22 12 25 5Q31 8 33 14Q36 7 42 7Q42 15 35 20Z" fill="#2a78c8" /><ellipse cx="32" cy="35" rx="19" ry="18" fill="#4aa3ee" /><path d="M32 29Q38 24 45 28Q50 36 45 45Q39 53 32 53Q25 53 19 45Q14 36 19 28Q26 24 32 29Z" fill="#eaf6ff" />
+        <circle cx="25" cy="35" r="2.8" fill="#14263b" /><circle cx="39" cy="35" r="2.8" fill="#14263b" /><circle cx="26" cy="34" r=".9" fill="#fff" /><circle cx="40" cy="34" r=".9" fill="#fff" /><path d="M26 41Q32 35.5 38 41L32 48.5Z" fill="#ffb02e" stroke="#ffb02e" stroke-width="1.5" stroke-linejoin="round" /><path d="M26 41.5Q32 43.5 38 41.5" stroke="#c97a10" stroke-width="1.5" fill="none" />
       {:else if avatar.base === 'dragon'}
         <path d="M19 22Q10 18 11 6Q19 9 25 19ZM45 22Q54 18 53 6Q45 9 39 19Z" fill="#ffe0a3" /><path d="M12 34L4 28L8 40ZM52 34L60 28L56 40Z" fill="#a82a22" />
         <path d="M32 17Q52 17 51 33Q50 40 44 44Q42 53 32 53Q22 53 20 44Q14 40 13 33Q12 17 32 17Z" fill="#e2493c" /><path d="M32 12L36 21L32 28L28 21Z" fill="#ffb03a" /><path d="M20 44Q22 53 32 53Q42 53 44 44Q32 38 20 44Z" fill="#f7866b" />
@@ -117,6 +120,12 @@
           <path d="M1 34V24Q1 -7 32 -7Q63 -7 63 24V34" fill="none" stroke="#8d8dad" stroke-width="6" /><rect x="-7" y="24" width="14" height="25" rx="6" fill="#7c5cf0" stroke="#3a3a4c" stroke-width="2.5" /><rect x="57" y="24" width="14" height="25" rx="6" fill="#7c5cf0" stroke="#3a3a4c" stroke-width="2.5" />
         {:else if avatar.hat === 'wizard'}
           <g transform="translate(0 4)"><path d="M12 12Q24 -8 27 -20Q36 -25 44 -17Q37 -16 39 -9Q43 3 52 12Z" fill="#5a3fc0" /><ellipse cx="32" cy="12" rx="36" ry="7" fill="#45309c" /><path d="M14 8.500Q32 14 50 8.500L48.5 5Q32 10 16.5 5Z" fill="#ffd36b" /><path d={STAR} transform="translate(33 -5) scale(.5)" fill="#ffd36b" /></g>
+        {:else if avatar.hat === 'grad'}
+          <path d="M9 0H55V15Q32 24 9 15Z" fill="#1f2440" /><path d="M32 -18L72 -4L32 10L-8 -4Z" fill="#343b66" stroke="#1f2440" stroke-width="2" stroke-linejoin="round" /><path d="M32 -4L62 1V14" stroke="#ffc93d" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" /><path d="M58.5 13H65.5L67 24H57Z" fill="#ffc93d" />
+        {:else if avatar.hat === 'halo'}
+          <ellipse cx="32" cy="-9" rx="25" ry="7.5" fill="none" stroke="#e8a81c" stroke-width="7" /><ellipse cx="32" cy="-9.5" rx="25" ry="7.5" fill="none" stroke="#ffe27a" stroke-width="4" />
+        {:else if avatar.hat === 'flame'}
+          <path d="M6 14Q-4 -2 6 -12Q9 -5 14 -4Q12 -20 25 -27Q24 -16 32 -12Q36 -18 34 -24Q48 -17 48 -4Q54 -6 54 -14Q68 0 58 14Q32 2 6 14Z" fill="#ff5a2a" stroke="#d63a14" stroke-width="2" stroke-linejoin="round" /><path d="M13 9Q10 0 14 -1Q19 2 21 1Q20 -9 25 -14Q27 -5 33 -3Q38 -6 39 -11Q44 -4 43 2Q49 2 52 -3Q54 4 51 9Q32 0 13 9Z" fill="#ffc93d" />
         {:else if avatar.hat === 'crown'}
           <path d="M10 11L6 -12L20 -2L32 -17L44 -2L58 -12L54 11Z" fill="#ffc93d" stroke="#c98a12" stroke-width="2.5" stroke-linejoin="round" /><circle cx="32" cy="3" r="3.6" fill="#d63a50" /><circle cx="18.5" cy="4.5" r="2.6" fill="#2563eb" /><circle cx="45.5" cy="4.5" r="2.6" fill="#2563eb" />
         {/if}

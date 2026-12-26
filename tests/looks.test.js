@@ -3,18 +3,36 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { BADGES, nextBadge, progressLine } from '../src/lib/badges.js';
 import { HOLIDAY_BITS, bitsFor } from '../src/lib/holidayBits.js';
-import { BACKS, HAIR_COLORS, PARTS, PLAIN, SKINS, dress, pack, unpack } from '../src/lib/avatar.js';
-import { LOOKS, lookOf, unlockLine, unlocksBetween } from '../src/lib/looks.js';
+import { BACKS, HAIR_COLORS, PARTS, PLAIN, SKINS, dress, isUnlocked, pack, unpack } from '../src/lib/avatar.js';
+import { LOOKS, lookOf, rewardsOf, unlockLine, unlocksBetween } from '../src/lib/looks.js';
 
-test('every level from 2 to 10 unlocks something', () => {
-  for (let level = 2; level <= 10; level++) assert.ok(unlocksBetween(level - 1, level).length, `level ${level}`);
+test('even levels unlock themes, odd ones avatar parts', () => {
+  for (let level = 2; level <= 10; level++) {
+    const got = unlocksBetween(level - 1, level);
+    assert.ok(got.length, `level ${level}`);
+    assert.ok(got.every((u) => u.kind === (level % 2 ? 'avatar' : 'look')), `level ${level}`);
+  }
   assert.deepEqual(unlocksBetween(10, 11), []);
-  assert.deepEqual(unlocksBetween(1, 3).map((u) => u.key), ['ocean', 'arcade', 'sunset', 'fox', 'beanie', 'shades']);
+  assert.deepEqual(unlocksBetween(1, 3).map((u) => u.key), ['ocean', 'arcade', 'fox', 'shades']);
+});
+
+test('some avatar parts come with a badge, whatever the level', () => {
+  const parts = Object.values(PARTS).flat();
+  for (const x of parts) {
+    assert.ok(!x.badge !== !x.level, `${x.name} needs a level or a badge, not both`);
+    if (x.badge) assert.ok(BADGES.some((b) => b.key === x.badge), x.name);
+  }
+  assert.deepEqual(rewardsOf(['tasks-100', 'school-10']).map((u) => [u.part, u.key]), [['hat', 'grad'], ['hat', 'crown']]);
+  assert.deepEqual(rewardsOf([]), []);
+  const crown = PARTS.hat.find((x) => x.key === 'crown');
+  assert.equal(isUnlocked(crown, 10, {}), false);
+  assert.equal(isUnlocked(crown, 1, { 'tasks-100': 'x' }), true);
+  assert.equal(isUnlocked(PARTS.base.find((x) => x.key === 'fox'), 3, {}), true);
 });
 
 test('unlockLine says what is next', () => {
-  assert.equal(unlockLine(2), 'Unlocks: Ocean theme, Arcade theme, Beanie.');
-  assert.equal(unlockLine(10), 'Unlocks: Galaxy theme, Crown.');
+  assert.equal(unlockLine(2), 'Unlocks: Ocean theme, Arcade theme.');
+  assert.equal(unlockLine(9), 'Unlocks: Dragon, Wizard hat, Star shades.');
   assert.equal(unlockLine(11), '');
 });
 

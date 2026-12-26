@@ -4,11 +4,14 @@
   import BadgeIcon from './BadgeIcon.svelte';
   import { BADGES, badgeOf, nextBadge, progressLine } from '../lib/badges.js';
   import { badges } from '../lib/badges.svelte.js';
+  import { rewardsOf } from '../lib/looks.js';
+  import { profile } from '../lib/profile.svelte.js';
 
   let picked = $state(null);
   const next = $derived(nextBadge(badges.earned, badges.progress));
   const badge = $derived(badgeOf(picked) || next);
   const progress = $derived(badges.progress[badge?.key]);
+  const reward = $derived(badge && profile.canDress ? rewardsOf([badge.key]).map((r) => r.name).join(', ') : '');
   const count = $derived(BADGES.filter((b) => badges.earned[b.key]).length);
   const share = (key) => {
     const p = badges.progress[key];
@@ -40,6 +43,7 @@
           <p class="mono k">{badges.earned[badge.key] ? `EARNED ${day(badges.earned[badge.key]).toUpperCase()}` : badge === next ? 'CLOSEST' : 'TO EARN'}</p>
           <p class="title">{badge.name}</p>
           <p class="how">{badge.how}</p>
+          {#if reward}<p class="how">Avatar reward: <b>{reward}</b></p>{/if}
           {#if !badges.earned[badge.key] && progress}
             <div class="bar" aria-hidden="true"><span style:width="{share(badge.key)}%"></span></div>
             <p class="small">{progressLine(badge, progress)}</p>

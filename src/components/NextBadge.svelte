@@ -3,10 +3,13 @@
   import BadgeIcon from './BadgeIcon.svelte';
   import { nextBadge, progressLine } from '../lib/badges.js';
   import { badges } from '../lib/badges.svelte.js';
+  import { rewardsOf } from '../lib/looks.js';
+  import { profile } from '../lib/profile.svelte.js';
   import { goTo } from '../lib/tab.svelte.js';
 
   const badge = $derived(nextBadge(badges.earned, badges.progress));
   const progress = $derived(badges.progress[badge?.key]);
+  const reward = $derived(badge && profile.canDress ? rewardsOf([badge.key]).map((r) => r.name).join(', ') : '');
 </script>
 
 {#if badges.loaded && badge && progress}
@@ -16,7 +19,7 @@
       <span class="mono k">NEXT BADGE</span>
       <span class="name">{badge.name}</span>
       <span class="bar" aria-hidden="true"><span style:width="{Math.min(1, progress.have / progress.need) * 100}%" style:background={badge.deep}></span></span>
-      <span class="small">{progressLine(badge, progress)}</span>
+      <span class="small">{progressLine(badge, progress)}{reward ? ` · Unlocks: ${reward}` : ''}</span>
     </span>
   </button>
 {/if}

@@ -4,7 +4,7 @@
 import { loadBadges } from './badges.svelte.js';
 import { habitsOn } from './habits.js';
 import { cheer, levelInfo } from './levels.js';
-import { unlocksBetween } from './looks.js';
+import { rewardsOf, unlocksBetween } from './looks.js';
 import { profile } from './profile.svelte.js';
 import { playFanfare, playTick } from './sound.svelte.js';
 import { tasks, isCheckedToday, toggleDone } from './tasks.svelte.js';
@@ -66,7 +66,7 @@ export async function toggleTask(task, today) {
       newLevel,
       bonus,
       badges: newBadges,
-      unlocks: newLevel ? unlocksBetween(bestLevel, newLevel) : [],
+      unlocks: [...rewardsOf(newBadges.map((b) => b.key)), ...(newLevel ? unlocksBetween(bestLevel, newLevel) : [])],
     };
   } else {
     showToast({ text: cheer(gained, bonus && !hadBonus) }, 1800);

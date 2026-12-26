@@ -114,7 +114,7 @@
 
       {#if (party.badges.length && !solo) || (party.unlocks.length && profile.canDress)}
         <ul class="got">
-          {#each party.badges as b (b.key)}
+          {#each solo ? [] : party.badges as b (b.key)}
             <li class="card">
               <BadgeIcon badge={b} size={64} />
               <div class="what"><p class="mono k">NEW BADGE</p><p class="what-name">{b.name}</p></div>
@@ -129,7 +129,7 @@
                   <span class="pic face"><Avatar initial={initialOf(profile.name)} avatar={dress(profile.avatar, { [u.part]: u.key })} /></span>
                 {/if}
                 <div class="what">
-                  <p class="mono k">UNLOCKED</p>
+                  <p class="mono k">{u.badge ? 'BADGE REWARD' : 'UNLOCKED'}</p>
                   <p class="what-name">{u.kind === 'look' ? `${u.name} theme` : u.name}</p>
                 </div>
                 <button type="button" class="wear" disabled={isOn(u)} aria-label={isOn(u) ? `${u.name} is on` : `Put on ${u.name}`} onclick={() => putOn(u)}>

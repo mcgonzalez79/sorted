@@ -2,7 +2,10 @@
   // The avatar maker, a sheet opened from the big avatar on the Me tab: pick a character, hair,
   // hat, glasses and background. Every choice is drawn on your own avatar, and saves by itself.
   import Avatar from './Avatar.svelte';
-  import { BACKS, BASES, GLASSES, HAIRS, HAIR_COLORS, HATS, SKINS, dress } from '../lib/avatar.js';
+  import BadgeIcon from './BadgeIcon.svelte';
+  import { BACKS, BASES, GLASSES, HAIRS, HAIR_COLORS, HATS, SKINS, dress, isUnlocked } from '../lib/avatar.js';
+  import { badgeOf } from '../lib/badges.js';
+  import { badges } from '../lib/badges.svelte.js';
   import { profile, initialOf, wearAvatar, flushAvatar } from '../lib/profile.svelte.js';
 
   let { level } = $props();
@@ -18,7 +21,7 @@
     { key: 'back', name: 'Background', list: [] },
   ]);
   const now = $derived(TABS.find((t) => t.key === tab) || TABS[0]);
-  const open = (x) => x.level <= level || profile.avatar[now.key] === x.key;
+  const open = (x) => isUnlocked(x, level, badges.earned) || profile.avatar[now.key] === x.key;
 
   export function show() {
     note = '';
@@ -26,7 +29,7 @@
   }
 
   function pick(x) {
-    if (!open(x)) return (note = `${x.name} unlocks at level ${x.level}.`);
+    if (!open(x)) return (note = x.badge ? `${x.name} comes with the “${badgeOf(x.badge).name}” badge.` : `${x.name} unlocks at level ${x.level}.`);
     note = '';
     wear({ [now.key]: x.key });
   }
@@ -80,7 +83,9 @@
             <button type="button" class="choice" class:locked={!open(x)} aria-pressed={profile.avatar[now.key] === x.key} onclick={() => pick(x)}>
               <span class="small"><Avatar initial={initialOf(profile.name)} avatar={dress(now.key === 'hair' ? { ...profile.avatar, hat: 'none' } : profile.avatar, { [now.key]: x.key })} /></span>
               <span class="name">{x.name}</span>
-              {#if !open(x)}
+              {#if !open(x) && x.badge}
+                <span class="mono lock"><BadgeIcon badge={badgeOf(x.badge)} size={20} />BADGE</span>
+              {:else if !open(x)}
                 <span class="mono lock"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>LVL {x.level}</span>
               {/if}
             </button>

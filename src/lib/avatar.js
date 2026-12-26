@@ -1,4 +1,5 @@
-// The avatar maker (milestone 8): what an avatar is made of, and which level unlocks each part.
+// The avatar maker (milestone 8): what an avatar is made of, and which level or
+// badge unlocks each part.
 // The drawings are in Avatar.svelte. An avatar is saved in profiles.avatar as one short line,
 // like "person|3|curly|1|4|cap|shades" (see pack), so a new part needs no SQL, but keys must stay
 // short: the column takes 40 characters. Pure, so it can be unit tested.
@@ -11,6 +12,7 @@ export const BASES = [
   { key: 'robot', name: 'Robot', level: 5 },
   { key: 'alien', name: 'Alien', level: 7 },
   { key: 'dragon', name: 'Dragon', level: 9 },
+  { key: 'bird', name: 'Bird', badge: 'early-3' },
 ];
 
 export const HAIRS = [
@@ -29,18 +31,21 @@ export const HAIRS = [
 export const HATS = [
   { key: 'none', name: 'None', level: 1 },
   { key: 'cap', name: 'Cap', level: 1 },
-  { key: 'beanie', name: 'Beanie', level: 2 },
-  { key: 'band', name: 'Ninja band', level: 4 },
-  { key: 'phones', name: 'Headphones', level: 6 },
-  { key: 'wizard', name: 'Wizard hat', level: 7 },
-  { key: 'crown', name: 'Crown', level: 10 },
+  { key: 'beanie', name: 'Beanie', badge: 'tasks-10' },
+  { key: 'band', name: 'Ninja band', badge: 'habits-7' },
+  { key: 'phones', name: 'Headphones', level: 5 },
+  { key: 'wizard', name: 'Wizard hat', level: 9 },
+  { key: 'grad', name: 'Grad cap', badge: 'school-10' },
+  { key: 'halo', name: 'Halo', badge: 'sweep-7' },
+  { key: 'flame', name: 'Flames', badge: 'habits-30' },
+  { key: 'crown', name: 'Crown', badge: 'tasks-100' },
 ];
 
 export const GLASSES = [
   { key: 'none', name: 'None', level: 1 },
   { key: 'round', name: 'Glasses', level: 1 },
   { key: 'shades', name: 'Shades', level: 3 },
-  { key: 'visor', name: 'Gamer visor', level: 8 },
+  { key: 'visor', name: 'Gamer visor', level: 7 },
   { key: 'stars', name: 'Star shades', level: 9 },
 ];
 
@@ -56,6 +61,9 @@ const COLORS = { skin: SKINS, dye: HAIR_COLORS, back: BACKS };
 
 export const PLAIN = { base: 'letter', skin: 1, hair: 'short', dye: 1, back: 0, hat: 'none', eyes: 'none' };
 const ORDER = ['base', 'skin', 'hair', 'dye', 'back', 'hat', 'eyes'];
+
+/** Can this part be worn, at this level and with these badges (badge key -> when it was earned)? */
+export const isUnlocked = (x, level, earned) => (x.badge ? !!earned[x.badge] : x.level <= level);
 
 export const pack = (a) => ORDER.map((k) => a[k]).join('|');
 
