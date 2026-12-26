@@ -71,7 +71,7 @@
 
   <div>
     <p class="mono kicker">{dayTag(today)}</p>
-    <h1>{hello}<br /><span class="accent">{p.headline}</span></h1>
+    <h1>{hello}<br /><span class="accent">{tasks.loaded || tasks.items.length ? p.headline : ''}</span></h1>
   </div>
 
   {#if tasks.error}
@@ -81,8 +81,8 @@
     </p>
   {/if}
 
-  {#if tasks.loading && tasks.items.length === 0}
-    <div class="progress ghost" aria-busy="true" aria-label="Loading today"></div>
+  {#if !tasks.loaded && tasks.items.length === 0}
+    <div class="progress ghost" aria-busy={tasks.loading} aria-label="Loading today"></div>
   {:else}
     {#if p.total > 0}
     <section class="progress" class:all={p.total > 0 && p.left === 0} class:snowy={theme.holiday?.key === 'christmas'} class:party={theme.holiday?.key.startsWith('newyear')} aria-label="Today's progress">

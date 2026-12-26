@@ -7,16 +7,18 @@ import { cleanDays, weekStart } from './habits.js';
 // - checkedToday: ids of the habits ticked today (null for one that was deleted since)
 // - weekChecks: ticks from earlier this week, for the week grid
 // - pastDays, lastDay: how many days before today had a tick, and the latest, for the streak
+// `loaded` turns true after the first good load; until then a list isn't known to be empty.
 // Changes show on screen right away and roll back if Supabase says no.
-export const tasks = $state({ items: [], day: '', checkedToday: [], weekChecks: [], pastDays: 0, lastDay: null, loading: true, error: '' });
+export const tasks = $state({ items: [], day: '', checkedToday: [], weekChecks: [], pastDays: 0, lastDay: null, loading: true, loaded: false, error: '' });
 
 const COLUMNS = 'id, title, description, due_date, due_time, category, emoji, is_habit, repeat_days, done_at, created_at, updated_at';
 const OFFLINE = "Couldn't save that. Check your connection and try again.";
+const NOT_LOADED = "Couldn't load your lists. Nothing is lost. Check your connection and try again.";
 
-function fail(error, rollback) {
+function fail(error, rollback, message = OFFLINE) {
   console.error(error);
   rollback?.();
-  tasks.error = OFFLINE;
+  tasks.error = message;
   return false;
 }
 
@@ -33,7 +35,8 @@ export async function loadTasks(today) {
   if (mine !== loads) return true;
   tasks.loading = false;
   const error = items.error || checks.error || days.error;
-  if (error) return fail(error);
+  if (error) return fail(error, null, NOT_LOADED);
+  tasks.loaded = true;
   tasks.items = items.data;
   tasks.day = today;
   tasks.checkedToday = checks.data.filter((c) => c.check_date === today).map((c) => c.item_id);
@@ -164,5 +167,6 @@ export function clearTasks() {
   tasks.pastDays = 0;
   tasks.lastDay = null;
   tasks.loading = true;
+  tasks.loaded = false;
   tasks.error = '';
 }

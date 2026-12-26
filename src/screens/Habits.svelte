@@ -63,8 +63,8 @@
     </p>
   {/if}
 
-  {#if tasks.loading && tasks.items.length === 0}
-    <div class="hero ghost card" aria-busy="true" aria-label="Loading habits"></div>
+  {#if !tasks.loaded && tasks.items.length === 0}
+    <div class="hero ghost card" aria-busy={tasks.loading} aria-label="Loading habits"></div>
   {:else if all.length === 0}
     <EmptyState tab="habits" title="No habits yet." line="Things you do again and again, like brushing teeth or packing your bag, go here. Pick their days, tick them off, and they come back fresh.">
       <button type="button" class="pill solid" onclick={addHabit}>+ Add a habit</button>

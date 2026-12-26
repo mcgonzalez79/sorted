@@ -166,8 +166,8 @@
     </button>
   {/if}
 
-  {#if tasks.loading && tasks.items.length === 0}
-    <ul class="list" aria-busy="true" aria-label="Loading planner">
+  {#if !tasks.loaded && tasks.items.length === 0}
+    <ul class="list" aria-busy={tasks.loading} aria-label="Loading planner">
       {#each [1, 2, 3] as n (n)}<li class="ghost card"></li>{/each}
     </ul>
   {:else if day}

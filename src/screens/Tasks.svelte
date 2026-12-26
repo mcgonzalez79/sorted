@@ -100,8 +100,8 @@
     </p>
   {/if}
 
-  {#if tasks.loading && tasks.items.length === 0}
-    <ul class="list" aria-busy="true" aria-label="Loading tasks">
+  {#if !tasks.loaded && tasks.items.length === 0}
+    <ul class="list" aria-busy={tasks.loading} aria-label="Loading tasks">
       {#each [1, 2, 3] as n (n)}<li class="ghost card"></li>{/each}
     </ul>
   {:else if visible.length === 0}
