@@ -18,11 +18,13 @@
       href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@400;500;600;700&display=swap"
     />
     <script>
-      // Set the theme before first paint so dark mode doesn't flash white.
+      // Set the theme before first paint so dark mode (or a color theme) doesn't flash white.
       (function () {
         var c = localStorage.getItem('sorted.theme') || 'system';
         var dark = c === 'dark' || (c === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
         document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+        var look = localStorage.getItem('sorted.look');
+        if (look && look !== 'pastel') document.documentElement.dataset.look = look;
       })();
     </script>
   </head>

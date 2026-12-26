@@ -1,0 +1,85 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { BADGES, progressLine } from '../src/lib/badges.js';
+import { AVATARS, LOOKS, avatarOf, lookOf, unlockLine, unlocksBetween } from '../src/lib/looks.js';
+
+test('every level from 2 to 10 unlocks something', () => {
+  for (let level = 2; level <= 10; level++) assert.ok(unlocksBetween(level - 1, level).length, `level ${level}`);
+  assert.deepEqual(unlocksBetween(10, 11), []);
+  assert.deepEqual(unlocksBetween(1, 3).map((u) => u.key), ['ocean', 'sunset']);
+});
+
+test('unlockLine says what is next', () => {
+  assert.equal(unlockLine(2), 'Unlocks the Ocean theme.');
+  assert.equal(unlockLine(4), 'Unlocks the ninja band.');
+  assert.equal(unlockLine(6), 'Unlocks headphones for your avatar.');
+  assert.equal(unlockLine(10), 'Unlocks the Galaxy theme and the crown.');
+  assert.equal(unlockLine(11), '');
+});
+
+test('an unknown look or avatar falls back to the usual one', () => {
+  assert.equal(lookOf(null), LOOKS[0]);
+  assert.equal(lookOf('nope'), LOOKS[0]);
+  assert.equal(avatarOf(null), AVATARS[0]);
+});
+
+test('badges here and in the database match', () => {
+  const sql = readFileSync(new URL('../supabase/migrations/0005_badges_looks.sql', import.meta.url), 'utf8');
+  const inSql = [...sql.matchAll(/^ {4}\('([a-z]+-\d+)', c\./gm)].map((m) => m[1]);
+  assert.deepEqual(BADGES.map((b) => b.key), inSql);
+  assert.equal(progressLine(BADGES[0], { have: 12, need: 10 }), '10 of 10 tasks');
+  assert.equal(progressLine(BADGES[0], undefined), '');
+});
+
+// The colors themselves: easy to read in every theme, light and dark
+const css = readFileSync(new URL('../src/styles/tokens.css', import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+const rules = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(([, sel, body]) => ({
+  selectors: sel.split(',').map((s) => s.trim()),
+  vars: Object.fromEntries([...body.matchAll(/(--[\w-]+):\s*([^;]+);/g)].map((m) => [m[1], m[2].trim()])),
+}));
+
+function colors(look, mode) {
+  const vars = {};
+  for (const { selectors, vars: v } of rules) {
+    const hit = selectors.some((s) => {
+      if (s.includes('data-holiday')) return false;
+      const wants = s.match(/data-look='(\w+)'/)?.[1];
+      if (wants && wants !== look) return false;
+      if (s.includes("not([data-theme='dark'])")) return mode === 'light';
+      return !s.includes("data-theme='dark'") || mode === 'dark';
+    });
+    if (hit && !(look === 'pastel' && selectors.every((s) => s.startsWith('[data-look]')))) Object.assign(vars, v);
+  }
+  const get = (name) => {
+    const ref = vars[name].match(/^var\((--[\w-]+)\)$/);
+    return ref ? get(ref[1]) : vars[name].toLowerCase();
+  };
+  return get;
+}
+
+const lum = (hex) => {
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+};
+const contrast = (a, b) => {
+  const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x);
+  return (hi + 0.05) / (lo + 0.05);
+};
+
+for (const look of LOOKS) {
+  for (const mode of ['light', 'dark']) {
+    test(`${look.name} ${mode} is easy to read`, () => {
+      const c = colors(look.key, mode);
+      assert.equal(c('--bg'), look.bar[mode].toLowerCase(), 'status bar matches the page');
+      const pairs = [['--button-ink', '--button']];
+      for (const on of ['--bg', '--card']) for (const text of ['--ink', '--muted', '--link', '--good', '--danger']) pairs.push([text, on]);
+      for (const p of ['--pink', '--blue', '--lavender', '--mint', '--butter', '--peach']) pairs.push(['--on-pastel', p]);
+      for (const [text, on] of pairs) {
+        const got = contrast(c(text), c(on));
+        assert.ok(got >= 4.5, `${text} on ${on}: ${got.toFixed(2)}`);
+      }
+      assert.ok(contrast(c('--headline'), c('--bg')) >= 3, 'headline (large text)');
+    });
+  }
+}

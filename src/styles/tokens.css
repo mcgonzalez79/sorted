@@ -2,7 +2,8 @@
    Light is the default; dark applies with [data-theme="dark"] on <html>.
    Pastels stay the same in both modes and always take dark text (--on-pastel). */
 
-:root {
+:root,
+[data-look='pastel'] {
   /* Fonts */
   --font-ui: 'Space Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -59,7 +60,8 @@
   color-scheme: light;
 }
 
-:root[data-theme='dark'] {
+:root[data-theme='dark'],
+[data-look='pastel'][data-theme='dark'] {
   --bg: #1c1c26;
   --card: #2a2a38;
   --card-shadow: none;
@@ -87,6 +89,192 @@
   --logo-check: #121218;
 
   color-scheme: dark;
+}
+
+/* Color themes unlocked by level (milestone 8, lib/looks.js sets data-look on <html>, never on a
+   holiday). Each one swaps the six pastels, which keep their jobs and their names: --pink is
+   always the lead color (Today), --blue School, and so on. No :root here, so a swatch on the Me tab can wear one too. */
+[data-look]:not([data-theme='dark']) {
+  --card-shadow: 0 2px 0 var(--line);
+  --good: #12703a;
+  --icon-today: var(--headline);
+}
+
+[data-look][data-theme='dark'] {
+  --nav: var(--card);
+  --headline: var(--pink);
+  --link: var(--blue);
+  --good: var(--mint);
+  --late: var(--peach);
+  --button: var(--mint);
+  --focus: var(--lavender);
+  --icon-today: var(--pink);
+  --icon-tasks: var(--blue);
+  --icon-planner: var(--lavender);
+  --icon-habits: var(--mint);
+  --icon-me: var(--butter);
+  --logo-ink: var(--ink);
+  --logo-circle: var(--pink);
+}
+
+[data-look='ocean'] {
+  --pink: #86dbf4;
+  --blue: #a9c4ff;
+  --lavender: #c6c1ff;
+  --mint: #9becd1;
+  --butter: #ffe59a;
+  --peach: #ffc3a8;
+}
+
+[data-look='ocean']:not([data-theme='dark']) {
+  --bg: #e9f6fb;
+  --line: #cde5ef;
+  --dash: #7199ab;
+  --ink: #0f2733;
+  --muted: #456472;
+  --headline: #0a6c94;
+  --link: #1d5fc2;
+  --logo-ink: #0d3b52;
+  --button: #0f2733;
+  --focus: #0a6c94;
+  --logo-check: #0d3b52;
+}
+
+[data-look='ocean'][data-theme='dark'] {
+  --bg: #0f2029;
+  --card: #1a323e;
+  --line: #2c4d5c;
+  --dash: #5f8798;
+  --ink: #eef8fb;
+  --muted: #9dbcc9;
+}
+
+[data-look='sunset'] {
+  --pink: #ffa7a7;
+  --blue: #b9c6ff;
+  --lavender: #e6bcf7;
+  --mint: #b5e8bd;
+  --butter: #ffdc80;
+  --peach: #ffc493;
+}
+
+[data-look='sunset']:not([data-theme='dark']) {
+  --bg: #fff1e8;
+  --line: #f5dccd;
+  --dash: #b58d7b;
+  --ink: #331a20;
+  --muted: #7a5551;
+  --headline: #c23a3f;
+  --link: #7a3fa0;
+  --logo-ink: #5a1f33;
+  --button: #331a20;
+  --focus: #c23a3f;
+  --logo-check: #5a1f33;
+}
+
+[data-look='sunset'][data-theme='dark'] {
+  --bg: #28171f;
+  --card: #3b2430;
+  --line: #583746;
+  --dash: #94707f;
+  --ink: #fff4ef;
+  --muted: #d6b1b3;
+}
+
+[data-look='forest'] {
+  --pink: #bfe48c;
+  --blue: #a8d3ea;
+  --lavender: #d2c5f0;
+  --mint: #93e0b2;
+  --butter: #f5df86;
+  --peach: #f7c196;
+}
+
+[data-look='forest']:not([data-theme='dark']) {
+  --bg: #f0f6e8;
+  --line: #d9e6ca;
+  --dash: #88a076;
+  --ink: #1a2a1c;
+  --muted: #50654d;
+  --headline: #35742f;
+  --link: #2b6a7c;
+  --logo-ink: #1d4527;
+  --button: #1a2a1c;
+  --focus: #35742f;
+  --logo-check: #1d4527;
+}
+
+[data-look='forest'][data-theme='dark'] {
+  --bg: #17211a;
+  --card: #25342a;
+  --line: #3b5141;
+  --dash: #6d8a73;
+  --ink: #f2f8ee;
+  --muted: #abc2ad;
+}
+
+[data-look='bubblegum'] {
+  --pink: #ffa3d7;
+  --blue: #9fd6ff;
+  --lavender: #d9b8ff;
+  --mint: #9ff0da;
+  --butter: #fff08f;
+  --peach: #ffbdb0;
+}
+
+[data-look='bubblegum']:not([data-theme='dark']) {
+  --bg: #ffeff8;
+  --line: #f7d5e8;
+  --dash: #b985a4;
+  --ink: #33152b;
+  --muted: #7c4d6c;
+  --headline: #c4218a;
+  --link: #6a45d0;
+  --logo-ink: #5e1548;
+  --button: #33152b;
+  --focus: #c4218a;
+  --logo-check: #5e1548;
+}
+
+[data-look='bubblegum'][data-theme='dark'] {
+  --bg: #271628;
+  --card: #3b243d;
+  --line: #59395b;
+  --dash: #956f97;
+  --ink: #fff3fb;
+  --muted: #d5b0d0;
+}
+
+[data-look='galaxy'] {
+  --pink: #b8a6ff;
+  --blue: #92bdff;
+  --lavender: #e6adff;
+  --mint: #88eedd;
+  --butter: #ffe47c;
+  --peach: #ffb9a0;
+}
+
+[data-look='galaxy']:not([data-theme='dark']) {
+  --bg: #eeedff;
+  --line: #d8d5f7;
+  --dash: #8682b8;
+  --ink: #15123a;
+  --muted: #565286;
+  --headline: #5a35d6;
+  --link: #1f5ccc;
+  --logo-ink: #231a66;
+  --button: #15123a;
+  --focus: #5a35d6;
+  --logo-check: #231a66;
+}
+
+[data-look='galaxy'][data-theme='dark'] {
+  --bg: #0e0c22;
+  --card: #1d1a3d;
+  --line: #343062;
+  --dash: #6964a0;
+  --ink: #f5f3ff;
+  --muted: #aca7d8;
 }
 
 /* Holiday looks, on for that day only (lib/holidays.js sets data-holiday on <html>). */

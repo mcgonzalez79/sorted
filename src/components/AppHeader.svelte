@@ -2,6 +2,7 @@
   // Top of every screen: the Tick-o logo and the profile button (the kid's initial),
   // which opens the profile sheet (milestone 4.5). Since milestone 5 the button sits on a
   // small cluster of pastel shapes led by the current tab's color.
+  import Avatar from './Avatar.svelte';
   import Logo from './Logo.svelte';
   import Shapes from './Shapes.svelte';
   import { profile, initialOf, openProfile } from '../lib/profile.svelte.js';
@@ -13,7 +14,7 @@
   <span class="corner" class:holiday={theme.holiday} aria-hidden="true"><Shapes tab={nav.tab} /></span>
   <Logo size={26} />
   <button type="button" class="avatar" aria-label="Profile and settings" aria-haspopup="dialog" onclick={openProfile}>
-    <span aria-hidden="true">{initialOf(profile.name)}</span>
+    <Avatar initial={initialOf(profile.name)} item={profile.avatar} />
   </button>
 </header>
 

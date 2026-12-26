@@ -3,6 +3,7 @@
   // Profile sheet (milestone 4.5), opened from the header button on every screen:
   // who's logged in, light/dark/match-device theme and sounds (saved on this phone), About (with a
   // Refresh app button), Log out.
+  import Avatar from './Avatar.svelte';
   import Logo from './Logo.svelte';
   import { logOut } from '../lib/auth.svelte.js';
   import { profile, initialOf, saveName } from '../lib/profile.svelte.js';
@@ -89,7 +90,7 @@
 
     {#if editing}
       <form class="who" onsubmit={submitName} novalidate>
-        <span class="avatar" aria-hidden="true">{initialOf(draft || profile.name)}</span>
+        <span class="avatar" aria-hidden="true"><Avatar initial={initialOf(draft || profile.name)} item={profile.avatar} /></span>
         <div class="who-text grow">
           <label class="label mono" for="display-name">WHAT SHOULD WE CALL YOU?</label>
           <input
@@ -113,7 +114,7 @@
       </form>
     {:else}
       <div class="who">
-        <span class="avatar" aria-hidden="true">{initialOf(profile.name)}</span>
+        <span class="avatar" aria-hidden="true"><Avatar initial={initialOf(profile.name)} item={profile.avatar} /></span>
         <div class="who-text grow">
           <p class="name">{profile.name || 'You'}</p>
           {#if profile.email}<p class="email mono">{profile.email}</p>{/if}
@@ -123,8 +124,8 @@
     {/if}
 
     <fieldset>
-      <legend class="label mono">THEME</legend>
-      <div class="seg" role="radiogroup" aria-label="Theme">
+      <legend class="label mono">LIGHT OR DARK</legend>
+      <div class="seg" role="radiogroup" aria-label="Light or dark">
         {#each THEMES as t (t.key)}
           <label class:on={theme.choice === t.key}>
             <input type="radio" name="theme" value={t.key} checked={theme.choice === t.key} onchange={() => setTheme(t.key)} />
@@ -132,7 +133,7 @@
           </label>
         {/each}
       </div>
-      <p class="note">Saved on this phone.</p>
+      <p class="note">Saved on this phone. Color themes are on the Me tab.</p>
     </fieldset>
 
     <fieldset>

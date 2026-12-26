@@ -1,12 +1,16 @@
 <script>
-  // The big celebration (Style 1 design): full screen when the whole day is done ("All sorted")
-  // or a new level is reached. lib/celebrate.svelte.js decides when.
+  // The big celebration (Style 1 design): full screen when the whole day is done ("All sorted"),
+  // a new level is reached or a badge is earned (milestone 8). lib/celebrate.svelte.js decides when.
+  import Avatar from './Avatar.svelte';
+  import BadgeIcon from './BadgeIcon.svelte';
+  import LookSwatch from './LookSwatch.svelte';
   import LevelCard from './LevelCard.svelte';
   import StreakCard from './StreakCard.svelte';
   import { celebration, clearCelebration } from '../lib/celebrate.svelte.js';
   import { bitsFor } from '../lib/holidayBits.js';
   import { habitStreak } from '../lib/habits.js';
   import { POINTS, levelInfo, titleOf } from '../lib/levels.js';
+  import { profile, initialOf, saveOutfit } from '../lib/profile.svelte.js';
   import { goTo } from '../lib/tab.svelte.js';
   import { tasks } from '../lib/tasks.svelte.js';
   import { theme } from '../lib/theme.svelte.js';
@@ -21,7 +25,17 @@
   const streak = $derived(
     habitStreak(tasks.items, { pastDays: tasks.pastDays, lastDay: tasks.lastDay, tickedToday: tasks.checkedToday.length > 0 }, today),
   );
-  const title = $derived(party?.day ? theme.holiday?.allDone || 'All\nsorted.' : `Level ${party?.newLevel}.`);
+  const title = $derived.by(() => {
+    if (party?.day) return theme.holiday?.allDone || 'All\nsorted.';
+    if (party?.newLevel) return `Level ${party.newLevel}.`;
+    return party?.badges.length > 1 ? 'New badges.' : 'New badge.';
+  });
+
+  let failed = $state(false);
+  const isOn = (u) => (u.kind === 'look' ? theme.look : profile.avatar) === u.key;
+  async function putOn(u) {
+    failed = !(await saveOutfit({ [u.kind]: u.key }));
+  }
 
   // White pieces vanish on a light page, so they're left out here (they stay on the cards).
   const bits = $derived.by(() => {
@@ -35,6 +49,7 @@
   });
 
   function leave() {
+    failed = false;
     if (party.day) goTo('today');
     clearCelebration();
   }
@@ -84,8 +99,40 @@
         {#if party.newLevel}
           <p class="up"><span class="mono">LEVEL UP</span> You’re level {party.newLevel} now: {titleOf(party.newLevel)}.</p>
         {/if}
-      {:else}
+      {:else if party.newLevel}
         <p class="line">You’re a {titleOf(party.newLevel)} now. Next up: {info.nextTitle}.</p>
+      {:else}
+        <p class="line">Yours to keep. See them all on the Me tab.</p>
+      {/if}
+
+      {#if party.badges.length || (party.unlocks.length && profile.canDress)}
+        <ul class="got">
+          {#each party.badges as b (b.key)}
+            <li class="card">
+              <BadgeIcon badge={b} />
+              <div class="what"><p class="mono k">NEW BADGE</p><p class="what-name">{b.name}</p></div>
+            </li>
+          {/each}
+          {#if profile.canDress}
+            {#each party.unlocks as u (u.kind + u.key)}
+              <li class="card">
+                {#if u.kind === 'look'}
+                  <span class="pic"><LookSwatch look={u} /></span>
+                {:else}
+                  <span class="pic face"><Avatar initial={initialOf(profile.name)} item={u.key} /></span>
+                {/if}
+                <div class="what">
+                  <p class="mono k">UNLOCKED</p>
+                  <p class="what-name">{u.kind === 'look' ? `${u.name} theme` : u.name}</p>
+                </div>
+                <button type="button" class="wear" disabled={isOn(u)} aria-label={isOn(u) ? `${u.name} is on` : `Put on ${u.name}`} onclick={() => putOn(u)}>
+                  {isOn(u) ? 'It’s on' : 'Put it on'}
+                </button>
+              </li>
+            {/each}
+          {/if}
+        </ul>
+        {#if failed}<p class="line" role="alert">Couldn’t save that. You can pick it on the Me tab later.</p>{/if}
       {/if}
 
       <div class="cards">
@@ -195,6 +242,63 @@
     font-size: 11px;
     font-weight: 700;
     letter-spacing: 0.08em;
+  }
+  .got {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .got li {
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .got .k {
+    color: var(--muted);
+  }
+  .what {
+    flex: 1;
+    min-width: 0;
+  }
+  .what-name {
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+  .pic {
+    flex: none;
+    width: 64px;
+  }
+  .face {
+    width: 48px;
+    height: 48px;
+    margin: 10px 8px 0; /* room for the hats */
+    border-radius: 16px;
+    background: var(--butter);
+    color: var(--on-pastel);
+    font-size: 21px;
+    font-weight: 700;
+  }
+  .wear {
+    flex: none;
+    min-height: 48px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 14px;
+    background: var(--lavender);
+    color: var(--on-pastel);
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .wear:disabled {
+    background: transparent;
+    color: var(--good);
+    cursor: default;
   }
   .cards {
     display: grid;

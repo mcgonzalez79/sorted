@@ -46,14 +46,18 @@ supabase/
 ## Database setup (one time)
 
 1. Supabase dashboard > **SQL Editor** > **New query**, paste `supabase/migrations/0001_foundation.sql`, **Run**.
-2. New query, paste `supabase/tests/rls_check.sql`, **Run**. The result should say **All RLS checks passed**.
+2. Run the later files in `supabase/migrations/` the same way, in number order.
+3. New query, paste `supabase/tests/rls_check.sql`, **Run**. The result should say **All RLS checks passed**.
    It uses the two oldest accounts and rolls everything back, so it leaves no test data.
 
-Then run the later files in `supabase/migrations/` the same way, in number order. Run a new migration
-**before** merging the pull request that adds it, or the app can't load its lists.
+Run a new migration **before** testing or merging the pull request that adds it.
 
 XP is given by the database itself (`0004_xp.sql`), so the app can only read it. Level sizes and titles
 are in `src/lib/levels.js`.
+
+Badges are awarded by the database too (`0005_badges_looks.sql`); their names and hints are in
+`src/lib/badges.js`. Color themes and avatar items, and the level that unlocks each, are in
+`src/lib/looks.js`; the colors are in `src/styles/tokens.css`.
 
 Each account gets a profile automatically. Its display name starts as the part of the email before
 the @; change it in **Table Editor > profiles**.

@@ -1,7 +1,7 @@
 -- Sorted · row-level security check
 -- Proves that one account can't see or change another account's data.
 -- Needs at least two accounts in Authentication > Users (the kids' accounts are fine).
--- Run in SQL Editor after 0001_foundation.sql. Everything is rolled back at the end,
+-- Run in SQL Editor after all the files in supabase/migrations/. Everything is rolled back at the end,
 -- so it leaves no test data behind. Success: the last result says "All RLS checks passed".
 
 begin;
@@ -18,14 +18,16 @@ begin
 end;
 $$;
 
--- Act as account A: add a task, a habit check and a badge
+-- Give account A a badge, as the database would (the app can't)
+insert into public.badges (user_id, badge_key) values (current_setting('rls.a')::uuid, 'rls-check');
+
+-- Act as account A: add a habit and a check
 set local role authenticated;
 select set_config('request.jwt.claims', json_build_object('sub', current_setting('rls.a'), 'role', 'authenticated')::text, true);
 
 insert into public.items (title, is_habit) values ('RLS check: A''s habit', true);
 insert into public.habit_checks (item_id, check_date)
   select id, current_date from public.items where title = 'RLS check: A''s habit';
-insert into public.badges (badge_key) values ('rls-check');
 
 do $$
 begin
@@ -35,6 +37,14 @@ begin
   if (select count(*) from public.profiles) <> 1 then
     raise exception 'FAIL: A should see exactly one profile (their own)';
   end if;
+  if (select count(*) from public.badges where badge_key = 'rls-check') <> 1 then
+    raise exception 'FAIL: A cannot see their own badge';
+  end if;
+  begin
+    insert into public.badges (badge_key) values ('sneaky');
+    raise exception 'FAIL: A gave themselves a badge';
+  exception when insufficient_privilege then null;
+  end;
 end;
 $$;
 

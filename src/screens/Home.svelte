@@ -20,6 +20,7 @@
   import { nav } from '../lib/tab.svelte.js';
   import { hideToast } from '../lib/toast.svelte.js';
   import { loadTasks, startNewDay, clearTasks } from '../lib/tasks.svelte.js';
+  import { loadBadges, clearBadges } from '../lib/badges.svelte.js';
   import { loadXp, clearXp } from '../lib/xp.svelte.js';
   import { clearCelebration } from '../lib/celebrate.svelte.js';
   import { setThemeDay } from '../lib/theme.svelte.js';
@@ -27,7 +28,10 @@
 
   let today = $state(isoDay());
 
-  const refreshXp = () => loadXp(auth.session.user.id, today);
+  const refreshXp = () => {
+    loadXp(auth.session.user.id, today);
+    loadBadges();
+  };
 
   // Daily reset: at local midnight "today" moves on, so every-day ticks start fresh
   // (they're stored per day in habit_checks; nothing is deleted).
@@ -77,6 +81,7 @@
       hideToast();
       clearTasks();
       clearXp();
+      clearBadges();
       clearCelebration();
       clearProfile();
     };
