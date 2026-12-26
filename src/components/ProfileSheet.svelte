@@ -118,8 +118,8 @@
         <div class="who-text grow">
           <p class="name">{profile.name || 'You'}</p>
           {#if profile.email}<p class="email mono">{profile.email}</p>{/if}
+          <div class="name-actions"><button type="button" class="small" onclick={startEdit}>Edit display name</button></div>
         </div>
-        <button type="button" class="small" aria-label="Change your name" onclick={startEdit}>Edit</button>
       </div>
     {/if}
 

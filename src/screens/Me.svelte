@@ -86,7 +86,7 @@
     </ul>
   </section>
 
-  <button type="button" class="btn btn-ghost out" aria-haspopup="dialog" onclick={openProfile}>Light or dark, About and Log out</button>
+  <button type="button" class="btn btn-ghost out" aria-haspopup="dialog" onclick={openProfile}>Profile settings</button>
 </main>
 
 <style>
