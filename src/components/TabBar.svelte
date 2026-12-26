@@ -106,6 +106,19 @@
       font-size: 12px;
     }
   }
+  /* Its top lines up with the Planner's Week/Month switch, and stays there on every tab. On a
+     window too short for that it's centered, as above. */
+  @media (min-width: 700px) and (min-height: 560px) {
+    nav {
+      top: calc(140px + env(safe-area-inset-top));
+      transform: none;
+    }
+  }
+  @media (min-width: 900px) and (min-height: 560px) {
+    nav {
+      top: calc(154px + env(safe-area-inset-top)); /* the two-pane layout has more room under the header */
+    }
+  }
   /* A phone on its side */
   @media (min-width: 700px) and (max-height: 420px) {
     nav {
