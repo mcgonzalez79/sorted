@@ -175,6 +175,10 @@
   </li>
 {/snippet}
 
+{#snippet monthLabel(iso)}
+  <p class="mono month">{monthTag(iso)}</p>
+{/snippet}
+
 {#snippet dayActions(iso, label, onBack)}
   <div class="actions">
     <button type="button" class="pill add" onclick={() => sheet.open(null, { due_date: iso })}>+ Add for {shortDate(iso)}</button>
@@ -186,10 +190,7 @@
   <AppHeader />
 
   <div class="top">
-    <div>
-      <p class="mono month">{monthTag(mode === 'month' ? month : day || (shift ? stripMid : today))}</p>
-      <h1>Planner</h1>
-    </div>
+    <h1>Planner</h1>
     {#if !searching}
       <div class="nav">
         {#if away}
@@ -227,6 +228,7 @@
       {/if}
     </form>
     {#if !searching}
+      {@render monthLabel(month)}
       {#key month}
         <div
           class="swipe"
@@ -242,6 +244,7 @@
       {/key}
     {/if}
   {:else}
+  {@render monthLabel(day || (shift ? stripMid : today))}
   {#key shift}
   <div
     class="strip"
@@ -403,22 +406,24 @@
     gap: 14px;
   }
   .month {
-    margin: 0;
+    margin: 4px 2px -4px; /* sits close to the calendar under it */
+    font-weight: 700;
     font-size: 13px;
     letter-spacing: 0.08em;
     color: var(--muted);
   }
   h1 {
-    margin: 2px 0 0;
+    margin: 0;
     font-size: 36px;
     font-weight: 700;
     letter-spacing: -0.02em;
     line-height: 1.05;
   }
   .top {
+    min-height: 48px; /* the same with or without the buttons, so nothing jumps */
     display: flex;
     flex-wrap: wrap; /* on the narrowest phones the buttons drop below the title */
-    align-items: flex-end;
+    align-items: center;
     justify-content: space-between;
     gap: 12px;
   }
