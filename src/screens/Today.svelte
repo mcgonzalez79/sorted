@@ -29,6 +29,7 @@
   let { today } = $props();
   let sheet;
 
+  const ready = $derived(tasks.loaded || tasks.items.length > 0);
   const name = $derived(profile.name);
   const hello = $derived(greeting(name, new Date(), theme.holiday));
   const bits = $derived(bitsFor(theme.holiday, theme.drawn));
@@ -72,126 +73,126 @@
 <main class="screen">
   <AppHeader />
 
-  <div>
-    <p class="mono kicker">{dayTag(today)}</p>
-    <h1>{hello}<br /><span class="accent">{tasks.loaded || tasks.items.length ? p.headline : ''}</span></h1>
+  <div class="pane">
+    <div>
+      <p class="mono kicker">{dayTag(today)}</p>
+      <h1>{hello}<br /><span class="accent">{ready ? p.headline : ''}</span></h1>
+    </div>
+
+    {#if tasks.error}
+      <p class="error" role="alert">
+        {tasks.error}
+        <button type="button" onclick={() => ((tasks.error = ''), loadTasks(today))}>Retry</button>
+      </p>
+    {/if}
+
+    {#if !ready}
+      <div class="progress ghost" aria-busy={tasks.loading} aria-label="Loading today"></div>
+    {:else}
+      {#if p.total > 0}
+      <section class="progress" class:all={p.total > 0 && p.left === 0} class:snowy={theme.holiday?.key === 'christmas'} class:party={theme.holiday && theme.holiday.key !== 'christmas'} class:drawn={theme.drawn} aria-label="Today's progress">
+          {#if theme.holiday?.key === 'christmas'}<Snow falling={p.left === 0} />{/if}
+          {#if theme.holiday?.key === 'newyear' || (theme.holiday && bits)}<Confetti falling={p.left === 0} {bits} />{/if}
+          {#if theme.holiday?.key === 'newyear-eve'}<Stars twinkling={p.left === 0} />{/if}
+          {#if theme.drawn && p.left === 0}<Confetti falling sprinkle={false} {bits} />{/if}
+          {#if p.left === 0 && !theme.drawn}<span class="cheer"><Shapes tab="planner" /></span>{/if}
+          <div class="p-head">
+            <span class="p-title">{p.left === 0 ? theme.holiday?.allDone || 'All sorted. W secured.' : 'Today’s progress'}</span>
+            <span class="mono count" role="img" aria-label="{p.finished} of {p.total} done"
+              >{p.finished}<span class="of">/{p.total}</span></span
+            >
+          </div>
+          {#if pieces}
+            <div class="pieces" aria-hidden="true" style:--n={p.total}>
+              {#each pieces as on, i (i)}<span class:on></span>{/each}
+            </div>
+          {:else}
+            <div class="bar" aria-hidden="true"><span style:width="{(p.finished / p.total) * 100}%"></span></div>
+          {/if}
+          {#if theme.drawn}<div class="scene"><ThemeScene name={theme.drawn} share={p.finished / p.total} /></div>{/if}
+      </section>
+      {/if}
+
+      {#if showStreak || xp.loaded}
+        <div class="pair" class:both={showStreak && xp.loaded}>
+          {#if showStreak}<StreakCard {streak} wide={!xp.loaded} />{/if}
+          {#if xp.loaded}<LevelCard info={levelInfo(xp.total)} wide={!showStreak} />{/if}
+        </div>
+      {/if}
+      <NextBadge />
+    {/if}
   </div>
 
-  {#if tasks.error}
-    <p class="error" role="alert">
-      {tasks.error}
-      <button type="button" onclick={() => ((tasks.error = ''), loadTasks(today))}>Retry</button>
-    </p>
-  {/if}
-
-  {#if !tasks.loaded && tasks.items.length === 0}
-    <div class="progress ghost" aria-busy={tasks.loading} aria-label="Loading today"></div>
-  {:else}
-    {#if p.total > 0}
-    <section class="progress" class:all={p.total > 0 && p.left === 0} class:snowy={theme.holiday?.key === 'christmas'} class:party={theme.holiday && theme.holiday.key !== 'christmas'} class:drawn={theme.drawn} aria-label="Today's progress">
-        {#if theme.holiday?.key === 'christmas'}<Snow falling={p.left === 0} />{/if}
-        {#if theme.holiday?.key === 'newyear' || (theme.holiday && bits)}<Confetti falling={p.left === 0} {bits} />{/if}
-        {#if theme.holiday?.key === 'newyear-eve'}<Stars twinkling={p.left === 0} />{/if}
-        {#if theme.drawn && p.left === 0}<Confetti falling sprinkle={false} {bits} />{/if}
-        {#if p.left === 0 && !theme.drawn}<span class="cheer"><Shapes tab="planner" /></span>{/if}
-        <div class="p-head">
-          <span class="p-title">{p.left === 0 ? theme.holiday?.allDone || 'All sorted. W secured.' : 'Today’s progress'}</span>
-          <span class="mono count" role="img" aria-label="{p.finished} of {p.total} done"
-            >{p.finished}<span class="of">/{p.total}</span></span
-          >
+  <div class="pane">
+    {#if ready}
+      <section aria-labelledby="up-next">
+        <div class="sec-head">
+          <h2 id="up-next">Up next</h2>
+          <button type="button" class="link" onclick={() => goTo('tasks')}>All tasks →</button>
         </div>
-        {#if pieces}
-          <div class="pieces" aria-hidden="true" style:--n={p.total}>
-            {#each pieces as on, i (i)}<span class:on></span>{/each}
-          </div>
+
+        {#if open.length === 0 && plate.done.length === 0}
+          <EmptyState tab="today" title="Nothing due today!" line="Your plate is clear. Enjoy it, add something for today, or plan ahead in the Planner." />
         {:else}
-          <div class="bar" aria-hidden="true"><span style:width="{(p.finished / p.total) * 100}%"></span></div>
+          {#if open.length === 0}
+            <p class="cleared">Everything due today is done. Nice.</p>
+          {/if}
+          <ul class="list">
+            {#each plate.late as task (task.id)}
+              <TaskRow {task} {today} onToggle={toggle} onEdit={(t) => sheet.open(t)} onDelete={remove} action={move} />
+            {/each}
+            {#each plate.due as task (task.id)}
+              <TaskRow {task} {today} onToggle={toggle} onEdit={(t) => sheet.open(t)} onDelete={remove} />
+            {/each}
+            {#each plate.done as task (task.id)}
+              <TaskRow {task} {today} onToggle={toggle} onEdit={(t) => sheet.open(t)} onDelete={remove} />
+            {/each}
+          </ul>
         {/if}
-        {#if theme.drawn}<div class="scene"><ThemeScene name={theme.drawn} share={p.finished / p.total} /></div>{/if}
-    </section>
-    {/if}
+        <button type="button" class="pill add" onclick={addForToday}>+ Add for today</button>
+      </section>
 
-    {#if showStreak || xp.loaded}
-      <div class="pair" class:both={showStreak && xp.loaded}>
-        {#if showStreak}<StreakCard {streak} wide={!xp.loaded} />{/if}
-        {#if xp.loaded}<LevelCard info={levelInfo(xp.total)} wide={!showStreak} />{/if}
-      </div>
-    {/if}
-    <NextBadge />
-
-    <section aria-labelledby="up-next">
-      <div class="sec-head">
-        <h2 id="up-next">Up next</h2>
-        <button type="button" class="link" onclick={() => goTo('tasks')}>All tasks →</button>
-      </div>
-
-      {#if open.length === 0 && plate.done.length === 0}
-        <EmptyState tab="today" title="Nothing due today!" line="Your plate is clear. Enjoy it, add something for today, or plan ahead in the Planner." />
-      {:else}
-        {#if open.length === 0}
-          <p class="cleared">Everything due today is done. Nice.</p>
-        {/if}
-        <ul class="list">
-          {#each plate.late as task (task.id)}
-            <TaskRow {task} {today} onToggle={toggle} onEdit={(t) => sheet.open(t)} onDelete={remove} action={move} />
-          {/each}
-          {#each plate.due as task (task.id)}
-            <TaskRow {task} {today} onToggle={toggle} onEdit={(t) => sheet.open(t)} onDelete={remove} />
-          {/each}
-          {#each plate.done as task (task.id)}
-            <TaskRow {task} {today} onToggle={toggle} onEdit={(t) => sheet.open(t)} onDelete={remove} />
-          {/each}
-        </ul>
-      {/if}
-      <button type="button" class="pill add" onclick={addForToday}>+ Add for today</button>
-    </section>
-
-    <section aria-labelledby="today-habits">
-      <div class="sec-head">
-        <h2 id="today-habits">Habits</h2>
-        {#if allHabits.length}
-          <button type="button" class="link" onclick={() => goTo('habits')}>All habits →</button>
-        {/if}
-      </div>
-      {#if allHabits.length === 0}
-        <p class="no-habits">Things you do again and again, like reading or walking the dog, show up here to tick.</p>
-        <button type="button" class="pill add" onclick={addHabit}>+ Add a habit</button>
-      {:else if habits.length === 0}
-        <p class="no-habits">No habits today. Enjoy the day off.</p>
-      {:else}
-        <div class="habits" role="group" aria-label="Today's habits">
-          {#each habits as h (h.id)}
-            {@const on = isCheckedToday(h)}
-            <button
-              type="button"
-              class="habit"
-              class:on
-              aria-pressed={on}
-              disabled={String(h.id).startsWith('temp-')}
-              onclick={() => toggle(h)}
-            >
-              {#if on}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10" /></svg>{/if}
-              {#if h.emoji}<span aria-hidden="true">{h.emoji}</span>{/if}
-              <span class="h-title">{h.title}</span>
-            </button>
-          {/each}
+      <section aria-labelledby="today-habits">
+        <div class="sec-head">
+          <h2 id="today-habits">Habits</h2>
+          {#if allHabits.length}
+            <button type="button" class="link" onclick={() => goTo('habits')}>All habits →</button>
+          {/if}
         </div>
-      {/if}
-    </section>
-  {/if}
+        {#if allHabits.length === 0}
+          <p class="no-habits">Things you do again and again, like reading or walking the dog, show up here to tick.</p>
+          <button type="button" class="pill add" onclick={addHabit}>+ Add a habit</button>
+        {:else if habits.length === 0}
+          <p class="no-habits">No habits today. Enjoy the day off.</p>
+        {:else}
+          <div class="habits" role="group" aria-label="Today's habits">
+            {#each habits as h (h.id)}
+              {@const on = isCheckedToday(h)}
+              <button
+                type="button"
+                class="habit"
+                class:on
+                aria-pressed={on}
+                disabled={String(h.id).startsWith('temp-')}
+                onclick={() => toggle(h)}
+              >
+                {#if on}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10" /></svg>{/if}
+                {#if h.emoji}<span aria-hidden="true">{h.emoji}</span>{/if}
+                <span class="h-title">{h.title}</span>
+              </button>
+            {/each}
+          </div>
+        {/if}
+      </section>
+    {/if}
+  </div>
 </main>
 
 <TaskSheet bind:this={sheet} {today} onSave={save} onDelete={remove} onClose={() => {}} />
 
 <style>
   .screen {
-    max-width: 520px;
-    margin: 0 auto;
-    min-height: 100dvh;
-    padding: calc(16px + env(safe-area-inset-top)) 20px calc(110px + env(safe-area-inset-bottom));
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
+    --gap: 16px;
   }
   .kicker {
     margin: 0;

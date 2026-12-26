@@ -151,6 +151,17 @@
     }
   }
 
+  /* A phone on its side: the shapes are out of the way, so the form starts at the top */
+  @media (min-width: 600px) and (max-height: 599px) {
+    .login {
+      justify-content: flex-start;
+      padding-bottom: calc(24px + env(safe-area-inset-bottom));
+    }
+    .form {
+      margin-top: 24px;
+    }
+  }
+
   .intro h1 {
     margin: 6px 0 0;
     font-size: 30px;

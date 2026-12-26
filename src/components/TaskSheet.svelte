@@ -129,9 +129,9 @@
   }
 </script>
 
-<dialog bind:this={dialog} aria-labelledby="sheet-title" onclose={onClose} onclick={backdrop}>
+<dialog bind:this={dialog} class="sheet-dialog" aria-labelledby="sheet-title" onclose={onClose} onclick={backdrop}>
   <form class="sheet" onsubmit={save} novalidate>
-    <span class="grip" aria-hidden="true"></span>
+    <span class="sheet-grip" aria-hidden="true"></span>
     <div class="head">
       <h2 id="sheet-title">{editing ? 'Edit task' : 'New task'}</h2>
       <button class="icon-btn" type="button" aria-label="Close" onclick={close}>
@@ -280,48 +280,11 @@
 <EmojiPicker bind:this={picker} onPick={fromPicker} />
 
 <style>
-  dialog {
-    width: 100%;
-    max-width: 520px;
-    max-height: calc(100dvh - 24px);
-    margin: auto auto 0;
-    padding: 0;
-    border: 0;
-    border-radius: 30px 30px 0 0;
-    background: var(--card);
-    color: var(--ink);
-    overflow-y: auto;
-    overscroll-behavior: contain;
-  }
-  dialog::backdrop {
-    background: rgba(18, 18, 24, 0.38);
-  }
-  dialog[open] {
-    animation: up 0.22s ease-out;
-  }
-  @keyframes up {
-    from {
-      transform: translateY(40px);
-      opacity: 0.6;
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    dialog[open] {
-      animation: none;
-    }
-  }
   .sheet {
     display: flex;
     flex-direction: column;
     gap: 14px;
     padding: 12px 20px calc(24px + env(safe-area-inset-bottom));
-  }
-  .grip {
-    align-self: center;
-    width: 44px;
-    height: 5px;
-    border-radius: 999px;
-    background: var(--line);
   }
   .head {
     display: flex;

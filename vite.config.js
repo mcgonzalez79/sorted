@@ -25,7 +25,6 @@ export default defineConfig({
         start_url: base,
         scope: base,
         display: 'standalone',
-        orientation: 'portrait',
         background_color: '#F6F4FF',
         theme_color: '#F6F4FF',
         icons: [

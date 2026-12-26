@@ -78,9 +78,9 @@
   }
 </script>
 
-<dialog bind:this={dialog} aria-labelledby="profile-title" onclose={close} onclick={backdrop}>
+<dialog bind:this={dialog} class="sheet-dialog" aria-labelledby="profile-title" onclose={close} onclick={backdrop}>
   <div class="sheet">
-    <div class="grip" aria-hidden="true"></div>
+    <div class="sheet-grip" aria-hidden="true"></div>
     <div class="head">
       <h2 id="profile-title">Profile</h2>
       <button type="button" class="icon-btn" aria-label="Close" onclick={close}>
@@ -133,7 +133,7 @@
           </label>
         {/each}
       </div>
-      <p class="note">Saved on this phone. Color themes are on the Me tab.</p>
+      <p class="note">Saved on this device. Color themes are on the Me tab.</p>
     </fieldset>
 
     <fieldset>
@@ -172,48 +172,11 @@
 </dialog>
 
 <style>
-  dialog {
-    width: 100%;
-    max-width: 520px;
-    max-height: calc(100dvh - 24px);
-    margin: auto auto 0;
-    padding: 0;
-    border: 0;
-    border-radius: 30px 30px 0 0;
-    background: var(--card);
-    color: var(--ink);
-    overflow-y: auto;
-    overscroll-behavior: contain;
-  }
-  dialog::backdrop {
-    background: rgba(18, 18, 24, 0.38);
-  }
-  dialog[open] {
-    animation: up 0.22s ease-out;
-  }
-  @keyframes up {
-    from {
-      transform: translateY(40px);
-      opacity: 0.6;
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    dialog[open] {
-      animation: none;
-    }
-  }
   .sheet {
     display: flex;
     flex-direction: column;
     gap: 18px;
     padding: 12px 20px calc(24px + env(safe-area-inset-bottom));
-  }
-  .grip {
-    align-self: center;
-    width: 44px;
-    height: 5px;
-    border-radius: 999px;
-    background: var(--line);
   }
   .head {
     display: flex;

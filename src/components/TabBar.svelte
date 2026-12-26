@@ -1,5 +1,6 @@
 <script>
-  // Bottom tab bar, styled as in the Style 1 design: Today, Tasks, Planner, Habits, Me.
+  // Tab bar, styled as in the Style 1 design: Today, Tasks, Planner, Habits, Me.
+  // At the bottom on a phone, a rail on the left on anything wider (milestone 9.5).
   import { nav, goTo } from '../lib/tab.svelte.js';
 
   const TABS = [
@@ -86,5 +87,46 @@
   }
   .tab[aria-current='page'] svg {
     stroke: var(--tab-on-ink, var(--on-pastel));
+  }
+  /* Tablets and up: a rail beside the screen (sizes in app.css). It keeps to the content's
+     left edge on a very wide window. */
+  @media (min-width: 700px) {
+    nav {
+      left: calc(max(0px, 50% - var(--screen) / 2) + 16px + env(safe-area-inset-left));
+      top: 50%;
+      bottom: auto;
+      transform: translateY(-50%);
+      width: 88px;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .tab {
+      flex: none;
+      height: 64px;
+      font-size: 12px;
+    }
+  }
+  /* Its top lines up with the Planner's Week/Month switch, and stays there on every tab. On a
+     window too short for that it's centered, as above. */
+  @media (min-width: 700px) and (min-height: 560px) {
+    nav {
+      top: calc(140px + env(safe-area-inset-top));
+      transform: none;
+    }
+  }
+  @media (min-width: 900px) and (min-height: 560px) {
+    nav {
+      top: calc(154px + env(safe-area-inset-top)); /* the two-pane layout has more room under the header */
+    }
+  }
+  /* A phone on its side */
+  @media (min-width: 700px) and (max-height: 420px) {
+    nav {
+      gap: 2px;
+    }
+    .tab {
+      height: 52px;
+      gap: 2px;
+    }
   }
 </style>

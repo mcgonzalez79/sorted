@@ -65,73 +65,71 @@
 <main class="screen">
   <AppHeader />
 
-  <div class="title-row">
-    <div>
-      <p class="mono summary">{left} TO GO · {doneCount} DONE</p>
-      <h1>Tasks</h1>
+  <div class="pane stay">
+    <div class="title-row">
+      <div>
+        <p class="mono summary">{left} TO GO · {doneCount} DONE</p>
+        <h1>Tasks</h1>
+      </div>
+      <div class="seg card" role="group" aria-label="Show">
+        <button type="button" aria-pressed={status === 'todo'} onclick={() => (status = 'todo')}>To do</button>
+        <button type="button" aria-pressed={status === 'done'} onclick={() => (status = 'done')}>Done</button>
+      </div>
     </div>
-    <div class="seg card" role="group" aria-label="Show">
-      <button type="button" aria-pressed={status === 'todo'} onclick={() => (status = 'todo')}>To do</button>
-      <button type="button" aria-pressed={status === 'done'} onclick={() => (status = 'done')}>Done</button>
-    </div>
-  </div>
 
-  <form class="quick card" onsubmit={quickAdd}>
-    <label class="sr-only" for="quick">New task</label>
-    <input id="quick" bind:value={draft} placeholder="Add a task…" maxlength="200" autocomplete="off" enterkeyhint="done" />
-    <button class="plus" type="button" aria-label="Add task with details" onclick={openNew}>+</button>
-  </form>
+    <form class="quick card" onsubmit={quickAdd}>
+      <label class="sr-only" for="quick">New task</label>
+      <input id="quick" bind:value={draft} placeholder="Add a task…" maxlength="200" autocomplete="off" enterkeyhint="done" />
+      <button class="plus" type="button" aria-label="Add task with details" onclick={openNew}>+</button>
+    </form>
 
-  <div class="chips" role="group" aria-label="Category">
-    {#each chips as c (c.key)}
-      <button type="button" class="chip" aria-pressed={category === c.key} style:--on={c.color} onclick={() => (category = c.key)}
-        >{c.label}</button
-      >
-    {/each}
-  </div>
-
-  {#if tasks.error}
-    <p class="error" role="alert">
-      {tasks.error}
-      <button type="button" onclick={() => ((tasks.error = ''), loadTasks(today))}>Retry</button>
-    </p>
-  {/if}
-
-  {#if !tasks.loaded && tasks.items.length === 0}
-    <ul class="list" aria-busy={tasks.loading} aria-label="Loading tasks">
-      {#each [1, 2, 3] as n (n)}<li class="ghost card"></li>{/each}
-    </ul>
-  {:else if visible.length === 0}
-    {#if status === 'done'}
-      <EmptyState tab="habits" title="Nothing finished yet." line="Tick a task off and it lands here." />
-    {:else if tasks.items.length === 0 || category === 'all'}
-      <EmptyState tab="tasks" title="Nothing on your plate!" line="Add something you want to get done." />
-    {:else}
-      <EmptyState tab="tasks" title="All clear in {chips.find((c) => c.key === category).label}." line="Nothing to do here right now." />
-    {/if}
-  {:else}
-    <ul class="list">
-      {#each visible as task (task.id)}
-        <TaskRow {task} {today} checked={tasks.checkedToday.includes(task.id)} onToggle={toggle} onEdit={(t) => sheet.open(t)} onDelete={remove} />
+    <div class="chips" role="group" aria-label="Category">
+      {#each chips as c (c.key)}
+        <button type="button" class="chip" aria-pressed={category === c.key} style:--on={c.color} onclick={() => (category = c.key)}
+          >{c.label}</button
+        >
       {/each}
-    </ul>
-    {#if status === 'todo'}
-      <p class="hint">Tap a task to edit it. Swipe left to delete.</p>
+    </div>
+
+    {#if tasks.error}
+      <p class="error" role="alert">
+        {tasks.error}
+        <button type="button" onclick={() => ((tasks.error = ''), loadTasks(today))}>Retry</button>
+      </p>
     {/if}
-  {/if}
+  </div>
+
+  <div class="pane">
+    {#if !tasks.loaded && tasks.items.length === 0}
+      <ul class="list" aria-busy={tasks.loading} aria-label="Loading tasks">
+        {#each [1, 2, 3] as n (n)}<li class="ghost card"></li>{/each}
+      </ul>
+    {:else if visible.length === 0}
+      {#if status === 'done'}
+        <EmptyState tab="habits" title="Nothing finished yet." line="Tick a task off and it lands here." />
+      {:else if tasks.items.length === 0 || category === 'all'}
+        <EmptyState tab="tasks" title="Nothing on your plate!" line="Add something you want to get done." />
+      {:else}
+        <EmptyState tab="tasks" title="All clear in {chips.find((c) => c.key === category).label}." line="Nothing to do here right now." />
+      {/if}
+    {:else}
+      <ul class="list">
+        {#each visible as task (task.id)}
+          <TaskRow {task} {today} checked={tasks.checkedToday.includes(task.id)} onToggle={toggle} onEdit={(t) => sheet.open(t)} onDelete={remove} />
+        {/each}
+      </ul>
+      {#if status === 'todo'}
+        <p class="hint">Tap a task to edit it. Swipe left to delete.</p>
+      {/if}
+    {/if}
+  </div>
 </main>
 
 <TaskSheet bind:this={sheet} {today} onSave={save} onDelete={remove} onClose={() => {}} />
 
 <style>
   .screen {
-    max-width: 520px;
-    margin: 0 auto;
-    min-height: 100dvh;
-    padding: calc(16px + env(safe-area-inset-top)) 20px calc(110px + env(safe-area-inset-bottom));
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
+    --gap: 14px;
   }
   .title-row {
     display: flex;
@@ -215,6 +213,14 @@
   }
   .chips::-webkit-scrollbar {
     display: none;
+  }
+  /* Room to show them all */
+  @media (min-width: 700px) {
+    .chips {
+      flex-wrap: wrap;
+      margin: 0;
+      padding: 0;
+    }
   }
   .chip {
     flex: none;
