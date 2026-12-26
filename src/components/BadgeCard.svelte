@@ -1,23 +1,48 @@
 <script>
-  // All the badges on the Me tab, as medals. Tapping one says how to get it and how far along it
-  // is; until then the card talks about the one that's closest.
+  // All the badges on the Me tab, as medals. Under them, one page per badge says how to get it and
+  // how far along it is. Swipe through the pages, use the arrows, or tap a medal to go to its page.
+  // It opens on the badge that's closest to being earned.
+  import { onMount } from 'svelte';
   import BadgeIcon from './BadgeIcon.svelte';
-  import { BADGES, badgeOf, nextBadge, progressLine } from '../lib/badges.js';
+  import { BADGES, nextBadge, progressLine } from '../lib/badges.js';
   import { badges } from '../lib/badges.svelte.js';
   import { rewardsOf } from '../lib/looks.js';
   import { profile } from '../lib/profile.svelte.js';
 
-  let picked = $state(null);
   const next = $derived(nextBadge(badges.earned, badges.progress));
-  const badge = $derived(badgeOf(picked) || next);
-  const progress = $derived(badges.progress[badge?.key]);
-  const reward = $derived(badge && profile.canDress ? rewardsOf([badge.key]).map((r) => r.name).join(', ') : '');
   const count = $derived(BADGES.filter((b) => badges.earned[b.key]).length);
+  const reward = (key) => (profile.canDress ? rewardsOf([key]).map((r) => r.name).join(', ') : '');
   const share = (key) => {
     const p = badges.progress[key];
     return p ? Math.min(1, p.have / p.need) * 100 : 0;
   };
   const day = (iso) => new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+
+  let pages;
+  let at = $state(0); // the page on screen
+  let moving = false; // on the way to a page that was tapped, so the ones in between don't count
+
+  function goTo(i, behavior = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth') {
+    at = i;
+    moving = behavior === 'smooth';
+    pages.scrollTo({ left: i * pages.clientWidth, behavior });
+  }
+
+  function onscroll() {
+    const i = Math.round(pages.scrollLeft / pages.clientWidth);
+    if (i === at) moving = false;
+    else if (!moving) at = i;
+  }
+
+  const byHand = () => (moving = false);
+
+  onMount(() => {
+    goTo(Math.max(0, BADGES.indexOf(next)), 'instant');
+    // Keep the same page when the width changes, such as when the phone is turned
+    const watch = new ResizeObserver(() => goTo(at, 'instant'));
+    watch.observe(pages);
+    return () => watch.disconnect();
+  });
 </script>
 
 <section aria-labelledby="badges-title">
@@ -27,31 +52,43 @@
   </div>
   <div class="card box">
     <div class="grid">
-      {#each BADGES as b (b.key)}
+      {#each BADGES as b, i (b.key)}
         {@const earned = !!badges.earned[b.key]}
-        <button type="button" class:earned aria-pressed={picked === b.key} onclick={() => (picked = picked === b.key ? null : b.key)}>
+        <button type="button" class="medal-button" class:earned aria-pressed={at === i} onclick={() => goTo(i)}>
           <BadgeIcon badge={b} {earned} />
           <span class="name">{b.name}<span class="sr-only">{earned ? ', earned' : ', not earned yet'}</span></span>
           {#if !earned}<span class="mini" aria-hidden="true"><span style:width="{share(b.key)}%"></span></span>{/if}
         </button>
       {/each}
     </div>
-    <div class="more" aria-live="polite">
-      {#if badge}
-        <BadgeIcon {badge} earned={!!badges.earned[badge.key]} size={60} />
-        <div class="words">
-          <p class="mono k">{badges.earned[badge.key] ? `EARNED ${day(badges.earned[badge.key]).toUpperCase()}` : badge === next ? 'CLOSEST' : 'TO EARN'}</p>
-          <p class="title">{badge.name}</p>
-          <p class="how">{badge.how}</p>
-          {#if reward}<p class="how">Avatar reward: <b>{reward}</b></p>{/if}
-          {#if !badges.earned[badge.key] && progress}
-            <div class="bar" aria-hidden="true"><span style:width="{share(badge.key)}%"></span></div>
-            <p class="small">{progressLine(badge, progress)}</p>
-          {/if}
+    <!-- svelte-ignore a11y_no_noninteractive_tabindex (a scrolling area needs the keyboard too) -->
+    <div class="pages" bind:this={pages} {onscroll} onpointerdown={byHand} onwheel={byHand} role="group" aria-label="Badge details" tabindex="0">
+      {#each BADGES as b (b.key)}
+        {@const earned = badges.earned[b.key]}
+        {@const progress = badges.progress[b.key]}
+        <div class="page">
+          <BadgeIcon badge={b} earned={!!earned} size={60} />
+          <div class="words">
+            <p class="mono k">{earned ? `EARNED ${day(earned).toUpperCase()}` : b === next ? 'CLOSEST' : 'TO EARN'}</p>
+            <p class="title">{b.name}</p>
+            <p class="how">{b.how}</p>
+            {#if reward(b.key)}<p class="how">Avatar reward: <b>{reward(b.key)}</b></p>{/if}
+            {#if !earned && progress}
+              <div class="bar" aria-hidden="true"><span style:width="{share(b.key)}%"></span></div>
+              <p class="small">{progressLine(b, progress)}</p>
+            {/if}
+          </div>
         </div>
-      {:else}
-        <p class="title">You have every badge. Legend.</p>
-      {/if}
+      {/each}
+    </div>
+    <div class="turn">
+      <button type="button" class="arrow" aria-label="Previous badge" disabled={at === 0} onclick={() => goTo(at - 1)}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+      </button>
+      <span class="dots" aria-hidden="true">{#each BADGES as b, i (b.key)}<span class:on={at === i}></span>{/each}</span>
+      <button type="button" class="arrow" aria-label="Next badge" disabled={at === BADGES.length - 1} onclick={() => goTo(at + 1)}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
+      </button>
     </div>
   </div>
 </section>
@@ -83,7 +120,7 @@
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 6px 2px;
   }
-  button {
+  .medal-button {
     min-width: 0;
     padding: 8px 2px;
     border: 0;
@@ -97,11 +134,11 @@
     text-align: center;
     cursor: pointer;
   }
-  button :global(.medal) {
+  .medal-button :global(.medal) {
     width: min(72px, 100%);
     height: auto;
   }
-  button[aria-pressed='true'] {
+  .medal-button[aria-pressed='true'] {
     outline: 2px solid var(--dash);
     outline-offset: -2px;
   }
@@ -132,13 +169,75 @@
     border-radius: 999px;
     background: var(--ink);
   }
-  .more {
+  .pages {
     margin: 8px 6px 0;
-    padding: 14px 6px 8px;
     border-top: 1.5px solid var(--line);
+    display: flex;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+  .pages::-webkit-scrollbar {
+    display: none;
+  }
+  .page {
+    flex: 0 0 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    padding: 14px 6px 4px;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
     display: flex;
     align-items: center;
     gap: 14px;
+  }
+  .turn {
+    padding: 0 6px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .arrow {
+    width: 48px;
+    height: 48px;
+    border: 0;
+    border-radius: 16px;
+    background: none;
+    color: var(--ink);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+  .arrow:disabled {
+    opacity: 0.25;
+    cursor: default;
+  }
+  .arrow svg {
+    width: 22px;
+    height: 22px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .dots {
+    display: flex;
+    gap: 7px;
+  }
+  .dots span {
+    width: 7px;
+    height: 7px;
+    border-radius: 999px;
+    background: var(--dash);
+    opacity: 0.6;
+  }
+  .dots .on {
+    width: 18px;
+    background: var(--ink);
+    opacity: 1;
   }
   .words {
     flex: 1;
