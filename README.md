@@ -52,6 +52,9 @@ supabase/
 Then run the later files in `supabase/migrations/` the same way, in number order. Run a new migration
 **before** merging the pull request that adds it, or the app can't load its lists.
 
+XP is given by the database itself (`0004_xp.sql`), so the app can only read it. Level sizes and titles
+are in `src/lib/levels.js`.
+
 Each account gets a profile automatically. Its display name starts as the part of the email before
 the @; change it in **Table Editor > profiles**.
 

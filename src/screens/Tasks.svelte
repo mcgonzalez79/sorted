@@ -7,8 +7,9 @@
   import { CATEGORIES } from '../lib/categories.js';
   import { habitsOn, savedNote } from '../lib/habits.js';
   import { filterTasks, sortTasks } from '../lib/sortTasks.js';
-  import { tasks, isCheckedToday, loadTasks, addTask, updateTask, toggleDone, deleteTask } from '../lib/tasks.svelte.js';
+  import { tasks, isCheckedToday, loadTasks, addTask, updateTask, deleteTask } from '../lib/tasks.svelte.js';
   import { showToast } from '../lib/toast.svelte.js';
+  import { toggleTask } from '../lib/celebrate.svelte.js';
 
   let { today } = $props();
   let status = $state('todo');
@@ -53,11 +54,7 @@
     if (note && !tasks.error) showToast({ text: note }, 2500);
   }
 
-  async function toggle(task) {
-    const finishing = !isDone(task);
-    await toggleDone(task, today);
-    if (finishing && !tasks.error) showToast({ text: 'NICE WORK' }, 1600);
-  }
+  const toggle = (task) => toggleTask(task, today);
 
   async function remove(task) {
     const deleted = await deleteTask(task.id);

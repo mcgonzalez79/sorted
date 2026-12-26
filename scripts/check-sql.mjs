@@ -34,8 +34,39 @@ const db = new PGlite();
 await db.exec(supabaseStub);
 const migrations = ['migrations/0001_foundation.sql', 'migrations/0002_due_time.sql', 'migrations/0003_habit_repeat_streaks.sql'];
 for (const m of migrations) await db.exec(await read(m));
+
+// XP for what was done before 0004: a finished task, two of two habits on one day, one of two on
+// the next, and the tick of a habit that's gone
+const [maya, leo] = (await db.query('select id from auth.users order by created_at')).rows.map((r) => r.id);
+await db.exec(`
+  insert into public.items (id, user_id, title, is_habit, done_at, created_at) values
+    ('00000000-0000-4000-8000-000000000001', '${maya}', 'done', false, now(), '2026-12-20T15:00Z'),
+    ('00000000-0000-4000-8000-000000000002', '${maya}', 'open', false, null, '2026-12-20T15:00Z'),
+    ('00000000-0000-4000-8000-000000000003', '${maya}', 'habit 1', true, null, '2026-12-20T15:00Z'),
+    ('00000000-0000-4000-8000-000000000004', '${maya}', 'habit 2', true, null, '2026-12-20T15:00Z'),
+    ('00000000-0000-4000-8000-000000000005', '${maya}', 'gone', true, null, '2026-12-20T15:00Z');
+  insert into public.habit_checks (user_id, item_id, check_date) values
+    ('${maya}', '00000000-0000-4000-8000-000000000003', '2026-12-21'),
+    ('${maya}', '00000000-0000-4000-8000-000000000004', '2026-12-21'),
+    ('${maya}', '00000000-0000-4000-8000-000000000003', '2026-12-22'),
+    ('${maya}', '00000000-0000-4000-8000-000000000005', '2026-12-22');
+  delete from public.items where title = 'gone';
+`);
+migrations.push('migrations/0004_xp.sql');
+await db.exec(await read(migrations.at(-1)));
+const xpOf = async (user) => (await db.query('select xp from public.profiles where id = $1', [user])).rows[0].xp;
+const expectXp = async (user, want, what) => {
+  const got = await xpOf(user);
+  const sum = (await db.query('select coalesce(sum(points), 0)::int as n from public.xp_events where user_id = $1', [user])).rows[0].n;
+  if (got !== want || sum !== want) throw new Error(`${what}: expected ${want} XP, got ${got} (events add up to ${sum})`);
+};
+await expectXp(maya, 10 + 4 * 5 + 25, 'XP for the past');
+await expectXp(leo, 0, 'no past, no XP');
 // Running them twice must also work (safe to re-run)
 for (const m of migrations) await db.exec(await read(m));
+await expectXp(maya, 55, 'running 0004 again');
+await db.exec('delete from public.items; delete from public.habit_checks; delete from public.xp_events; update public.profiles set xp = 0');
+console.log('xp: past tasks, habits and full days counted once');
 
 // A time needs a date
 await db.exec(`insert into public.items (user_id, title, due_date, due_time)
@@ -83,6 +114,78 @@ if (loose) throw new Error('a new check without a habit should be refused');
 if ((await daysSeenBy(a)) !== 2) throw new Error('deleting a habit should keep its streak days');
 await db.exec('delete from public.habit_checks');
 console.log('habit_days: own days only, kept when a habit is deleted');
+
+// XP, acting as each account like the app does
+const as = async (user, sql, params) => {
+  await db.exec(`set role authenticated; set request.jwt.claims = '{"sub":"${user}"}'`);
+  try {
+    return (await db.query(sql, params)).rows;
+  } finally {
+    await db.exec('reset role; reset request.jwt.claims');
+  }
+};
+await db.exec('delete from public.xp_events; update public.profiles set xp = 0');
+const add = async (title, habitDays) =>
+  (await as(a, 'insert into public.items (title, is_habit, repeat_days) values ($1, $2, $3) returning id', [title, habitDays !== undefined, habitDays ?? null]))[0].id;
+const day = (await db.query('select current_date::text as d, extract(dow from current_date)::int as dow')).rows[0];
+const tickHabit = (id, date = day.d) => as(a, 'insert into public.habit_checks (item_id, check_date) values ($1, $2)', [id, date]);
+const untick = (id) => as(a, 'delete from public.habit_checks where item_id = $1 and check_date = $2', [id, day.d]);
+
+const task = await add('task');
+const finish = (on) => as(a, `update public.items set done_at = ${on ? 'now()' : 'null'} where id = $1`, [task]);
+await expectXp(a, 0, 'adding a task');
+await finish(true);
+await finish(true);
+await expectXp(a, 10, 'finishing a task, once');
+await finish(false);
+await expectXp(a, 0, 'taking it back');
+await finish(true);
+const row = (await as(a, 'delete from public.items where id = $1 returning id, title, done_at', [task]))[0];
+await expectXp(a, 10, 'deleting a finished task keeps its XP');
+await as(a, 'insert into public.items (id, title, done_at) values ($1, $2, $3)', [row.id, row.title, row.done_at]);
+await expectXp(a, 10, "undoing the delete doesn't pay twice");
+
+const h1 = await add('h1', null);
+const h2 = await add('h2', [day.dow]);
+await add('another day', [(day.dow + 1) % 7]);
+await tickHabit(h1);
+await expectXp(a, 15, 'one habit');
+await tickHabit(h2);
+await expectXp(a, 45, "all of the day's habits");
+await untick(h2);
+await expectXp(a, 15, 'unticking takes back the habit and the bonus');
+await tickHabit(h2);
+await as(a, 'delete from public.items where id = $1', [h2]);
+await expectXp(a, 45, 'deleting a habit keeps its XP');
+await as(a, 'insert into public.items (id, title, is_habit) values ($1, $2, true)', [h2, 'h2']);
+await tickHabit(h2);
+await expectXp(a, 45, "undoing that doesn't pay twice");
+await tickHabit(h1, (await db.query('select (current_date + 5)::text as d')).rows[0].d);
+await expectXp(a, 45, 'a phone set to next week');
+
+for (const [what, sql, params] of [
+  ['write xp_events', "insert into public.xp_events (user_id, key, points) values ($1, 'x', 999)", [b]],
+  ['delete xp_events', 'delete from public.xp_events', []],
+  ['call give_xp', "select public.give_xp($1, 'x', 999)", [b]],
+  ['call take_xp', "select public.take_xp($1, 'x')", [a]],
+]) {
+  let ok = false;
+  await as(b, sql, params).then(() => (ok = true), () => {});
+  if (ok) throw new Error(`the app should not be able to ${what}`);
+}
+if ((await as(b, 'select * from public.xp_events')).length) throw new Error("xp_events shows someone else's XP");
+if ((await as(a, 'select * from public.xp_events')).length !== 4) throw new Error('xp_events should show your own XP');
+await expectXp(b, 0, 'nobody else gets any');
+
+// Removing an account still works, with XP and all
+await db.exec("insert into auth.users (email) values ('gone@family.example')");
+const gone = (await db.query("select id from auth.users where email like 'gone%'")).rows[0].id;
+await db.exec(`insert into public.items (user_id, title, is_habit) values ('${gone}', 'h', true);
+  insert into public.habit_checks (user_id, item_id, check_date) select user_id, id, current_date from public.items where user_id = '${gone}'`);
+await expectXp(gone, 30, 'a habit and the bonus');
+await db.exec(`delete from auth.users where id = '${gone}'`);
+await db.exec('delete from public.items; delete from public.habit_checks');
+console.log('xp: tasks, habits, the bonus, taking back, deleting and undo all add up, and only the database can give it');
 
 const profiles = await db.query('select display_name from public.profiles order by display_name');
 console.log('profiles created:', profiles.rows.map((r) => r.display_name).join(', '));

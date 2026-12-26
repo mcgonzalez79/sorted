@@ -1,11 +1,12 @@
 <script>
   // Today tab (milestone 5), as in the Style 1 design: a greeting, today's progress
   // across tasks and habits, what's due today or late, and today's habits to tick.
-  // The streak card (milestone 6) gets the level and XP card beside it in milestone 7.
+  // The streak card (milestone 6) sits beside the level and XP card (milestone 7).
   import AppHeader from '../components/AppHeader.svelte';
   import TaskRow from '../components/TaskRow.svelte';
   import TaskSheet from '../components/TaskSheet.svelte';
   import StreakCard from '../components/StreakCard.svelte';
+  import LevelCard from '../components/LevelCard.svelte';
   import EmptyState from '../components/EmptyState.svelte';
   import Snow from '../components/Snow.svelte';
   import Confetti from '../components/Confetti.svelte';
@@ -16,8 +17,11 @@
   import { theme } from '../lib/theme.svelte.js';
   import { goTo } from '../lib/tab.svelte.js';
   import { todayTasks, todayProgress, greeting, dayTag } from '../lib/today.js';
-  import { tasks, isCheckedToday, loadTasks, addTask, updateTask, toggleDone, deleteTask } from '../lib/tasks.svelte.js';
+  import { tasks, isCheckedToday, loadTasks, addTask, updateTask, deleteTask } from '../lib/tasks.svelte.js';
   import { showToast } from '../lib/toast.svelte.js';
+  import { toggleTask } from '../lib/celebrate.svelte.js';
+  import { levelInfo } from '../lib/levels.js';
+  import { xp } from '../lib/xp.svelte.js';
 
   let { today } = $props();
   let sheet;
@@ -35,14 +39,9 @@
   // Up to 12 pieces in the progress bar, as in the design; past that it's one smooth bar.
   const pieces = $derived(p.total <= 12 ? Array.from({ length: p.total }, (_, i) => i < p.finished) : null);
 
-  const isDone = (t) => (t.is_habit ? isCheckedToday(t) : !!t.done_at);
+  const showStreak = $derived(allHabits.length > 0 || streak.days > 0);
 
-  async function toggle(task) {
-    const finishing = !isDone(task);
-    const wasLast = finishing && p.left === 1;
-    await toggleDone(task, today);
-    if (finishing && !tasks.error) showToast({ text: wasLast ? 'ALL SORTED TODAY' : 'NICE WORK' }, 1600);
-  }
+  const toggle = (task) => toggleTask(task, today);
 
   const moveToToday = (task) => updateTask(task.id, { due_date: today });
 
@@ -106,7 +105,12 @@
     </section>
     {/if}
 
-    {#if allHabits.length || streak.days}<StreakCard {streak} wide />{/if}
+    {#if showStreak || xp.loaded}
+      <div class="pair" class:both={showStreak && xp.loaded}>
+        {#if showStreak}<StreakCard {streak} wide={!xp.loaded} />{/if}
+        {#if xp.loaded}<LevelCard info={levelInfo(xp.total)} wide={!showStreak} />{/if}
+      </div>
+    {/if}
 
     <section aria-labelledby="up-next">
       <div class="sec-head">
@@ -307,6 +311,13 @@
   }
   .progress {
     display: block; /* not the flex column other sections use */
+  }
+  .pair {
+    display: grid;
+    gap: 12px;
+  }
+  .pair.both {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .sec-head {
     display: flex;
