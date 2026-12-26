@@ -53,10 +53,10 @@
   });
 
   // Hidden on purpose: tapping the version five times shows the holiday look early, so
-  // it can be checked without spoiling the surprise. It ends when the app reloads.
+  // it can be checked without spoiling the surprise. After that, one tap shows the next one. It ends when the app reloads.
   let versionTaps = 0;
   function tapVersion() {
-    if (++versionTaps < 5) return;
+    if (++versionTaps < 5 && !theme.previewing) return;
     close();
     const shown = nextHolidayPreview();
     showToast({ text: shown ? `${shown.name.toUpperCase()} PREVIEW` : 'PREVIEW OFF' }, 2000);

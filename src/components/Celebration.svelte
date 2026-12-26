@@ -4,6 +4,7 @@
   import LevelCard from './LevelCard.svelte';
   import StreakCard from './StreakCard.svelte';
   import { celebration, clearCelebration } from '../lib/celebrate.svelte.js';
+  import { bitsFor } from '../lib/holidayBits.js';
   import { habitStreak } from '../lib/habits.js';
   import { POINTS, levelInfo, titleOf } from '../lib/levels.js';
   import { goTo } from '../lib/tab.svelte.js';
@@ -21,6 +22,12 @@
     habitStreak(tasks.items, { pastDays: tasks.pastDays, lastDay: tasks.lastDay, tickedToday: tasks.checkedToday.length > 0 }, today),
   );
   const title = $derived(party?.day ? theme.holiday?.allDone || 'All\nsorted.' : `Level ${party?.newLevel}.`);
+
+  // White pieces vanish on a light page, so they're left out here (they stay on the cards).
+  const bits = $derived.by(() => {
+    const b = bitsFor(theme.holiday);
+    return b && { ...b, colors: b.colors.filter((c) => c !== '#ffffff') };
+  });
 
   $effect(() => {
     if (party && !dialog.open) dialog.showModal();
@@ -48,6 +55,15 @@
     <div class="page">
       <div class="sky" aria-hidden="true">
         {#each PIECES as [x, y, w, h, turn], i (i)}
+          {#if bits}
+            <svg
+              viewBox="-9 -9 18 18"
+              width={22 + w}
+              style:left="{x}%"
+              style:top="{y}%"
+              style:transform="rotate({turn / 2}deg)"
+              style:animation-delay="{i * 40}ms"><path d={bits.path} fill={bits.colors[i % bits.colors.length]} /></svg>
+          {:else}
           <span
             style:left="{x}%"
             style:top="{y}%"
@@ -57,6 +73,7 @@
             style:transform="rotate({turn}deg)"
             style:animation-delay="{i * 40}ms"
           ></span>
+          {/if}
         {/each}
       </div>
 
@@ -126,7 +143,8 @@
     flex: 0 1 260px;
     min-height: 120px;
   }
-  .sky span {
+  .sky span,
+  .sky svg {
     position: absolute;
     border-radius: 5px;
     animation: fall 1.4s ease-out both;
@@ -215,7 +233,8 @@
   }
   @media (prefers-reduced-motion: reduce) {
     dialog[open],
-    .sky span {
+    .sky span,
+    .sky svg {
       animation: none;
     }
   }

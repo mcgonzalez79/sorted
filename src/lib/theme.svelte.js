@@ -7,7 +7,7 @@ import { comingUp, holidayFor } from './holidays.js';
 const KEY = 'sorted.theme';
 const media = window.matchMedia('(prefers-color-scheme: dark)');
 
-export const theme = $state({ choice: localStorage.getItem(KEY) || 'system', resolved: 'light', holiday: null });
+export const theme = $state({ choice: localStorage.getItem(KEY) || 'system', resolved: 'light', holiday: null, previewing: false });
 
 let day = isoDay();
 let preview = null; // never saved, so reopening the app always ends a preview
@@ -15,6 +15,7 @@ let preview = null; // never saved, so reopening the app always ends a preview
 function apply() {
   theme.resolved = theme.choice === 'system' ? (media.matches ? 'dark' : 'light') : theme.choice;
   theme.holiday = preview || holidayFor(day);
+  theme.previewing = !!preview;
   const root = document.documentElement;
   root.dataset.theme = theme.resolved;
   if (theme.holiday) root.dataset.holiday = theme.holiday.key;

@@ -1,6 +1,8 @@
 <script>
   // A small burst of confetti where a task or habit was just ticked (milestone 7).
   // Decoration only; phones set to reduce motion don't get it.
+  import { bitsFor } from '../lib/holidayBits.js';
+  import { theme } from '../lib/theme.svelte.js';
   import { celebration } from '../lib/celebrate.svelte.js';
 
   const COLORS = ['var(--pink)', 'var(--blue)', 'var(--lavender)', 'var(--mint)', 'var(--butter)', 'var(--peach)'];
@@ -9,6 +11,7 @@
   let tap = null; // the last tap: { x, y, at }
 
   function pieces() {
+    const colors = bitsFor(theme.holiday)?.colors || COLORS;
     return Array.from({ length: 16 }, (_, i) => {
       const angle = (i / 16) * 2 * Math.PI + Math.random() * 0.4;
       const reach = 46 + Math.random() * 50;
@@ -18,7 +21,7 @@
         turn: Math.random() * 540 - 270,
         w: 6 + (i % 3) * 3,
         h: 6 + ((i + 1) % 3) * 4,
-        color: COLORS[i % COLORS.length],
+        color: colors[i % colors.length],
       };
     });
   }
