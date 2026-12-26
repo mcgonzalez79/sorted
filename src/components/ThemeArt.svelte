@@ -101,6 +101,17 @@
       <path d="M-42 8Q-42 -4 -28 -6L-16 -20Q-13 -23 -8 -23H10Q15 -23 19 -19L30 -6Q42 -4 42 8V12H-42Z" fill="#e0303a" /><path d="M-19 -7L-11 -16H-2V-7ZM4 -16H11L20 -7H4Z" fill="#cfeaff" />
       <path d="M-42 4H42" stroke="#fff" stroke-width="4" /><circle cx="-23" cy="12" r="11" fill="#23252c" /><circle cx="-23" cy="12" r="5" fill="#cfd3dc" /><circle cx="23" cy="12" r="11" fill="#23252c" /><circle cx="23" cy="12" r="5" fill="#cfd3dc" />
     </g>
+  {:else if name === 'soccer'}
+    <g transform="translate(18 38) rotate(-10)">
+      <path d="M-8 -18L-22 -11L-18 1L-12 -1V20H12V-1L18 1L22 -11L8 -18Q0 -11 -8 -18Z" fill="#e0303a" stroke="#e0303a" stroke-width="2" stroke-linejoin="round" /><path d="M-8 -18Q0 -11 8 -18" stroke="#fff" stroke-width="3" fill="none" />
+      <path d="M-6 -3L-3 -5V11M3 -5H7V11H3Z" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+    </g>
+    <rect x="98" y="7" width="15" height="22" rx="3" fill="#e0303a" transform="rotate(16 105 18)" /><rect x="90" y="8" width="15" height="22" rx="3" fill="#ffd23f" transform="rotate(-8 97 19)" />
+    <g transform="translate(74 66) rotate(12)">
+      <circle r="27" fill="#fff" stroke="#16202b" stroke-width="2.5" /><path d="M0 -11L10.5 -3.4L6.5 9H-6.5L-10.5 -3.4Z" fill="#16202b" />
+      <path d="M0 -11V-20M10.5 -3.4L19 -6.2M6.5 9L12 16.2M-6.5 9L-12 16.2M-10.5 -3.4L-19 -6.2" stroke="#16202b" stroke-width="2.5" />
+      <path d="M-8 -25.5L0 -19L8 -25.5ZM21.5 -15.5L18.5 -6L26.5 -2ZM21.5 15.5L11.5 15.5L9 25ZM-9 25L-11.5 15.5L-21.5 15.5ZM-26.5 -2L-18.5 -6L-21.5 -15.5Z" fill="#16202b" stroke="#16202b" stroke-linejoin="round" />
+    </g>
   {:else if name === 'gameday'}
     <g transform="translate(18 38)">
       <circle r="20" fill="#f58a33" /><path d="M-20 0H20M0 -20V20M-14 -14Q-2 0 -14 14M14 -14Q2 0 14 14" stroke="#5a2a0c" stroke-width="2.5" fill="none" />

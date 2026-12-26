@@ -434,6 +434,43 @@
   --muted: #a5b5d3;
 }
 
+[data-look='soccer'] {
+  --pink: #7fe39a;
+  --blue: #9ecbff;
+  --lavender: #cdbcff;
+  --mint: #a9ecc4;
+  --butter: #ffe06b;
+  --peach: #ffab9c;
+  --hero: linear-gradient(#0d2350, #1c4a7d);
+  --hero-done: linear-gradient(#0a4a5a, #0c6b5c);
+  --hero-ink: #ffffff;
+  --piece: rgba(255, 255, 255, 0.26);
+  --piece-on: #7fe39a;
+}
+
+[data-look='soccer']:not([data-theme='dark']) {
+  --bg: #f0f7f1;
+  --line: #d5e6d9;
+  --dash: #7d9c86;
+  --ink: #10231a;
+  --muted: #456353;
+  --headline: #0b6b35;
+  --link: #1f5ccc;
+  --logo-ink: #10231a;
+  --button: #10231a;
+  --focus: #0b6b35;
+  --logo-check: #10231a;
+}
+
+[data-look='soccer'][data-theme='dark'] {
+  --bg: #0f1f17;
+  --card: #1b3125;
+  --line: #2f4b3b;
+  --dash: #688a77;
+  --ink: #f2fbf5;
+  --muted: #a3bfae;
+}
+
 /* Holiday looks, on for that day only (lib/holidays.js sets data-holiday on <html>). */
 :root[data-holiday='christmas'] {
   --mint: #93d8ae;

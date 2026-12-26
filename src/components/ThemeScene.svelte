@@ -5,7 +5,8 @@
   //   forest: trees grow                             bubblegum: a bubble gets blown up
   //   galaxy: a rocket flies to another planet
   //   arcade: a robot runs past the coins to the flag   dino: a T. rex walks to a volcano
-  //   speedway: a race car gets to the finish           gameday: a ball rolls into the goal
+  //   speedway: a race car gets to the finish           gameday: a football flies between the posts
+  //   soccer: a player dribbles up and scores
   let { name, share = 0 } = $props();
   const done = $derived(share >= 1);
   const wave = (y, h) => `M-80 ${y}q20 -${h} 40 0${'t40 0'.repeat(11)}V72H-80Z`;
@@ -16,6 +17,16 @@
   const CROWD = Array.from({ length: 44 }, (_, i) => [4 + ((i * 15.6) % 340), i < 22 ? 18 : 27, ['#ffc93d', '#ff7a6b', '#ffffff', '#8fd3ff', '#ffa95c'][(i * 3) % 5]]);
   const POP = [[-30, -14], [-14, -30], [10, -30], [28, -14], [30, 8], [-32, 8]];
 </script>
+
+{#snippet crowd()}
+  {#each CROWD as [x, y, c], i (i)}<circle cx={x} cy={y} r="4" fill={c} class:cheer={done} style:animation-delay="{-(i % 5) * 0.12}s" />{/each}
+{/snippet}
+
+{#snippet ball()}
+  <circle r="7" fill="#fff" stroke="#16202b" stroke-width="1.3" />
+  <path d="M0 -4.5L4.3 -1.4L2.6 3.6H-2.6L-4.3 -1.4Z" transform="scale(.72)" fill="#16202b" />
+  <path d="M0 -4.5V-9.5M4.3 -1.4L9 -3M2.6 3.6L5.6 7.7M-2.6 3.6L-5.6 7.7M-4.3 -1.4L-9 -3" transform="scale(.72)" stroke="#16202b" stroke-width="1.8" />
+{/snippet}
 
 <svg class="scene" viewBox="0 0 340 70" aria-hidden="true">
   {#if name === 'ocean'}
@@ -134,13 +145,35 @@
       <circle cx="-19" cy="5" r="7" fill="#17181d" /><circle cx="-19" cy="5" r="3" fill="#cfd3dc" /><circle cx="21" cy="5" r="7" fill="#17181d" /><circle cx="21" cy="5" r="3" fill="#cfd3dc" />
     </g>
   {:else if name === 'gameday'}
-    <path d="M0 14H340V34H0Z" fill="#2c4f96" />{#each CROWD as [x, y, c], i (i)}<circle cx={x} cy={y} r="4" fill={c} class:cheer={done} style:animation-delay="{-(i % 5) * 0.12}s" />{/each}
-    <path d="M0 32H340V70H0Z" fill="#4fa84f" /><path d="M60 32H120V70H60ZM180 32H240V70H180ZM300 32H340V70H300Z" fill="#5cb85a" /><path d="M0 34H340" stroke="#fff" stroke-width="2.5" />
-    <path d="M284 60V22H326V60" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round" /><path d="M286 30H324M286 38H324M286 46H324M286 54H324M294 24V60M303 24V60M312 24V60" stroke="#fff" stroke-width="1" opacity=".7" />
-    <g class="go" style:transform="translate({30 + share * 275}px, 52px) rotate({share * 900}deg)">
-      <circle r="10" fill="#fff" stroke="#1b2a4a" stroke-width="1.5" /><path d="M0 -4.500L4.3 -1.400L2.6 3.600H-2.600L-4.3 -1.400Z" fill="#1b2a4a" /><path d="M0 -4.500V-9.500M4.3 -1.400L9 -3M2.6 3.600L5.6 7.700M-2.6 3.600L-5.6 7.700M-4.3 -1.400L-9 -3" stroke="#1b2a4a" stroke-width="1.5" />
+    <path d="M0 14H340V34H0Z" fill="#2c4f96" />{@render crowd()}
+    <path d="M0 32H340V70H0Z" fill="#4fa84f" /><path d="M264 32H340V70H264Z" fill="#e8702a" /><path d="M0 34H340M24 34V70M72 34V70M120 34V70M168 34V70M216 34V70M264 34V70" stroke="#fff" stroke-width="2.5" />
+    <path d="M36 44v4M48 44v4M60 44v4M84 44v4M96 44v4M108 44v4M132 44v4M144 44v4M156 44v4M180 44v4M192 44v4M204 44v4M228 44v4M240 44v4M252 44v4" stroke="#fff" stroke-width="2" opacity=".7" />
+    <path d="M304 60V38M286 6V38H322V6" fill="none" stroke="#ffd23f" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+    <g class="go" style:transform="translate({28 + share * 276}px, {54 - Math.sin(share * Math.PI) * 14 - share * 30}px) rotate({-20 + share * 380}deg)">
+      <path d="M-15 0Q-8 -9 0 -9T15 0Q8 9 0 9T-15 0Z" fill="#8a4523" stroke="#5a2a0c" /><path d="M-9 -6Q-7 0 -9 6M9 -6Q7 0 9 6" stroke="#fff" stroke-width="2.4" fill="none" /><path d="M-5 0H5M-3 -2V2M0 -2V2M3 -2V2" stroke="#fff" stroke-width="1.4" />
     </g>
-    {#if done}<text x="170" y="60" text-anchor="middle" class="goal">GOAL!</text>{/if}
+    {#if done}<text x="144" y="64" text-anchor="middle" class="goal">IT’S GOOD!</text>{/if}
+  {:else if name === 'soccer'}
+    <path d="M26 34V6M196 34V6" stroke="#9fb3c8" stroke-width="3" /><path d="M12 0h28v9h-28zM182 0h28v9h-28z" fill="#5d7189" />
+    {#each [17, 26, 35, 187, 196, 205] as x (x)}<circle cx={x} cy="4.5" r="3" fill="#fff6c2" class:twinkle={done} />{/each}
+    <path d="M0 16H340V34H0Z" fill="#0a2e3a" />{@render crowd()}
+    <path d="M0 32H340V70H0Z" fill="#2f9e4f" /><path d="M0 32H50L30 70H0ZM100 32H150V70H90ZM200 32H250L262 70H206Z" fill="#3bb05d" /><path d="M0 34H340M232 34L214 70" stroke="#fff" stroke-width="2.5" />
+    <path d="M276 62V16H332V62" fill="none" stroke="#fff" stroke-width="4.5" stroke-linejoin="round" /><path d="M278 25H330M278 34H330M278 43H330M278 52H330M287 18V62M296 18V62M305 18V62M314 18V62M323 18V62" stroke="#fff" opacity=".6" />
+    <!-- the keeper, who dives the wrong way -->
+    <g class="go" style:transform="translate({done ? 288 : 300}px, {done ? 58 : 62}px) rotate({done ? -68 : 0}deg)">
+      <path d="M-3 0V-10M4 0V-10" stroke="#1d2433" stroke-width="4" stroke-linecap="round" /><path d="M-4 -21L-11 -29M5 -21L12 -29" stroke="#ffc93d" stroke-width="4" stroke-linecap="round" />
+      <rect x="-6" y="-24" width="13" height="15" rx="4" fill="#ffc93d" /><circle cx="-11.5" cy="-30" r="3" fill="#ff7a2f" /><circle cx="12.5" cy="-30" r="3" fill="#ff7a2f" /><circle cx=".5" cy="-30" r="5.5" fill="#c08352" /><path d="M-5 -31Q-5 -37 .5 -37T6 -31Q0 -34 -5 -31Z" fill="#1f1a1c" />
+    </g>
+    <g class="go" style:transform="translate({24 + share * 196}px, 64px)">
+      <g class:cheer={done}>
+        <path d="M-1 -12L-8 -2M3 -12L9 -4" stroke="#8f5a35" stroke-width="4.5" stroke-linecap="round" /><path d="M-9 0h5M8 -2l5 -1" stroke="#fff" stroke-width="4" stroke-linecap="round" />
+        <path d={done ? 'M-3 -24L-10 -36M5 -24L12 -36' : 'M-3 -23L-10 -17M5 -23L12 -19'} stroke="#8f5a35" stroke-width="4" stroke-linecap="round" />
+        <path d="M-6 -14H7V-9H1.5L.5 -11L-1 -9H-7Z" fill="#fff" /><rect x="-6" y="-27" width="13" height="15" rx="4" fill="#e0303a" /><path d="M.5 -23V-16" stroke="#fff" stroke-width="2.5" />
+        <circle cx="1" cy="-33" r="6" fill="#8f5a35" /><path d="M-5.5 -32Q-7 -41 1.5 -40.5Q8 -40 7 -35Q0 -38 -5.5 -32Z" fill="#1f1a1c" /><circle cx="4" cy="-33" r="1" fill="#1f1a1c" />
+      </g>
+    </g>
+    <g class="go" style:transform="translate({done ? 319 : 46 + share * 196}px, {done ? 32 : 60}px) rotate({share * 1080}deg)">{@render ball()}</g>
+    {#if done}<text x="112" y="60" text-anchor="middle" class="goal">GOAL!</text>{/if}
   {/if}
 </svg>
 
@@ -178,6 +211,10 @@
   }
   .goal {
     fill: #fff;
+    stroke: #23703a;
+    stroke-width: 6px;
+    stroke-linejoin: round;
+    paint-order: stroke;
     font: 700 22px var(--font-ui);
     letter-spacing: 0.06em;
   }

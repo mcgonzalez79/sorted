@@ -12,6 +12,7 @@ export const LOOKS = [
   { key: 'sunset', name: 'Sunset', level: 3, bar: { light: '#FFF1E8', dark: '#28171F' } },
   { key: 'dino', name: 'Dino', level: 4, bar: { light: '#F8F1E2', dark: '#211B13' } },
   { key: 'forest', name: 'Forest', level: 5, bar: { light: '#F0F6E8', dark: '#17211A' } },
+  { key: 'soccer', name: 'Soccer', level: 5, bar: { light: '#F0F7F1', dark: '#0F1F17' } },
   { key: 'speedway', name: 'Speedway', level: 6, bar: { light: '#F2F3F5', dark: '#17181D' } },
   { key: 'gameday', name: 'Game day', level: 7, bar: { light: '#EDF3FC', dark: '#101A2E' } },
   { key: 'bubblegum', name: 'Bubblegum', level: 8, bar: { light: '#FFEFF8', dark: '#271628' } },

@@ -38,6 +38,7 @@ export const LOOK_BITS = {
   arcade: { path: 'M-2 -6H2V-2H6V2H2V6H-2V2H-6V-2H-2Z', colors: ['#8bc220', '#8a5cf6', '#4cc3ff', '#ff5d6c', '#ffc93d'] },
   dino: { path: 'M-4 5Q-5 0 -2 -1L-6 -4L-4 -6L-1 -3L-1 -7H1L1 -3L4 -6L6 -4L2 -1Q5 0 4 5Q0 8 -4 5Z', colors: ['#4f9d58', '#c98f4e', '#ff6b35', '#e8b24a'] },
   speedway: { path: 'M2 -7L-5 1H-1L-2 7L5 -1H1Z', colors: ['#ff4a4f', '#ffc93d', '#8a90a0', '#ff7a2f'] },
+  soccer: { path: 'M0 -7L6.7 -2.2L4.1 5.7H-4.1L-6.7 -2.2Z', colors: ['#2f9e4f', '#e0303a', '#ffd23f', '#4cc3ff'] },
   gameday: { path: 'M-5 -6L7 0L-5 6Z', colors: ['#f58a33', '#3d74e0', '#ffc93d', '#4fa84f'] },
   galaxy: { path: STAR, colors: ['#ffd23f', '#b79cff', '#ff9ed8', '#7ce8d0'] },
 };
