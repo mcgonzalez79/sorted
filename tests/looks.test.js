@@ -3,26 +3,44 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { BADGES, nextBadge, progressLine } from '../src/lib/badges.js';
 import { HOLIDAY_BITS, bitsFor } from '../src/lib/holidayBits.js';
-import { AVATARS, LOOKS, avatarOf, lookOf, unlockLine, unlocksBetween } from '../src/lib/looks.js';
+import { BACKS, HAIR_COLORS, PARTS, PLAIN, SKINS, dress, pack, unpack } from '../src/lib/avatar.js';
+import { LOOKS, lookOf, unlockLine, unlocksBetween } from '../src/lib/looks.js';
 
 test('every level from 2 to 10 unlocks something', () => {
   for (let level = 2; level <= 10; level++) assert.ok(unlocksBetween(level - 1, level).length, `level ${level}`);
   assert.deepEqual(unlocksBetween(10, 11), []);
-  assert.deepEqual(unlocksBetween(1, 3).map((u) => u.key), ['ocean', 'sunset']);
+  assert.deepEqual(unlocksBetween(1, 3).map((u) => u.key), ['ocean', 'arcade', 'sunset', 'fox', 'beanie', 'shades']);
 });
 
 test('unlockLine says what is next', () => {
-  assert.equal(unlockLine(2), 'Unlocks the Ocean theme.');
-  assert.equal(unlockLine(4), 'Unlocks the ninja band.');
-  assert.equal(unlockLine(6), 'Unlocks headphones for your avatar.');
-  assert.equal(unlockLine(10), 'Unlocks the Galaxy theme and the crown.');
+  assert.equal(unlockLine(2), 'Unlocks: Ocean theme, Arcade theme, Beanie.');
+  assert.equal(unlockLine(10), 'Unlocks: Galaxy theme, Crown.');
   assert.equal(unlockLine(11), '');
 });
 
-test('an unknown look or avatar falls back to the usual one', () => {
+test('an unknown look falls back to the usual one', () => {
   assert.equal(lookOf(null), LOOKS[0]);
   assert.equal(lookOf('nope'), LOOKS[0]);
-  assert.equal(avatarOf(null), AVATARS[0]);
+});
+
+test('an avatar saves and loads, and always fits the column', () => {
+  const a = { base: 'person', skin: 3, hair: 'curly', dye: 9, back: 4, hat: 'wizard', eyes: 'stars' };
+  assert.deepEqual(unpack(pack(a)), a);
+  for (const line of [null, '', 'crown', 'x|99|y|-1|z|q|w']) assert.deepEqual(unpack(line), PLAIN);
+  const longest = (list) => Math.max(...list.map((x) => x.key.length));
+  const most = Object.values(PARTS).reduce((n, list) => n + longest(list), 0) + 3 + 6; // three one-digit colors, six bars
+  assert.ok(most <= 40, `${most} characters`);
+  for (const list of [SKINS, HAIR_COLORS, BACKS]) assert.ok(list.length <= 10, 'colors stay one digit');
+});
+
+test('a letter wears a hat or glasses, a character both', () => {
+  const hat = dress(PLAIN, { hat: 'cap' });
+  assert.deepEqual([hat.hat, hat.eyes], ['cap', 'none']);
+  const eyes = dress(hat, { eyes: 'shades' });
+  assert.deepEqual([eyes.hat, eyes.eyes], ['none', 'shades']);
+  const cat = dress(dress(eyes, { base: 'cat' }), { hat: 'crown' });
+  assert.deepEqual([cat.hat, cat.eyes], ['crown', 'shades']);
+  assert.equal(dress(cat, { base: 'letter' }).eyes, 'none');
 });
 
 test('badges here and in the database match', () => {

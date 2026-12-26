@@ -1,8 +1,9 @@
 <script>
   // Me tab, as in the Style 1 design: who's logged in, their level and XP (milestone 7), a
-  // few numbers, and badges, color themes and avatar items (milestone 8).
+  // few numbers, and badges, color themes and the avatar maker (milestone 8).
   import AppHeader from '../components/AppHeader.svelte';
   import Avatar from '../components/Avatar.svelte';
+  import AvatarMaker from '../components/AvatarMaker.svelte';
   import BadgeCard from '../components/BadgeCard.svelte';
   import LookPicker from '../components/LookPicker.svelte';
   import { auth } from '../lib/auth.svelte.js';
@@ -15,6 +16,7 @@
   import { xp } from '../lib/xp.svelte.js';
 
   let { today } = $props();
+  let maker = $state();
 
   const name = $derived(profile.name || 'You');
   const initial = $derived(initialOf(profile.name));
@@ -31,7 +33,14 @@
   <AppHeader />
 
   <div class="who">
-    <div class="avatar" aria-hidden="true"><Avatar {initial} item={profile.avatar} /></div>
+    {#if profile.canDress && xp.loaded}
+      <button type="button" class="avatar" aria-label="Change your avatar" aria-haspopup="dialog" onclick={() => maker.show()}>
+        <Avatar {initial} avatar={profile.avatar} />
+        <span class="pen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19z" /></svg></span>
+      </button>
+    {:else}
+      <div class="avatar" aria-hidden="true"><Avatar {initial} avatar={profile.avatar} /></div>
+    {/if}
     <div>
       <h1>{name}</h1>
       <p class="mono sub" class:rank={xp.loaded}>
@@ -63,7 +72,10 @@
     {/if}
   </div>
 
-  {#if xp.loaded && profile.canDress}<LookPicker level={info.level} />{/if}
+  {#if xp.loaded && profile.canDress}
+    <LookPicker level={info.level} />
+    <AvatarMaker bind:this={maker} level={info.level} />
+  {/if}
 
   <section class="earn card" aria-labelledby="earn-title">
     <h2 id="earn-title">How to earn XP</h2>
@@ -93,17 +105,46 @@
     gap: 14px;
   }
   .avatar {
-    width: 64px;
-    height: 64px;
+    position: relative;
+    width: 92px;
+    height: 92px;
+    margin-top: 14px; /* room for the hats */
+    padding: 0;
+    border: 0;
     flex: none;
-    border-radius: 22px;
+    border-radius: 30px;
     background: var(--butter);
     color: var(--on-pastel);
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 28px;
+    font-size: 40px;
     font-weight: 700;
+  }
+  button.avatar {
+    cursor: pointer;
+  }
+  .pen {
+    position: absolute;
+    right: -6px;
+    bottom: -6px;
+    width: 32px;
+    height: 32px;
+    border: 3px solid var(--bg);
+    border-radius: 50%;
+    background: var(--button);
+    color: var(--button-ink);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .pen svg {
+    width: 14px;
+    height: 14px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.6;
+    stroke-linejoin: round;
   }
   h1 {
     margin: 0;

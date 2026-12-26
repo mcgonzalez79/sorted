@@ -292,6 +292,148 @@
   --muted: #aca7d8;
 }
 
+[data-look='arcade'] {
+  --pink: #cdf04f;
+  --blue: #9ed4ff;
+  --lavender: #c9b5ff;
+  --mint: #8ff0bf;
+  --butter: #ffe070;
+  --peach: #ffb09c;
+  --hero: linear-gradient(#12141f, #2b2f52);
+  --hero-done: linear-gradient(#2a1c5e, #4a2f9c);
+  --hero-ink: #ffffff;
+  --piece: rgba(255, 255, 255, 0.24);
+  --piece-on: #cdf04f;
+}
+
+[data-look='arcade']:not([data-theme='dark']) {
+  --bg: #eff1f7;
+  --line: #d9ddea;
+  --dash: #868da8;
+  --ink: #171a29;
+  --muted: #50566f;
+  --headline: #5b32c4;
+  --link: #1f5ccc;
+  --logo-ink: #171a29;
+  --button: #171a29;
+  --focus: #5b32c4;
+  --logo-check: #171a29;
+}
+
+[data-look='arcade'][data-theme='dark'] {
+  --bg: #12141f;
+  --card: #20243a;
+  --line: #363c5a;
+  --dash: #6b7296;
+  --ink: #f3f5ff;
+  --muted: #a6adca;
+}
+
+[data-look='dino'] {
+  --pink: #f5bd6e;
+  --blue: #a9d0e8;
+  --lavender: #d8c3ec;
+  --mint: #a5dba0;
+  --butter: #f7e08a;
+  --peach: #ffb393;
+  --hero: linear-gradient(#ffe2ab, #f7bd76);
+  --hero-done: linear-gradient(#ffc9a0, #ff9d7a);
+}
+
+[data-look='dino']:not([data-theme='dark']) {
+  --bg: #f8f1e2;
+  --line: #eaddc2;
+  --dash: #a8936b;
+  --ink: #2b2114;
+  --muted: #66573f;
+  --headline: #a8480f;
+  --link: #2f6b3c;
+  --logo-ink: #4a3416;
+  --button: #2b2114;
+  --focus: #a8480f;
+  --logo-check: #4a3416;
+}
+
+[data-look='dino'][data-theme='dark'] {
+  --bg: #211b13;
+  --card: #332a1e;
+  --line: #4d4030;
+  --dash: #8f7d62;
+  --ink: #fbf5ea;
+  --muted: #c8b99f;
+}
+
+[data-look='speedway'] {
+  --pink: #ff8f88;
+  --blue: #a9cbf5;
+  --lavender: #cfc4f2;
+  --mint: #a5e3c0;
+  --butter: #ffd95e;
+  --peach: #ffbf8f;
+  --hero: linear-gradient(#2a2c34, #3f434f);
+  --hero-done: linear-gradient(#7d141c, #c02a33);
+  --hero-ink: #ffffff;
+  --piece: rgba(255, 255, 255, 0.26);
+  --piece-on: #ffd95e;
+}
+
+[data-look='speedway']:not([data-theme='dark']) {
+  --bg: #f2f3f5;
+  --line: #dcdfe5;
+  --dash: #8b909d;
+  --ink: #17181d;
+  --muted: #525763;
+  --headline: #c01822;
+  --link: #1f5ccc;
+  --logo-ink: #17181d;
+  --button: #17181d;
+  --focus: #c01822;
+  --logo-check: #17181d;
+}
+
+[data-look='speedway'][data-theme='dark'] {
+  --bg: #17181d;
+  --card: #26282f;
+  --line: #3d4049;
+  --dash: #767b88;
+  --ink: #f6f7f9;
+  --muted: #abb0bc;
+}
+
+[data-look='gameday'] {
+  --pink: #ffb066;
+  --blue: #9cc3ff;
+  --lavender: #c8bcff;
+  --mint: #9fe3a8;
+  --butter: #ffe07a;
+  --peach: #ffa99a;
+  --hero: linear-gradient(#bfe0ff, #8fc2ff);
+  --hero-done: linear-gradient(#ffd98a, #ffb066);
+}
+
+[data-look='gameday']:not([data-theme='dark']) {
+  --bg: #edf3fc;
+  --line: #d3e0f5;
+  --dash: #7f93b8;
+  --ink: #14213d;
+  --muted: #4b5c80;
+  --headline: #1f4fbf;
+  --link: #1f5ccc;
+  --logo-ink: #14213d;
+  --button: #14213d;
+  --focus: #1f4fbf;
+  --logo-check: #14213d;
+}
+
+[data-look='gameday'][data-theme='dark'] {
+  --bg: #101a2e;
+  --card: #1e2b47;
+  --line: #33456b;
+  --dash: #6b80ab;
+  --ink: #f3f7ff;
+  --muted: #a5b5d3;
+}
+
 /* Holiday looks, on for that day only (lib/holidays.js sets data-holiday on <html>). */
 :root[data-holiday='christmas'] {
   --mint: #93d8ae;

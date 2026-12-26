@@ -14,6 +14,8 @@
   <span aria-hidden="true">s</span><svg viewBox="0 0 100 100" aria-hidden="true">
     {#if key === 'valentines'}
       <path d="M50 92C-14 48 10 -4 50 22C90 -4 114 48 50 92Z" class="circle" />
+    {:else if key === 'arcade'}
+      <path d="M28 9H72V24H91V76H72V91H28V76H9V24H28Z" class="circle" />
     {:else}
       <circle cx="50" cy="50" r="43" class="circle" />
     {/if}
@@ -21,6 +23,9 @@
     {#if key === 'ocean'}<circle cx="92" cy="-2" r="10" class="bubble" /><circle cx="72" cy="-26" r="6" class="bubble" />{/if}
     {#if key === 'sunset'}<path d="M50 -10V-28M22 -3L13 -18M78 -3L87 -18M2 18L-10 10M98 18L110 10" class="sparks" />{/if}
     {#if key === 'forest'}<path d="M50 4Q48 -14 56 -24" fill="none" stroke="#7a4a24" stroke-width="10" stroke-linecap="round" /><path d="M56 -10Q66 -36 96 -30Q88 -4 56 -10Z" fill="#4fa564" />{/if}
+    {#if key === 'dino'}<path d="M14 8L22 -22L38 -4L50 -30L62 -4L78 -22L86 8Q50 -14 14 8Z" fill="#4f9d58" />{/if}
+    {#if key === 'speedway'}<circle cx="50" cy="50" r="43" fill="none" stroke="#e0303a" stroke-width="10" stroke-dasharray="22.5 22.5" />{/if}
+    {#if key === 'gameday'}<path d="M18 20Q34 50 18 80M82 20Q66 50 82 80" fill="none" stroke="var(--logo-check)" stroke-width="6" opacity=".45" />{/if}
     {#if key === 'bubblegum'}<path d="M50 -6L22 -26V12ZM50 -6L78 -26V12Z" fill="#c4218a" stroke="#c4218a" stroke-width="8" stroke-linejoin="round" />{/if}
     {#if key === 'galaxy'}<path d="M8 66Q-22 88 -8 94Q16 98 62 66Q112 28 104 14Q96 4 78 16" fill="none" stroke="#ff9ed8" stroke-width="10" stroke-linecap="round" />{/if}
     {#if key === 'christmas'}<rect x="37" y="-16" width="26" height="20" rx="5" fill="#d9a62e" />{/if}

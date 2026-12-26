@@ -4,12 +4,16 @@
   //   ocean: a fish swims to a treasure chest        sunset: the sun goes down
   //   forest: trees grow                             bubblegum: a bubble gets blown up
   //   galaxy: a rocket flies to another planet
+  //   arcade: a robot runs past the coins to the flag   dino: a T. rex walks to a volcano
+  //   speedway: a race car gets to the finish           gameday: a ball rolls into the goal
   let { name, share = 0 } = $props();
   const done = $derived(share >= 1);
   const wave = (y, h) => `M-80 ${y}q20 -${h} 40 0${'t40 0'.repeat(11)}V72H-80Z`;
   const TREES = [22, 70, 116, 164, 212, 262, 312];
   const grown = (i) => 0.28 + 0.72 * Math.min(1, Math.max(0, share * TREES.length - i));
   const STARS = [[14, 12], [58, 30], [96, 8], [138, 22], [176, 6], [214, 32], [246, 12], [326, 8], [120, 50], [200, 54]];
+  const COINS = [84, 122, 160, 198, 236];
+  const CROWD = Array.from({ length: 44 }, (_, i) => [4 + ((i * 15.6) % 340), i < 22 ? 18 : 27, ['#ffc93d', '#ff7a6b', '#ffffff', '#8fd3ff', '#ffa95c'][(i * 3) % 5]]);
   const POP = [[-30, -14], [-14, -30], [10, -30], [28, -14], [30, 8], [-32, 8]];
 </script>
 
@@ -91,6 +95,52 @@
       <path d="M-5 9L-9 17L-2 13ZM5 9L9 17L2 13Z" fill="#ff7a9a" /><path d="M-3 13L0 23L3 13Z" fill="#ffc93d" class="flame" />
       <path d="M0 -17Q9 -7 6 12H-6Q-9 -7 0 -17Z" fill="#fff" /><circle cy="-3" r="3.3" fill="#5b8def" />
     </g>
+  {:else if name === 'arcade'}
+    <path d="M0 20h20v-6h30v6h14v6h-64zM118 12h34v-6h26v6h14v6h-74zM246 22h24v-6h30v6h16v6h-70z" fill="#23284a" />
+    <path d="M0 58H340V70H0Z" fill="#6b4be0" /><path d="M0 58H340V62H0Z" fill="#b8e62e" /><path d="M20 66h12M70 66h12M120 66h12M170 66h12M220 66h12M270 66h12M320 66h12" stroke="#4a2fb0" stroke-width="4" />
+    {#each COINS as x, i (x)}{#if 34 + share * 232 < x - 6}<rect x={x - 5} y="34" width="10" height="12" rx="2" fill="#ffc93d" class="twinkle" style:animation-delay="{-i * 0.4}s" /><rect x={x - 1} y="37" width="2" height="6" fill="#d9951a" />{/if}{/each}
+    <path d="M300 58V14" stroke="#d7dbec" stroke-width="4" /><g class="go" style:transform="translate(302px, {done ? 14 : 42}px)"><path d="M0 0h20v4h-4v4h4v4h-20z" fill={done ? '#b8e62e' : '#ff5d6c'} /></g>
+    <g class="go" style:transform="translate({34 + share * 232}px, 58px)">
+      <g class="hop">
+        <path d="M-8 -24h16v14h-16z" fill="#4cc3ff" /><path d="M-6 -21h12v6h-12z" fill="#12141f" /><path d="M-4 -20h3v3h-3zM1 -20h3v3h-3z" fill="#b8e62e" />
+        <path d="M-1 -30h2v6h-2z" fill="#4cc3ff" /><path d="M-3 -32h6v3h-6z" fill="#ff5d6c" /><path d="M-6 -10h12v6h-12z" fill="#2c8fd0" /><path d="M-6 -4h4v4h-4zM2 -4h4v4h-4zM-11 -10h3v5h-3zM8 -10h3v5h-3z" fill="#4cc3ff" />
+      </g>
+    </g>
+  {:else if name === 'dino'}
+    <path d="M0 50Q60 36 130 48T340 44V70H0Z" fill="#c98f4e" />
+    <g transform="translate(298 60)">
+      {#if done}
+        <path d="M-4 -44Q-16 -60 -26 -46M4 -44Q16 -60 26 -46M0 -46V-58" stroke="#ff6b35" stroke-width="5" stroke-linecap="round" fill="none" class="twinkle" />
+      {:else}<circle cx="2" cy="-50" r="5" fill="#fff" opacity=".55" class="bob" />{/if}
+      <path d="M-34 0L-11 -42H11L34 0Z" fill="#7a4a34" /><path d="M-11 -42H11L14 -36L7 {done ? -8 : -28}L2 -34L-5 {done ? -16 : -30}L-14 -36Z" fill="#ff6b35" />
+    </g>
+    <path d="M0 60Q90 52 180 60T340 58V70H0Z" fill="#8f6a35" />
+    <g transform="translate(70 60)"><path d="M0 0Q-3 -16 2 -26" stroke="#6b4a24" stroke-width="4" fill="none" /><path d="M2 -26Q-12 -34 -16 -22M2 -26Q14 -36 20 -24M2 -26Q-4 -38 -12 -36" stroke="#3f8a4a" stroke-width="5" stroke-linecap="round" fill="none" /></g>
+    <g class="go" style:transform="translate({36 + share * 196}px, 62px)">
+      <g class="bob">
+        <path d="M-30 -14Q-22 -8 -14 -16Q-8 -24 2 -26V-38Q2 -44 8 -44H20Q26 -44 26 -38V-32H14V-29H22V-26H13Q14 -16 8 -9H8V0H1V-8H-6V0H-13V-9Q-24 -6 -30 -14Z" fill="#4f9d58" stroke="#4f9d58" stroke-width="2" stroke-linejoin="round" />
+        <path d="M12 -20h6v3" stroke="#4f9d58" stroke-width="3" fill="none" stroke-linecap="round" /><circle cx="11" cy="-38" r="2.2" fill="#fff" /><circle cx="11.5" cy="-38" r="1.1" fill="#211c14" /><path d="M-8 -12Q2 -12 6 -22" stroke="#a5d58a" stroke-width="3" fill="none" stroke-linecap="round" />
+      </g>
+    </g>
+  {:else if name === 'speedway'}
+    <path d="M0 26h340v10H0z" fill="#4b4f5c" /><path d="M0 31h340" stroke="#8a90a0" stroke-width="3" stroke-dasharray="3 9" />
+    <path d="M0 36H340V70H0Z" fill="#565b69" /><path d="M0 38.500H340" stroke="#fff" stroke-width="5" /><path d="M0 38.500H340" stroke="#e0303a" stroke-width="5" stroke-dasharray="14 14" />
+    <path d="M0 63H340" stroke="#fff" stroke-width="2.5" stroke-dasharray="18 14" opacity=".7" />
+    <g transform="translate(306 0)"><path d="M0 36V70M6 36V70M12 36V70" stroke="#fff" stroke-width="6" stroke-dasharray="6 6" /><path d="M6 42V70" stroke="#23252c" stroke-width="6" stroke-dasharray="6 6" />
+      <g class:bob={done}><path d="M-2 40V2" stroke="#d7dbe5" stroke-width="3" /><path d="M0 3h28v18h-28z" fill="#fff" /><path d="M0 3h7v6h-7zM14 3h7v6h-7zM7 9h7v6h-7zM21 9h7v6h-7zM0 15h7v6h-7zM14 15h7v6h-7z" fill="#23252c" /></g></g>
+    <g class="go" style:transform="translate({40 + share * 218}px, 52px)">
+      {#if !done}<path d="M-40 -6H-54M-38 0H-60M-40 5H-50" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity=".6" class="twinkle" />{/if}
+      <path d="M-34 -14V-6H-28V-14ZM-31 5V-2Q-20 -8 -8 -8L-3 -15H6L10 -7L32 -1Q36 1 35 5Z" fill="#ff4a4f" /><path d="M-36 -15H-26" stroke="#23252c" stroke-width="4" /><circle cx="2" cy="-14" r="5" fill="#ffc93d" /><path d="M2 -15H7" stroke="#23252c" stroke-width="3" />
+      <circle cx="-19" cy="5" r="7" fill="#17181d" /><circle cx="-19" cy="5" r="3" fill="#cfd3dc" /><circle cx="21" cy="5" r="7" fill="#17181d" /><circle cx="21" cy="5" r="3" fill="#cfd3dc" />
+    </g>
+  {:else if name === 'gameday'}
+    <path d="M0 14H340V34H0Z" fill="#2c4f96" />{#each CROWD as [x, y, c], i (i)}<circle cx={x} cy={y} r="4" fill={c} class:cheer={done} style:animation-delay="{-(i % 5) * 0.12}s" />{/each}
+    <path d="M0 32H340V70H0Z" fill="#4fa84f" /><path d="M60 32H120V70H60ZM180 32H240V70H180ZM300 32H340V70H300Z" fill="#5cb85a" /><path d="M0 34H340" stroke="#fff" stroke-width="2.5" />
+    <path d="M284 60V22H326V60" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round" /><path d="M286 30H324M286 38H324M286 46H324M286 54H324M294 24V60M303 24V60M312 24V60" stroke="#fff" stroke-width="1" opacity=".7" />
+    <g class="go" style:transform="translate({30 + share * 275}px, 52px) rotate({share * 900}deg)">
+      <circle r="10" fill="#fff" stroke="#1b2a4a" stroke-width="1.5" /><path d="M0 -4.500L4.3 -1.400L2.6 3.600H-2.600L-4.3 -1.400Z" fill="#1b2a4a" /><path d="M0 -4.500V-9.500M4.3 -1.400L9 -3M2.6 3.600L5.6 7.700M-2.6 3.600L-5.6 7.700M-4.3 -1.400L-9 -3" stroke="#1b2a4a" stroke-width="1.5" />
+    </g>
+    {#if done}<text x="170" y="60" text-anchor="middle" class="goal">GOAL!</text>{/if}
   {/if}
 </svg>
 
@@ -114,6 +164,22 @@
   }
   .bob {
     animation: bob 2.4s ease-in-out infinite alternate;
+  }
+  .hop {
+    animation: hop 0.5s ease-in-out infinite alternate;
+  }
+  .cheer {
+    animation: hop 0.25s ease-in-out infinite alternate;
+  }
+  @keyframes hop {
+    to {
+      translate: 0 -3px;
+    }
+  }
+  .goal {
+    fill: #fff;
+    font: 700 22px var(--font-ui);
+    letter-spacing: 0.06em;
   }
   .twinkle {
     animation: twinkle 1.6s ease-in-out infinite alternate;
@@ -149,6 +215,8 @@
   @media (prefers-reduced-motion: reduce) {
     .drift,
     .bob,
+    .hop,
+    .cheer,
     .twinkle,
     .flame {
       animation: none;

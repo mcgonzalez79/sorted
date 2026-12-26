@@ -56,8 +56,8 @@ XP is given by the database itself (`0004_xp.sql`), so the app can only read it.
 are in `src/lib/levels.js`.
 
 Badges are awarded by the database too (`0005_badges_looks.sql`); their names and hints are in
-`src/lib/badges.js`. Color themes and avatar items, and the level that unlocks each, are in
-`src/lib/looks.js`; the colors are in `src/styles/tokens.css`.
+`src/lib/badges.js`. Color themes, and the level that unlocks each, are in `src/lib/looks.js`
+(colors in `src/styles/tokens.css`). Avatar parts are in `src/lib/avatar.js`, drawn in `Avatar.svelte`.
 
 Each account gets a profile automatically. Its display name starts as the part of the email before
 the @; change it in **Table Editor > profiles**.

@@ -90,7 +90,7 @@
 
     {#if editing}
       <form class="who" onsubmit={submitName} novalidate>
-        <span class="avatar" aria-hidden="true"><Avatar initial={initialOf(draft || profile.name)} item={profile.avatar} /></span>
+        <span class="avatar" aria-hidden="true"><Avatar initial={initialOf(draft || profile.name)} avatar={profile.avatar} /></span>
         <div class="who-text grow">
           <label class="label mono" for="display-name">WHAT SHOULD WE CALL YOU?</label>
           <input
@@ -114,7 +114,7 @@
       </form>
     {:else}
       <div class="who">
-        <span class="avatar" aria-hidden="true"><Avatar initial={initialOf(profile.name)} item={profile.avatar} /></span>
+        <span class="avatar" aria-hidden="true"><Avatar initial={initialOf(profile.name)} avatar={profile.avatar} /></span>
         <div class="who-text grow">
           <p class="name">{profile.name || 'You'}</p>
           {#if profile.email}<p class="email mono">{profile.email}</p>{/if}

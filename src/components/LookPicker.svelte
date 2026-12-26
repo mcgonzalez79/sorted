@@ -1,11 +1,10 @@
 <script>
-  // Color themes and avatar items on the Me tab, with the level that unlocks each.
+  // Color themes on the Me tab, with the level that unlocks each.
   // Tapping a color theme plays its Today card once; a locked one is also on for a few seconds.
-  import Avatar from './Avatar.svelte';
   import LookSwatch from './LookSwatch.svelte';
   import ThemeScene from './ThemeScene.svelte';
-  import { AVATARS, LOOKS, lookOf } from '../lib/looks.js';
-  import { profile, initialOf, saveOutfit } from '../lib/profile.svelte.js';
+  import { LOOKS, lookOf } from '../lib/looks.js';
+  import { saveLook } from '../lib/profile.svelte.js';
   import { theme, endPeek, peekLook } from '../lib/theme.svelte.js';
   import { showToast } from '../lib/toast.svelte.js';
 
@@ -14,8 +13,8 @@
   // What's on stays yours, even if unticking something drops you below its level
   const open = (x, on) => on || x.level <= level;
 
-  async function wear(change) {
-    if (!(await saveOutfit(change))) showToast({ text: 'COULDN’T SAVE THAT' }, 2500);
+  async function wear(key) {
+    if (!(await saveLook(key))) showToast({ text: 'COULDN’T SAVE THAT' }, 2500);
   }
 
   const shown = $derived(lookOf(theme.peek || theme.look));
@@ -29,14 +28,9 @@
 
   function pickLook(l) {
     play();
-    if (open(l, theme.look === l.key)) return wear({ look: l.key });
+    if (open(l, theme.look === l.key)) return wear(l.key);
     peekLook(l.key);
     showToast({ text: `${l.name.toUpperCase()} · LEVEL ${l.level}` }, 2500);
-  }
-
-  function pickAvatar(a) {
-    if (open(a, profile.avatar === a.key)) return wear({ avatar: a.key });
-    showToast({ text: `${a.name.toUpperCase()} · LEVEL ${a.level}` }, 2500);
   }
 
   // Leaving the tab ends a peek
@@ -84,20 +78,6 @@
   <p class="note">
     {theme.holiday ? `${theme.holiday.name} colors are on today. Your theme comes back tomorrow.` : 'Each one has its own drawings, and a Today card that moves as you get things done. Tap a locked one for a peek.'}
   </p>
-</section>
-
-<section aria-labelledby="avatar-title">
-  <h2 id="avatar-title">Avatar</h2>
-  <div class="card grid">
-    {#each AVATARS as a (a.key)}
-      {@const on = profile.avatar === a.key}
-      <button type="button" class:on class:locked={!open(a, on)} aria-pressed={on} onclick={() => pickAvatar(a)}>
-        <span class="face"><Avatar initial={initialOf(profile.name)} item={a.key} /></span>
-        <span class="name">{a.name}</span>
-        {@render tag(a, on)}
-      </button>
-    {/each}
-  </div>
 </section>
 
 <style>
@@ -203,16 +183,6 @@
     stroke-width: 2.6;
     stroke-linecap: round;
     stroke-linejoin: round;
-  }
-  .face {
-    width: 52px;
-    height: 52px;
-    margin: 20px 0 4px; /* room for the hats */
-    border-radius: 17px;
-    background: var(--butter);
-    color: var(--on-pastel);
-    font-size: 23px;
-    font-weight: 700;
   }
   .note {
     margin: 8px 0 0;

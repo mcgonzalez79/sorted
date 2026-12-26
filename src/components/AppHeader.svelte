@@ -14,7 +14,7 @@
   <span class="corner" class:drawn={theme.holiday || theme.drawn} aria-hidden="true"><Shapes tab={nav.tab} /></span>
   <Logo size={26} />
   <button type="button" class="avatar" aria-label="Profile and settings" aria-haspopup="dialog" onclick={openProfile}>
-    <Avatar initial={initialOf(profile.name)} item={profile.avatar} />
+    <Avatar initial={initialOf(profile.name)} avatar={profile.avatar} />
   </button>
 </header>
 

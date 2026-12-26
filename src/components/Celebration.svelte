@@ -10,7 +10,8 @@
   import { bitsFor } from '../lib/holidayBits.js';
   import { habitStreak } from '../lib/habits.js';
   import { POINTS, levelInfo, titleOf } from '../lib/levels.js';
-  import { profile, initialOf, saveOutfit } from '../lib/profile.svelte.js';
+  import { profile, initialOf, saveLook, wearAvatar } from '../lib/profile.svelte.js';
+  import { dress } from '../lib/avatar.js';
   import { goTo } from '../lib/tab.svelte.js';
   import { tasks } from '../lib/tasks.svelte.js';
   import { theme } from '../lib/theme.svelte.js';
@@ -34,9 +35,11 @@
   });
 
   let failed = $state(false);
-  const isOn = (u) => (u.kind === 'look' ? theme.look : profile.avatar) === u.key;
+  const isOn = (u) => (u.kind === 'look' ? theme.look : profile.avatar[u.part]) === u.key;
   async function putOn(u) {
-    failed = !(await saveOutfit({ [u.kind]: u.key }));
+    failed = false;
+    if (u.kind === 'avatar') wearAvatar({ [u.part]: u.key }, () => (failed = true));
+    else failed = !(await saveLook(u.key));
   }
 
   // White pieces vanish on a light page, so they're left out here (they stay on the cards).
@@ -123,7 +126,7 @@
                 {#if u.kind === 'look'}
                   <span class="pic"><LookSwatch look={u} /></span>
                 {:else}
-                  <span class="pic face"><Avatar initial={initialOf(profile.name)} item={u.key} /></span>
+                  <span class="pic face"><Avatar initial={initialOf(profile.name)} avatar={dress(profile.avatar, { [u.part]: u.key })} /></span>
                 {/if}
                 <div class="what">
                   <p class="mono k">UNLOCKED</p>
