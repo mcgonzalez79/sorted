@@ -43,6 +43,12 @@ supabase/
   tests/rls_check.sql proves one account can't see or change another's data
 ```
 
+## Screen sizes
+
+The layout is in `src/styles/app.css`. A phone gets one column with the tab bar at the bottom. From 700px
+wide the tab bar is a rail on the left, and from 900px the two `.pane`s of each screen sit side by side
+(below that they're `display: contents`, so they stack in the same order).
+
 ## Database setup (one time)
 
 1. Supabase dashboard > **SQL Editor** > **New query**, paste `supabase/migrations/0001_foundation.sql`, **Run**.

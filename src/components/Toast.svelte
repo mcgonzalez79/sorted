@@ -36,6 +36,13 @@
     white-space: nowrap;
     z-index: 5;
   }
+  /* No tab bar at the bottom: sit lower, centered on the screen beside the rail. */
+  @media (min-width: 700px) {
+    .toast {
+      left: calc(50% + var(--rail) / 2);
+      bottom: calc(24px + env(safe-area-inset-bottom));
+    }
+  }
   .toast:not(:has(button)) {
     padding-right: 20px;
   }

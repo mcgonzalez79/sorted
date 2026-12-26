@@ -32,72 +32,70 @@
 <main class="screen">
   <AppHeader />
 
-  <div class="who">
-    {#if profile.canDress && xp.loaded}
-      <button type="button" class="avatar" aria-label="Change your avatar" aria-haspopup="dialog" onclick={() => maker.show()}>
-        <Avatar {initial} avatar={profile.avatar} />
-        <span class="pen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19z" /></svg></span>
-      </button>
-    {:else}
-      <div class="avatar" aria-hidden="true"><Avatar {initial} avatar={profile.avatar} /></div>
+  <div class="pane">
+    <div class="who">
+      {#if profile.canDress && xp.loaded}
+        <button type="button" class="avatar" aria-label="Change your avatar" aria-haspopup="dialog" onclick={() => maker.show()}>
+          <Avatar {initial} avatar={profile.avatar} />
+          <span class="pen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19z" /></svg></span>
+        </button>
+      {:else}
+        <div class="avatar" aria-hidden="true"><Avatar {initial} avatar={profile.avatar} /></div>
+      {/if}
+      <div>
+        <h1>{name}</h1>
+        <p class="mono sub" class:rank={xp.loaded}>
+          {xp.loaded ? `LVL ${info.level} · ${info.title.toUpperCase()}` : auth.session?.user?.email || ''}
+        </p>
+      </div>
+    </div>
+
+    {#if badges.loaded}<BadgeCard />{/if}
+
+    {#if xp.loaded}
+      <section class="next" aria-label="Next level">
+        <div class="next-head">
+          <span class="next-title">Next: {info.nextTitle}</span>
+          <span class="mono count">{info.into}/{info.span} XP</span>
+        </div>
+        <div class="bar" aria-hidden="true"><span style:width="{info.share * 100}%"></span></div>
+        <p>{info.toGo} XP to go to level {info.level + 1}. {unlocks}</p>
+      </section>
     {/if}
-    <div>
-      <h1>{name}</h1>
-      <p class="mono sub" class:rank={xp.loaded}>
-        {xp.loaded ? `LVL ${info.level} · ${info.title.toUpperCase()}` : auth.session?.user?.email || ''}
-      </p>
+
+    <div class="stats" aria-busy={tasks.loading && tasks.items.length === 0}>
+      <div class="stat card"><span class="n">{done}</span><span class="mono k">TASKS DONE</span></div>
+      <div class="stat card"><span class="n">{streak.days}</span><span class="mono k">DAY STREAK</span></div>
+      {#if badges.loaded}
+        <div class="stat card"><span class="n">{Object.keys(badges.earned).length}</span><span class="mono k">BADGES</span></div>
+      {:else}
+        <div class="stat card"><span class="n">{xp.loaded ? xp.total : '–'}</span><span class="mono k">TOTAL XP</span></div>
+      {/if}
     </div>
   </div>
 
-  {#if badges.loaded}<BadgeCard />{/if}
-
-  {#if xp.loaded}
-    <section class="next" aria-label="Next level">
-      <div class="next-head">
-        <span class="next-title">Next: {info.nextTitle}</span>
-        <span class="mono count">{info.into}/{info.span} XP</span>
-      </div>
-      <div class="bar" aria-hidden="true"><span style:width="{info.share * 100}%"></span></div>
-      <p>{info.toGo} XP to go to level {info.level + 1}. {unlocks}</p>
-    </section>
-  {/if}
-
-  <div class="stats" aria-busy={tasks.loading && tasks.items.length === 0}>
-    <div class="stat card"><span class="n">{done}</span><span class="mono k">TASKS DONE</span></div>
-    <div class="stat card"><span class="n">{streak.days}</span><span class="mono k">DAY STREAK</span></div>
-    {#if badges.loaded}
-      <div class="stat card"><span class="n">{Object.keys(badges.earned).length}</span><span class="mono k">BADGES</span></div>
-    {:else}
-      <div class="stat card"><span class="n">{xp.loaded ? xp.total : '–'}</span><span class="mono k">TOTAL XP</span></div>
+  <div class="pane">
+    {#if xp.loaded && profile.canDress}
+      <LookPicker level={info.level} />
+      <AvatarMaker bind:this={maker} level={info.level} />
     {/if}
+
+    <section class="earn card" aria-labelledby="earn-title">
+      <h2 id="earn-title">How to earn XP</h2>
+      <ul>
+        <li><span>Finish a task</span><span class="mono pts">+{POINTS.task}</span></li>
+        <li><span>Tick a habit</span><span class="mono pts">+{POINTS.habit}</span></li>
+        <li><span>Tick all of today’s habits</span><span class="mono pts">+{POINTS.allHabits}</span></li>
+      </ul>
+    </section>
+
+    <button type="button" class="btn btn-ghost out" aria-haspopup="dialog" onclick={openProfile}>Profile settings</button>
   </div>
-
-  {#if xp.loaded && profile.canDress}
-    <LookPicker level={info.level} />
-    <AvatarMaker bind:this={maker} level={info.level} />
-  {/if}
-
-  <section class="earn card" aria-labelledby="earn-title">
-    <h2 id="earn-title">How to earn XP</h2>
-    <ul>
-      <li><span>Finish a task</span><span class="mono pts">+{POINTS.task}</span></li>
-      <li><span>Tick a habit</span><span class="mono pts">+{POINTS.habit}</span></li>
-      <li><span>Tick all of today’s habits</span><span class="mono pts">+{POINTS.allHabits}</span></li>
-    </ul>
-  </section>
-
-  <button type="button" class="btn btn-ghost out" aria-haspopup="dialog" onclick={openProfile}>Profile settings</button>
 </main>
 
 <style>
   .screen {
-    max-width: 520px;
-    margin: 0 auto;
-    min-height: 100dvh;
-    padding: calc(16px + env(safe-area-inset-top)) 20px calc(110px + env(safe-area-inset-bottom));
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
+    --gap: 16px;
   }
   .who {
     display: flex;

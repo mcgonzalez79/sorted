@@ -44,126 +44,127 @@
   const addHabit = () => sheet.open(null, { is_habit: true });
 </script>
 
-<main class="screen">
+<main class="screen" class:solo={all.length === 0}>
   <AppHeader />
 
-  <div>
-    <p class="mono kicker">RESETS AT MIDNIGHT</p>
-    <h1>Habits</h1>
-  </div>
-
-  {#if tasks.error}
-    <p class="error" role="alert">
-      {tasks.error}
-      <button type="button" onclick={() => ((tasks.error = ''), loadTasks(today))}>Retry</button>
-    </p>
-  {/if}
-
-  {#if !tasks.loaded && tasks.items.length === 0}
-    <div class="hero ghost card" aria-busy={tasks.loading} aria-label="Loading habits"></div>
-  {:else if all.length === 0}
-    <EmptyState tab="habits" title="No habits yet." line="Things you do again and again, like brushing teeth or packing your bag, go here. Pick their days, tick them off, and they come back fresh.">
-      <button type="button" class="pill solid" onclick={addHabit}>+ Add a habit</button>
-    </EmptyState>
-  {:else}
-    {#if habits.length === 0}
-      <section class="hero" aria-label="Today's progress">
-        <div class="hero-text">
-          <p class="hero-title">Day off.</p>
-          <p class="hero-line">No habits today. Back {comingDay(nextDay, today)}.</p>
-        </div>
-      </section>
-    {:else}
-    <section class="hero" class:all={p.allDone} aria-label="Today's progress">
-      <svg class="ring" viewBox="0 0 84 84" role="img" aria-label="{p.done} of {p.total} habits done">
-        <circle cx="42" cy="42" r="34" class="track" />
-        <circle
-          cx="42"
-          cy="42"
-          r="34"
-          class="fill"
-          stroke-dasharray={RING}
-          stroke-dashoffset={p.offset}
-          transform="rotate(-90 42 42)"
-        />
-        <text x="42" y="49" text-anchor="middle" class="mono">{p.done}/{p.total}</text>
-      </svg>
-      <div class="hero-text" aria-live="polite">
-        <p class="hero-title">{p.title}</p>
-        <p class="hero-line">{p.line}</p>
-      </div>
-    </section>
-    {/if}
-
-    <div class="pair">
-      <StreakCard {streak} />
-      <WeekCard {week} />
+  <div class="pane">
+    <div>
+      <p class="mono kicker">RESETS AT MIDNIGHT</p>
+      <h1>Habits</h1>
     </div>
 
-    {#if habits.length}
-    <ul class="list">
-      {#each habits as h (h.id)}
-        {@const on = isOn(h)}
-        {@const cat = categoryOf(h.category)}
-        {@const pending = String(h.id).startsWith('temp-')}
-        <li class="row card" class:on class:pending>
-          <button type="button" class="tick" aria-pressed={on} disabled={pending} onclick={() => toggle(h)}>
-            <span class="ck" aria-hidden="true">
-              {#if on}<svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10" /></svg>{/if}
-            </span>
-            <span class="body">
-              <span class="title">{#if h.emoji}<span class="emoji" aria-hidden="true">{h.emoji}</span>{/if}{h.title}</span>
-              {#if cat || h.repeat_days}
-                <span class="meta">
-                  {#if cat}<span class="tag mono" style:background={cat.color}>{cat.label.toUpperCase()}</span>{/if}
-                  {#if h.repeat_days}<span class="mono days">{repeatLabel(h.repeat_days)}</span>{/if}
-                </span>
-              {/if}
-            </span>
-          </button>
-          <button type="button" class="edit" aria-label="Edit {h.title}" disabled={pending} onclick={() => sheet.open(h)}>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4" /></svg>
-          </button>
-        </li>
-      {/each}
-    </ul>
+    {#if tasks.error}
+      <p class="error" role="alert">
+        {tasks.error}
+        <button type="button" onclick={() => ((tasks.error = ''), loadTasks(today))}>Retry</button>
+      </p>
     {/if}
 
-    {#if resting.length}
-      <section aria-labelledby="resting">
-        <h2 id="resting">Not today</h2>
-        <ul class="list">
-          {#each resting as h (h.id)}
-            <li>
-              <button type="button" class="rest card" aria-label="Edit {h.title}" disabled={String(h.id).startsWith('temp-')} onclick={() => sheet.open(h)}>
-                <span class="body">
-                  <span class="title">{#if h.emoji}<span class="emoji" aria-hidden="true">{h.emoji}</span>{/if}{h.title}</span>
-                  <span class="mono days">{repeatLabel(h.repeat_days)}</span>
-                </span>
-                <span class="back">Back {comingDay(nextDue(h, today), today)}</span>
-              </button>
-            </li>
-          {/each}
-        </ul>
+    {#if !tasks.loaded && tasks.items.length === 0}
+      <div class="hero ghost card" aria-busy={tasks.loading} aria-label="Loading habits"></div>
+    {:else if all.length === 0}
+      <EmptyState tab="habits" title="No habits yet." line="Things you do again and again, like brushing teeth or packing your bag, go here. Pick their days, tick them off, and they come back fresh.">
+        <button type="button" class="pill solid" onclick={addHabit}>+ Add a habit</button>
+      </EmptyState>
+    {:else}
+      {#if habits.length === 0}
+        <section class="hero" aria-label="Today's progress">
+          <div class="hero-text">
+            <p class="hero-title">Day off.</p>
+            <p class="hero-line">No habits today. Back {comingDay(nextDay, today)}.</p>
+          </div>
+        </section>
+      {:else}
+      <section class="hero" class:all={p.allDone} aria-label="Today's progress">
+        <svg class="ring" viewBox="0 0 84 84" role="img" aria-label="{p.done} of {p.total} habits done">
+          <circle cx="42" cy="42" r="34" class="track" />
+          <circle
+            cx="42"
+            cy="42"
+            r="34"
+            class="fill"
+            stroke-dasharray={RING}
+            stroke-dashoffset={p.offset}
+            transform="rotate(-90 42 42)"
+          />
+          <text x="42" y="49" text-anchor="middle" class="mono">{p.done}/{p.total}</text>
+        </svg>
+        <div class="hero-text" aria-live="polite">
+          <p class="hero-title">{p.title}</p>
+          <p class="hero-line">{p.line}</p>
+        </div>
       </section>
-    {/if}
+      {/if}
 
-    <button type="button" class="pill add" onclick={addHabit}>+ Add a habit</button>
-    <p class="hint">Tap a habit to tick it. Each one is +{POINTS.habit} XP, and all of them is +{POINTS.allHabits} more. Ticks clear at midnight.</p>
-  {/if}
+      <div class="pair">
+        <StreakCard {streak} />
+        <WeekCard {week} />
+      </div>
+
+    {/if}
+  </div>
+
+  <div class="pane">
+    {#if all.length}
+      {#if habits.length}
+      <ul class="list">
+        {#each habits as h (h.id)}
+          {@const on = isOn(h)}
+          {@const cat = categoryOf(h.category)}
+          {@const pending = String(h.id).startsWith('temp-')}
+          <li class="row card" class:on class:pending>
+            <button type="button" class="tick" aria-pressed={on} disabled={pending} onclick={() => toggle(h)}>
+              <span class="ck" aria-hidden="true">
+                {#if on}<svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10" /></svg>{/if}
+              </span>
+              <span class="body">
+                <span class="title">{#if h.emoji}<span class="emoji" aria-hidden="true">{h.emoji}</span>{/if}{h.title}</span>
+                {#if cat || h.repeat_days}
+                  <span class="meta">
+                    {#if cat}<span class="tag mono" style:background={cat.color}>{cat.label.toUpperCase()}</span>{/if}
+                    {#if h.repeat_days}<span class="mono days">{repeatLabel(h.repeat_days)}</span>{/if}
+                  </span>
+                {/if}
+              </span>
+            </button>
+            <button type="button" class="edit" aria-label="Edit {h.title}" disabled={pending} onclick={() => sheet.open(h)}>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4" /></svg>
+            </button>
+          </li>
+        {/each}
+      </ul>
+      {/if}
+
+      {#if resting.length}
+        <section aria-labelledby="resting">
+          <h2 id="resting">Not today</h2>
+          <ul class="list">
+            {#each resting as h (h.id)}
+              <li>
+                <button type="button" class="rest card" aria-label="Edit {h.title}" disabled={String(h.id).startsWith('temp-')} onclick={() => sheet.open(h)}>
+                  <span class="body">
+                    <span class="title">{#if h.emoji}<span class="emoji" aria-hidden="true">{h.emoji}</span>{/if}{h.title}</span>
+                    <span class="mono days">{repeatLabel(h.repeat_days)}</span>
+                  </span>
+                  <span class="back">Back {comingDay(nextDue(h, today), today)}</span>
+                </button>
+              </li>
+            {/each}
+          </ul>
+        </section>
+      {/if}
+
+      <button type="button" class="pill add" onclick={addHabit}>+ Add a habit</button>
+      <p class="hint">Tap a habit to tick it. Each one is +{POINTS.habit} XP, and all of them is +{POINTS.allHabits} more. Ticks clear at midnight.</p>
+    {/if}
+  </div>
 </main>
 
 <TaskSheet bind:this={sheet} {today} onSave={save} onDelete={remove} onClose={() => {}} />
 
 <style>
   .screen {
-    max-width: 520px;
-    margin: 0 auto;
-    min-height: 100dvh;
-    padding: calc(16px + env(safe-area-inset-top)) 20px calc(110px + env(safe-area-inset-bottom));
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
+    --gap: 14px;
   }
   .kicker {
     margin: 0;

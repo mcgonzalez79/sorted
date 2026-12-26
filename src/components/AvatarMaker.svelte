@@ -50,7 +50,7 @@
   </div>
 {/snippet}
 
-<dialog bind:this={dialog} aria-labelledby="maker-title" onclose={flushAvatar} onclick={(e) => e.target === dialog && dialog.close()}>
+<dialog bind:this={dialog} class="sheet-dialog tall" aria-labelledby="maker-title" onclose={flushAvatar} onclick={(e) => e.target === dialog && dialog.close()}>
   <div class="sheet">
     <div class="head">
       <h2 id="maker-title">Your avatar</h2>
@@ -100,34 +100,8 @@
 
 <style>
   dialog {
-    width: 100%;
-    max-width: 520px;
-    height: min(720px, calc(100dvh - 24px));
-    max-height: none;
-    margin: auto auto 0;
-    padding: 0;
-    border: 0;
-    border-radius: 30px 30px 0 0;
-    background: var(--card);
-    color: var(--ink);
+    --tall: 720px;
     overflow: hidden;
-  }
-  dialog::backdrop {
-    background: rgba(18, 18, 24, 0.38);
-  }
-  dialog[open] {
-    animation: up 0.22s ease-out;
-  }
-  @keyframes up {
-    from {
-      transform: translateY(40px);
-      opacity: 0.6;
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    dialog[open] {
-      animation: none;
-    }
   }
   .sheet {
     height: 100%;
