@@ -13,6 +13,14 @@ export const BASES = [
   { key: 'alien', name: 'Alien', level: 7 },
   { key: 'dragon', name: 'Dragon', level: 9 },
   { key: 'bird', name: 'Bird', badge: 'early-3' },
+  { key: 'frog', name: 'Frog', badge: 'tasks-1' },
+  { key: 'shark', name: 'Shark', badge: 'busy-5' },
+  { key: 'unicorn', name: 'Unicorn', badge: 'fun-10' },
+  { key: 'trex', name: 'T. rex', badge: 'tasks-50' },
+  { key: 'lion', name: 'Lion', badge: 'early-10' },
+  { key: 'owl', name: 'Owl', badge: 'school-50' },
+  { key: 'ninja', name: 'Ninja', badge: 'tasks-250' },
+  { key: 'astro', name: 'Astronaut', badge: 'level-10' },
 ];
 
 export const HAIRS = [
@@ -39,6 +47,8 @@ export const HATS = [
   { key: 'halo', name: 'Halo', badge: 'sweep-7' },
   { key: 'flame', name: 'Flames', badge: 'habits-30' },
   { key: 'crown', name: 'Crown', badge: 'tasks-100' },
+  { key: 'helmet', name: 'Hard hat', badge: 'home-50' },
+  { key: 'laurel', name: 'Laurels', badge: 'habits-100' },
 ];
 
 export const GLASSES = [
@@ -47,6 +57,7 @@ export const GLASSES = [
   { key: 'shades', name: 'Shades', level: 3 },
   { key: 'visor', name: 'Gamer visor', level: 7 },
   { key: 'stars', name: 'Star shades', level: 9 },
+  { key: 'gold', name: 'Gold shades', badge: 'sweep-30' },
 ];
 
 // Colors are saved by their place in these lists, so only ever add to the end
@@ -89,6 +100,9 @@ export function dress(avatar, change) {
   }
   return a;
 }
+
+/** Can this character's skin tone be picked? */
+export const hasSkin = (a) => ['person', 'ninja', 'astro'].includes(a.base);
 
 /** Is the background dark, so a letter on it should be white? */
 export const isDarkBack = (a) => DARK_BACKS.includes(a.back);

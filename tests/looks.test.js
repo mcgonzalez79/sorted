@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { BADGES, nextBadge, progressLine } from '../src/lib/badges.js';
+import { BADGES, knownBadges, nextBadge, progressLine } from '../src/lib/badges.js';
 import { HOLIDAY_BITS, bitsFor } from '../src/lib/holidayBits.js';
 import { BACKS, HAIR_COLORS, PARTS, PLAIN, SKINS, dress, isUnlocked, pack, unpack } from '../src/lib/avatar.js';
 import { LOOKS, lookOf, rewardsOf, unlockLine, unlocksBetween } from '../src/lib/looks.js';
@@ -62,10 +62,10 @@ test('a letter wears a hat or glasses, a character both', () => {
 });
 
 test('badges here and in the database match', () => {
-  const sql = readFileSync(new URL('../supabase/migrations/0005_badges_looks.sql', import.meta.url), 'utf8');
+  const sql = readFileSync(new URL('../supabase/migrations/0006_more_badges.sql', import.meta.url), 'utf8');
   const inSql = [...sql.matchAll(/^ {4}\('([a-z]+-\d+)', c\./gm)].map((m) => m[1]);
   assert.deepEqual(BADGES.map((b) => b.key), inSql);
-  assert.equal(progressLine(BADGES[0], { have: 12, need: 10 }), '10 of 10 tasks');
+  assert.equal(progressLine(BADGES[3], { have: 12, need: 10 }), '10 of 10 tasks');
   assert.equal(progressLine(BADGES[0], undefined), '');
 });
 
@@ -124,7 +124,8 @@ for (const look of LOOKS) {
 test('nextBadge picks the closest one', () => {
   const progress = { 'tasks-10': { have: 3, need: 10 }, 'school-10': { have: 9, need: 10 }, 'habits-7': { have: 7, need: 7 } };
   assert.equal(nextBadge({ 'habits-7': 'x' }, progress).key, 'school-10');
-  assert.equal(nextBadge({}, {}).key, 'tasks-10');
+  assert.equal(nextBadge({}, {}), null);
+  assert.deepEqual(knownBadges(progress).map((b) => b.key), ['tasks-10', 'school-10', 'habits-7']);
   assert.equal(nextBadge(Object.fromEntries(BADGES.map((b) => [b.key, 'x'])), progress), null);
 });
 

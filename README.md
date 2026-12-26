@@ -55,7 +55,7 @@ Run a new migration **before** testing or merging the pull request that adds it.
 XP is given by the database itself (`0004_xp.sql`), so the app can only read it. Level sizes and titles
 are in `src/lib/levels.js`.
 
-Badges are awarded by the database too (`0005_badges_looks.sql`); their names and hints are in
+Badges are awarded by the database too (`0005_badges_looks.sql`, `0006_more_badges.sql`); their names and hints are in
 `src/lib/badges.js`. Color themes, and the level that unlocks each, are in `src/lib/looks.js`
 (colors in `src/styles/tokens.css`). Avatar parts are in `src/lib/avatar.js`, drawn in `Avatar.svelte`.
 

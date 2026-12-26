@@ -135,7 +135,7 @@
     </g>
   {:else if name === 'speedway'}
     <path d="M0 26h340v10H0z" fill="#4b4f5c" /><path d="M0 31h340" stroke="#8a90a0" stroke-width="3" stroke-dasharray="3 9" />
-    <path d="M0 36H340V70H0Z" fill="#565b69" /><path d="M0 38.500H340" stroke="#fff" stroke-width="5" /><path d="M0 38.500H340" stroke="#e0303a" stroke-width="5" stroke-dasharray="14 14" />
+    <path d="M0 36H340V70H0Z" fill="#565b69" /><path d="M0 38.5H340" stroke="#fff" stroke-width="5" /><path d="M0 38.5H340" stroke="#e0303a" stroke-width="5" stroke-dasharray="14 14" />
     <path d="M0 63H340" stroke="#fff" stroke-width="2.5" stroke-dasharray="18 14" opacity=".7" />
     <g transform="translate(306 0)"><path d="M0 36V70M6 36V70M12 36V70" stroke="#fff" stroke-width="6" stroke-dasharray="6 6" /><path d="M6 42V70" stroke="#23252c" stroke-width="6" stroke-dasharray="6 6" />
       <g class:bob={done}><path d="M-2 40V2" stroke="#d7dbe5" stroke-width="3" /><path d="M0 3h28v18h-28z" fill="#fff" /><path d="M0 3h7v6h-7zM14 3h7v6h-7zM7 9h7v6h-7zM21 9h7v6h-7zM0 15h7v6h-7zM14 15h7v6h-7z" fill="#23252c" /></g></g>

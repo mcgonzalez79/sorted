@@ -256,6 +256,41 @@ if (looks.length !== 1) throw new Error('a look should be saved on one profile o
 await db.exec('delete from public.items; delete from public.xp_events; delete from public.badges; update public.profiles set xp = 0, look = null, avatar = null');
 console.log('badges: awarded once, kept for good, counted from the past too, and only the database can give them');
 
+// 0006: 24 badges, for the past too, and running it twice changes nothing
+const many = (user, prefix, n, extra) => db.query(
+  `insert into public.xp_events (user_id, key, points, created_at) select $1, $2 || n ${extra?.key ?? ''}, 1, ${extra?.at ?? "'2026-11-03T20:00Z'::timestamptz"} from generate_series(1, $3::int) n`, [user, prefix, n]);
+await many(a, 'habit:x:', 5, { key: "|| ':' || ('2026-10-01'::date + n)::text", at: "'2026-11-07T17:00Z'::timestamptz + n * interval '7 days'" }); // five Saturdays
+await many(a, 'day:', 1);
+await many(b, 'habit:z:', 100, { key: "|| ':' || ('2026-06-01'::date + n)::text" });
+for (let i = 0; i < 2; i++) await db.exec(await read('migrations/0006_more_badges.sql'));
+await expectBadges(a, 'habits-1 sweep-1 weekend-5', '0006, for the past');
+await expectBadges(b, 'habits-1 habits-100 habits-30 habits-7', '100 days of habits');
+await db.exec('delete from public.xp_events; delete from public.badges; update public.profiles set xp = 0');
+const finishAt = async (category, when) => {
+  await finishIn(category);
+  await db.query("update public.xp_events set created_at = $1 where created_at > now() - interval '1 minute'", [when]);
+};
+for (const [i, c] of ['home', 'fun', 'me', 'home'].entries()) await finishAt(c, `2026-11-03T1${i + 5}:00Z`);
+await finishAt('fun', '2026-11-04T05:30Z'); // half past midnight, the next day in New York
+await db.query('update public.profiles set xp = xp + 1 where id = $1', [a]);
+const busy = await progressOf(a, 'busy-5');
+if (busy.have !== 4) throw new Error(`busy day should count one New York day, got ${busy.have}`);
+if ((await progressOf(a, 'home-10')).have !== 2 || (await progressOf(a, 'fun-10')).have !== 2 || (await progressOf(a, 'me-10')).have !== 1)
+  throw new Error('Home, Fun and Me tasks should be counted apart');
+await finishAt('me', '2026-11-03T21:00Z');
+await db.query('update public.profiles set xp = 2700 where id = $1', [a]);
+const got = await badgesOf(a);
+for (const k of ['busy-5', 'level-10', 'level-5', 'tasks-1']) if (!got.split(' ').includes(k)) throw new Error(`${k} is missing: ${got}`);
+if ((await as(b, 'select * from public.badge_progress')).length !== 24) throw new Error('everyone should see their own 24 badges');
+if ((await as(b, 'select * from public.badge_progress')).some((r) => r.user_id !== b)) throw new Error("0006 shows someone else's numbers");
+let anonSees = true;
+await db.exec('set role anon');
+await db.query('select * from public.badge_progress').catch(() => (anonSees = false));
+await db.exec('reset role');
+if (anonSees) throw new Error('badge_progress should need an account');
+await db.exec('delete from public.items; delete from public.xp_events; delete from public.badges; update public.profiles set xp = 0');
+console.log('more badges: 24, counted from the past too, by New York days');
+
 const profiles = await db.query('select display_name from public.profiles order by display_name');
 console.log('profiles created:', profiles.rows.map((r) => r.display_name).join(', '));
 

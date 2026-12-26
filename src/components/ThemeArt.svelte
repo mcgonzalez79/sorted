@@ -92,10 +92,10 @@
     </g>
   {:else if name === 'speedway'}
     <g transform="translate(17 38) rotate(-8)">
-      <path d="M-4 -24H4L14 20H-14Z" fill="#ff7a2f" stroke="#ff7a2f" stroke-width="3" stroke-linejoin="round" /><path d="M-7 -7H7L9.5 3H-9.500Z" fill="#fff" /><rect x="-20" y="19" width="40" height="8" rx="3" fill="#d95b16" />
+      <path d="M-4 -24H4L14 20H-14Z" fill="#ff7a2f" stroke="#ff7a2f" stroke-width="3" stroke-linejoin="round" /><path d="M-7 -7H7L9.5 3H-9.5Z" fill="#fff" /><rect x="-20" y="19" width="40" height="8" rx="3" fill="#d95b16" />
     </g>
     <g transform="translate(90 8) rotate(10)">
-      <path d="M0 -4V36" stroke="#8a8f9c" stroke-width="4" stroke-linecap="round" /><path d="M2 -3h26v18h-26z" fill="#fff" stroke="#23252c" stroke-width="2" /><path d="M2 -3h6.500v6h-6.500zM15 -3h6.500v6h-6.500zM8.5 3h6.500v6h-6.500zM21.5 3h6.500v6h-6.500zM2 9h6.500v6h-6.500zM15 9h6.500v6h-6.500z" fill="#23252c" />
+      <path d="M0 -4V36" stroke="#8a8f9c" stroke-width="4" stroke-linecap="round" /><path d="M2 -3h26v18h-26z" fill="#fff" stroke="#23252c" stroke-width="2" /><path d="M2 -3h6.5v6h-6.5zM15 -3h6.5v6h-6.5zM8.5 3h6.5v6h-6.5zM21.5 3h6.5v6h-6.5zM2 9h6.5v6h-6.5zM15 9h6.5v6h-6.5z" fill="#23252c" />
     </g>
     <g transform="translate(74 70) rotate(-4)">
       <path d="M-42 8Q-42 -4 -28 -6L-16 -20Q-13 -23 -8 -23H10Q15 -23 19 -19L30 -6Q42 -4 42 8V12H-42Z" fill="#e0303a" /><path d="M-19 -7L-11 -16H-2V-7ZM4 -16H11L20 -7H4Z" fill="#cfeaff" />

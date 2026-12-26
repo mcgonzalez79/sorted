@@ -3,7 +3,7 @@
   // hat, glasses and background. Every choice is drawn on your own avatar, and saves by itself.
   import Avatar from './Avatar.svelte';
   import BadgeIcon from './BadgeIcon.svelte';
-  import { BACKS, BASES, GLASSES, HAIRS, HAIR_COLORS, HATS, SKINS, dress, isUnlocked } from '../lib/avatar.js';
+  import { BACKS, BASES, GLASSES, HAIRS, HAIR_COLORS, HATS, SKINS, dress, hasSkin, isUnlocked } from '../lib/avatar.js';
   import { badgeOf } from '../lib/badges.js';
   import { badges } from '../lib/badges.svelte.js';
   import { profile, initialOf, wearAvatar, flushAvatar } from '../lib/profile.svelte.js';
@@ -15,7 +15,7 @@
 
   const TABS = $derived([
     { key: 'base', name: 'Character', list: BASES },
-    ...(profile.avatar.base === 'person' ? [{ key: 'hair', name: 'Hair and skin', list: HAIRS }] : []),
+    ...(profile.avatar.base === 'person' ? [{ key: 'hair', name: 'Hair and skin', list: HAIRS }] : hasSkin(profile.avatar) ? [{ key: 'skin', name: 'Skin', list: [] }] : []),
     { key: 'hat', name: 'Hats', list: HATS },
     { key: 'eyes', name: 'Glasses', list: GLASSES },
     { key: 'back', name: 'Background', list: [] },
@@ -75,7 +75,9 @@
         {@render dots('dye', HAIR_COLORS, 'Hair color')}
         <p class="mono k">HAIR</p>
       {/if}
-      {#if now.key === 'back'}
+      {#if now.key === 'skin'}
+        {@render dots('skin', SKINS, 'Skin color')}
+      {:else if now.key === 'back'}
         {@render dots('back', BACKS, 'Background color')}
       {:else}
         <div class="grid">
