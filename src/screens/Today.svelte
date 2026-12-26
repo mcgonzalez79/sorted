@@ -1,17 +1,18 @@
 <script>
   // Today tab (milestone 5), as in the Style 1 design: a greeting, today's progress
   // across tasks and habits, what's due today or late, and today's habits to tick.
-  // Streak and XP cards join in milestones 8 and 6.
+  // The streak card (milestone 6) gets the level and XP card beside it in milestone 7.
   import AppHeader from '../components/AppHeader.svelte';
   import TaskRow from '../components/TaskRow.svelte';
   import TaskSheet from '../components/TaskSheet.svelte';
+  import StreakCard from '../components/StreakCard.svelte';
   import EmptyState from '../components/EmptyState.svelte';
   import Snow from '../components/Snow.svelte';
   import Confetti from '../components/Confetti.svelte';
   import Stars from '../components/Stars.svelte';
   import Shapes from '../components/Shapes.svelte';
   import { profile } from '../lib/profile.svelte.js';
-  import { habitList } from '../lib/habits.js';
+  import { habitList, habitsOn, habitStreak, savedNote } from '../lib/habits.js';
   import { theme } from '../lib/theme.svelte.js';
   import { goTo } from '../lib/tab.svelte.js';
   import { todayTasks, todayProgress, greeting, dayTag } from '../lib/today.js';
@@ -24,7 +25,11 @@
   const name = $derived(profile.name);
   const hello = $derived(greeting(name, new Date(), theme.holiday));
   const plate = $derived(todayTasks(tasks.items, today));
-  const habits = $derived(habitList(tasks.items));
+  const allHabits = $derived(habitList(tasks.items));
+  const habits = $derived(habitsOn(tasks.items, today)); // the ones that repeat today
+  const streak = $derived(
+    habitStreak(tasks.items, { pastDays: tasks.pastDays, lastDay: tasks.lastDay, tickedToday: tasks.checkedToday.length > 0 }, today),
+  );
   const p = $derived(todayProgress(plate, habits, tasks.checkedToday));
   const open = $derived([...plate.late, ...plate.due]);
   // Up to 12 pieces in the progress bar, as in the design; past that it's one smooth bar.
@@ -44,6 +49,8 @@
   async function save(task, fields) {
     if (task) await updateTask(task.id, fields);
     else await addTask(fields);
+    const note = savedNote(fields, today);
+    if (note && !tasks.error) showToast({ text: note }, 2500);
   }
 
   async function remove(task) {
@@ -99,6 +106,8 @@
     </section>
     {/if}
 
+    {#if allHabits.length || streak.days}<StreakCard {streak} wide />{/if}
+
     <section aria-labelledby="up-next">
       <div class="sec-head">
         <h2 id="up-next">Up next</h2>
@@ -129,13 +138,15 @@
     <section aria-labelledby="today-habits">
       <div class="sec-head">
         <h2 id="today-habits">Habits</h2>
-        {#if habits.length}
+        {#if allHabits.length}
           <button type="button" class="link" onclick={() => goTo('habits')}>All habits →</button>
         {/if}
       </div>
-      {#if habits.length === 0}
-        <p class="no-habits">Things you do every day, like reading or walking the dog, show up here to tick.</p>
+      {#if allHabits.length === 0}
+        <p class="no-habits">Things you do again and again, like reading or walking the dog, show up here to tick.</p>
         <button type="button" class="pill add" onclick={addHabit}>+ Add a habit</button>
+      {:else if habits.length === 0}
+        <p class="no-habits">No habits today. Enjoy the day off.</p>
       {:else}
         <div class="habits" role="group" aria-label="Today's habits">
           {#each habits as h (h.id)}

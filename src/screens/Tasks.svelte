@@ -5,6 +5,7 @@
   import TaskSheet from '../components/TaskSheet.svelte';
   import EmptyState from '../components/EmptyState.svelte';
   import { CATEGORIES } from '../lib/categories.js';
+  import { habitsOn, savedNote } from '../lib/habits.js';
   import { filterTasks, sortTasks } from '../lib/sortTasks.js';
   import { tasks, isCheckedToday, loadTasks, addTask, updateTask, toggleDone, deleteTask } from '../lib/tasks.svelte.js';
   import { showToast } from '../lib/toast.svelte.js';
@@ -16,9 +17,11 @@
   let sheet;
 
   const isDone = (t) => (t.is_habit ? isCheckedToday(t) : !!t.done_at);
-  const left = $derived(tasks.items.filter((t) => !isDone(t)).length);
-  const doneCount = $derived(tasks.items.length - left);
-  const visible = $derived(sortTasks(filterTasks(tasks.items, { status, category }), status === 'done'));
+  // Habits only count on the days they repeat.
+  const counted = $derived([...tasks.items.filter((t) => !t.is_habit), ...habitsOn(tasks.items, today)]);
+  const left = $derived(counted.filter((t) => !isDone(t)).length);
+  const doneCount = $derived(counted.length - left);
+  const visible = $derived(sortTasks(filterTasks(tasks.items, { status, category, today }), status === 'done'));
 
   const chips = [{ key: 'all', label: 'All', color: 'var(--butter)' }, ...CATEGORIES];
 
@@ -46,6 +49,8 @@
       status = 'todo';
       await addTask(fields);
     }
+    const note = savedNote(fields, today);
+    if (note && !tasks.error) showToast({ text: note }, 2500);
   }
 
   async function toggle(task) {

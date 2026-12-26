@@ -1,17 +1,18 @@
 <script>
   // Me tab (milestone 5): who's logged in and a few numbers that exist today.
-  // Level, XP and badges fill this screen in milestones 6 and 7, as in the Style 1 design.
+  // Level, XP and badges fill this screen in milestones 7 and 8, as in the Style 1 design.
   import AppHeader from '../components/AppHeader.svelte';
   import { auth } from '../lib/auth.svelte.js';
   import { profile, initialOf, openProfile } from '../lib/profile.svelte.js';
-  import { habitList } from '../lib/habits.js';
+  import { habitsOn } from '../lib/habits.js';
+  import { isoDay } from '../lib/dates.js';
   import { tasks } from '../lib/tasks.svelte.js';
 
   const name = $derived(profile.name || 'You');
   const initial = $derived(initialOf(profile.name));
   const done = $derived(tasks.items.filter((t) => !t.is_habit && t.done_at).length);
   const todo = $derived(tasks.items.filter((t) => !t.is_habit && !t.done_at).length);
-  const habits = $derived(habitList(tasks.items));
+  const habits = $derived(habitsOn(tasks.items, isoDay()));
   const ticked = $derived(habits.filter((h) => tasks.checkedToday.includes(h.id)).length);
 </script>
 

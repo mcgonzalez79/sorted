@@ -3,6 +3,7 @@
 // newest first among equals.
 // Done: most recently finished first.
 import { byTime } from './dates.js';
+import { isDueOn } from './habits.js';
 
 export function sortTasks(items, showDone) {
   const list = [...items];
@@ -23,10 +24,11 @@ export function sortTasks(items, showDone) {
 
 /**
  * Filter by status ("todo" or "done") and category key ("all" for every category).
- * Every-day tasks always stay in To do (ticked or not), since they come back tomorrow.
+ * Habits stay in To do on the days they repeat (ticked or not), and are left out on other days.
  */
-export function filterTasks(items, { status, category }) {
+export function filterTasks(items, { status, category, today }) {
   return items.filter((t) => {
+    if (t.is_habit && !isDueOn(t, today)) return false;
     const inDone = !t.is_habit && !!t.done_at;
     return inDone === (status === 'done') && (category === 'all' || t.category === category);
   });

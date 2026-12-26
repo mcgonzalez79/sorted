@@ -1,12 +1,16 @@
 import { supabase } from './supabase.js';
+import { cleanDays, weekStart } from './habits.js';
 
-// The signed-in person's tasks (rows in `items`). "Every day" tasks have is_habit = true:
-// they never get a done_at; instead each day's tick is a row in habit_checks, so they
-// start fresh every morning. `checkedToday` holds the ids of every-day tasks ticked today.
+// The signed-in person's tasks (rows in `items`). Habits have is_habit = true, and repeat_days
+// when they aren't every day. They never get a done_at; instead each day's tick is a row in
+// habit_checks, so they start fresh every morning. For `day` (today) this keeps:
+// - checkedToday: ids of the habits ticked today (null for one that was deleted since)
+// - weekChecks: ticks from earlier this week, for the week grid
+// - pastDays, lastDay: how many days before today had a tick, and the latest, for the streak
 // Changes show on screen right away and roll back if Supabase says no.
-export const tasks = $state({ items: [], checkedToday: [], loading: true, error: '' });
+export const tasks = $state({ items: [], day: '', checkedToday: [], weekChecks: [], pastDays: 0, lastDay: null, loading: true, error: '' });
 
-const COLUMNS = 'id, title, description, due_date, due_time, category, emoji, is_habit, done_at, created_at, updated_at';
+const COLUMNS = 'id, title, description, due_date, due_time, category, emoji, is_habit, repeat_days, done_at, created_at, updated_at';
 const OFFLINE = "Couldn't save that. Check your connection and try again.";
 
 function fail(error, rollback) {
@@ -21,22 +25,31 @@ let loads = 0; // only the newest load may fill the list (an old day's answer ca
 export async function loadTasks(today) {
   const mine = ++loads;
   tasks.loading = true;
-  const [items, checks] = await Promise.all([
+  const [items, checks, days] = await Promise.all([
     supabase.from('items').select(COLUMNS).order('created_at', { ascending: false }),
-    supabase.from('habit_checks').select('item_id').eq('check_date', today),
+    supabase.from('habit_checks').select('item_id, check_date').gte('check_date', weekStart(today)).lte('check_date', today),
+    supabase.from('habit_days').select('check_date', { count: 'exact' }).lt('check_date', today).order('check_date', { ascending: false }).limit(1),
   ]);
   if (mine !== loads) return true;
   tasks.loading = false;
-  if (items.error || checks.error) return fail(items.error || checks.error);
+  const error = items.error || checks.error || days.error;
+  if (error) return fail(error);
   tasks.items = items.data;
-  tasks.checkedToday = checks.data.map((c) => c.item_id);
+  tasks.day = today;
+  tasks.checkedToday = checks.data.filter((c) => c.check_date === today).map((c) => c.item_id);
+  tasks.weekChecks = checks.data.filter((c) => c.check_date < today);
+  tasks.pastDays = days.count ?? 0;
+  tasks.lastDay = days.data[0]?.check_date ?? null;
   tasks.error = '';
   return true;
 }
 
+/** This week's ticks, today's included. */
+export const allWeekChecks = () => [...tasks.weekChecks, ...tasks.checkedToday.map((id) => ({ item_id: id, check_date: tasks.day }))];
+
 export const isCheckedToday = (task) => tasks.checkedToday.includes(task.id);
 
-/** Tick or untick an every-day task for today. */
+/** Tick or untick a habit for today. */
 async function toggleHabit(task, today) {
   const was = isCheckedToday(task);
   const undo = () =>
@@ -61,14 +74,15 @@ function clean(fields) {
     out.due_date = null; // every day has no single due date
     out.due_time = null;
     out.done_at = null;
-  }
+    out.repeat_days = cleanDays(out.repeat_days);
+  } else if ('is_habit' in out) out.repeat_days = null;
   return out;
 }
 
 export async function addTask(fields) {
   const row = clean(fields);
   const temp = { id: `temp-${crypto.randomUUID()}`, description: null, due_date: null, due_time: null, category: null, emoji: null,
-    is_habit: false, done_at: null, created_at: new Date().toISOString(), ...row };
+    is_habit: false, repeat_days: null, done_at: null, created_at: new Date().toISOString(), ...row };
   tasks.items = [temp, ...tasks.items];
   const { data, error } = await supabase.from('items').insert(row).select(COLUMNS).single();
   if (error) return fail(error, () => (tasks.items = tasks.items.filter((t) => t.id !== temp.id)));
@@ -94,7 +108,10 @@ export function toggleDone(task, today) {
   return updateTask(task.id, { done_at: task.done_at ? null : new Date().toISOString() });
 }
 
-/** Delete a task. Returns what restoreTask needs to put it back. */
+/**
+ * Delete a task. Returns what restoreTask needs to put it back.
+ * A habit's ticks stay (here and in the database), so the streak doesn't shrink.
+ */
 export async function deleteTask(id) {
   const index = tasks.items.findIndex((t) => t.id === id);
   if (index === -1) return null;
@@ -107,18 +124,21 @@ export async function deleteTask(id) {
     return null;
   }
   tasks.error = '';
-  return { row, checked };
+  const days = tasks.weekChecks.filter((c) => c.item_id === id).map((c) => c.check_date);
+  return { row, checked, days };
 }
 
-/** Undo a delete: insert the same row again, with its original id and dates (and today's tick). */
-export async function restoreTask({ row, checked }, today) {
+/** Undo a delete: insert the same row again, with its original id and dates (and this week's ticks). */
+export async function restoreTask({ row, checked, days = [] }, today) {
   tasks.items = [row, ...tasks.items];
   const { updated_at, ...insert } = row;
   const { error } = await supabase.from('items').insert(insert);
   if (error) return fail(error, () => (tasks.items = tasks.items.filter((t) => t.id !== row.id)));
-  if (checked) {
-    const res = await supabase.from('habit_checks').insert({ item_id: row.id, check_date: today });
-    if (!res.error) tasks.checkedToday = [...tasks.checkedToday, row.id];
+  const dates = checked ? [...days, today] : days;
+  if (dates.length) {
+    const res = await supabase.from('habit_checks').insert(dates.map((d) => ({ item_id: row.id, check_date: d })));
+    if (res.error) return fail(res.error);
+    if (checked && !isCheckedToday(row)) tasks.checkedToday = [...tasks.checkedToday, row.id];
   }
   tasks.error = '';
   return true;
@@ -126,6 +146,12 @@ export async function restoreTask({ row, checked }, today) {
 
 /** A new day has started: every-day ticks go back to empty straight away, before the reload. */
 export function startNewDay(today) {
+  if (tasks.checkedToday.length) {
+    tasks.weekChecks = allWeekChecks();
+    tasks.pastDays += 1;
+    tasks.lastDay = tasks.day;
+  }
+  tasks.day = today;
   tasks.checkedToday = [];
   return loadTasks(today);
 }
@@ -134,6 +160,9 @@ export function clearTasks() {
   loads++;
   tasks.items = [];
   tasks.checkedToday = [];
+  tasks.weekChecks = [];
+  tasks.pastDays = 0;
+  tasks.lastDay = null;
   tasks.loading = true;
   tasks.error = '';
 }

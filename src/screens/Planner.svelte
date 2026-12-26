@@ -9,7 +9,7 @@
   import { categoryOf } from '../lib/categories.js';
   import { addDays, shortDate, timeLabel } from '../lib/dates.js';
   import { fly } from 'svelte/transition';
-  import { habitList, habitProgress } from '../lib/habits.js';
+  import { habitProgress, habitsOn } from '../lib/habits.js';
   import { goTo } from '../lib/tab.svelte.js';
   import { groupItems, itemsOn, monthTag, weekStrip, whenLabel } from '../lib/planner.js';
   import { tasks, loadTasks, addTask, updateTask, deleteTask } from '../lib/tasks.svelte.js';
@@ -30,8 +30,8 @@
   const groups = $derived(groupItems(tasks.items, today));
   const dayItems = $derived(day ? itemsOn(tasks.items, day) : []);
   const anyDated = $derived(groups.some((g) => !g.undated && g.items.length > 0));
-  // Every-day tasks live on the Habits tab, so the Planner points to them instead.
-  const habits = $derived(habitProgress(habitList(tasks.items), tasks.checkedToday));
+  // Habits live on the Habits tab, so the Planner points to them instead.
+  const habits = $derived(habitProgress(habitsOn(tasks.items, today), tasks.checkedToday));
   const shownGroups = $derived(anyDated ? groups : groups.filter((g) => g.undated));
 
   function moveWeek(step) {
@@ -160,7 +160,7 @@
       <span class="hcount mono">{habits.done}/{habits.total}</span>
       <span class="body">
         <span class="title">{habits.allDone ? 'Habits all done today' : 'Don’t forget your habits'}</span>
-        <span class="hsub">{habits.allDone ? 'Nice work. See you tomorrow.' : `${habits.left} of ${habits.total} left today. Tap to tick them off.`}</span>
+        <span class="hsub">{habits.allDone ? 'Nice work. Your day’s on track.' : `${habits.left} of ${habits.total} left today. Tap to tick them off.`}</span>
       </span>
       <span class="chev" aria-hidden="true">›</span>
     </button>

@@ -2,6 +2,7 @@
   // One task in the list. Tap the checkbox to finish it, tap the rest to edit,
   // or swipe left to delete (the screen offers Undo afterwards).
   import { categoryOf } from '../lib/categories.js';
+  import { repeatLabel } from '../lib/habits.js';
   import { dueLabel, isLate, timeLabel } from '../lib/dates.js';
 
   // `action` is an optional extra button at the end of the row (Today's "Move to today").
@@ -16,7 +17,7 @@
   let start = null;
 
   const pending = $derived(String(task.id).startsWith('temp-'));
-  // An every-day task counts as done once it's ticked today; it unticks itself tomorrow.
+  // A habit counts as done once it's ticked today; it starts fresh the next day.
   const done = $derived(task.is_habit ? checked : !!task.done_at);
   const late = $derived(!done && !task.is_habit && isLate(task.due_date, today));
   const cat = $derived(categoryOf(task.category));
@@ -110,7 +111,7 @@
         <span class="meta">
           {#if cat}<span class="tag" style:background={cat.color}>{cat.label.toUpperCase()}</span>{/if}
           {#if late}<span class="tag" style:background="var(--peach)">LATE</span>{/if}
-          {#if task.is_habit}<span class="tag" style:background="var(--mint)">EVERY DAY</span>{/if}
+          {#if task.is_habit}<span class="tag" style:background="var(--mint)">{repeatLabel(task.repeat_days)}</span>{/if}
           {#if due}<span class="due mono">{due}</span>{/if}
         </span>
       {/if}

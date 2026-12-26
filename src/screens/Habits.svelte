@@ -1,20 +1,29 @@
 <script>
-  // Habits tab (milestone 4), as in the Style 1 design: today's every-day tasks as a
-  // checklist with a progress ring. Ticks are stored per day, so the list starts fresh
-  // at local midnight (Home.svelte moves "today" on). Streak card and weekly grid
-  // come in milestone 8; XP in milestone 6.
+  // Habits tab, as in the Style 1 design: the habits that repeat today as a checklist with a
+  // progress ring (milestone 4), the streak card and the week grid (milestone 6).
+  // Habits for other days wait in their own list at the bottom. Ticks are stored per day, so the list starts fresh
+  // at local midnight (Home.svelte moves "today" on). XP comes in milestone 7.
   import AppHeader from '../components/AppHeader.svelte';
   import TaskSheet from '../components/TaskSheet.svelte';
+  import StreakCard from '../components/StreakCard.svelte';
+  import WeekCard from '../components/WeekCard.svelte';
   import EmptyState from '../components/EmptyState.svelte';
   import { categoryOf } from '../lib/categories.js';
-  import { RING, habitList, habitProgress } from '../lib/habits.js';
-  import { tasks, loadTasks, addTask, updateTask, toggleDone, deleteTask } from '../lib/tasks.svelte.js';
+  import { RING, comingDay, habitList, habitProgress, habitsOn, habitStreak, isDueOn, nextDue, repeatLabel, weekGrid } from '../lib/habits.js';
+  import { tasks, allWeekChecks, loadTasks, addTask, updateTask, toggleDone, deleteTask } from '../lib/tasks.svelte.js';
   import { showToast } from '../lib/toast.svelte.js';
 
   let { today } = $props();
   let sheet;
 
-  const habits = $derived(habitList(tasks.items));
+  const all = $derived(habitList(tasks.items));
+  const habits = $derived(habitsOn(tasks.items, today));
+  const resting = $derived(all.filter((h) => !isDueOn(h, today)));
+  const nextDay = $derived(resting.map((h) => nextDue(h, today)).sort()[0]);
+  const streak = $derived(
+    habitStreak(tasks.items, { pastDays: tasks.pastDays, lastDay: tasks.lastDay, tickedToday: tasks.checkedToday.length > 0 }, today),
+  );
+  const week = $derived(weekGrid(tasks.items, allWeekChecks(), today));
   const p = $derived(habitProgress(habits, tasks.checkedToday));
   const isOn = (h) => tasks.checkedToday.includes(h.id);
 
@@ -56,11 +65,19 @@
 
   {#if tasks.loading && tasks.items.length === 0}
     <div class="hero ghost card" aria-busy="true" aria-label="Loading habits"></div>
-  {:else if habits.length === 0}
-    <EmptyState tab="habits" title="No habits yet." line="Things you do every day, like brushing teeth or reading, go here. Tick them off and they come back fresh tomorrow.">
+  {:else if all.length === 0}
+    <EmptyState tab="habits" title="No habits yet." line="Things you do again and again, like brushing teeth or packing your bag, go here. Pick their days, tick them off, and they come back fresh.">
       <button type="button" class="pill solid" onclick={addHabit}>+ Add a habit</button>
     </EmptyState>
   {:else}
+    {#if habits.length === 0}
+      <section class="hero" aria-label="Today's progress">
+        <div class="hero-text">
+          <p class="hero-title">Day off.</p>
+          <p class="hero-line">No habits today. Back {comingDay(nextDay, today)}.</p>
+        </div>
+      </section>
+    {:else}
     <section class="hero" class:all={p.allDone} aria-label="Today's progress">
       <svg class="ring" viewBox="0 0 84 84" role="img" aria-label="{p.done} of {p.total} habits done">
         <circle cx="42" cy="42" r="34" class="track" />
@@ -80,7 +97,14 @@
         <p class="hero-line">{p.line}</p>
       </div>
     </section>
+    {/if}
 
+    <div class="pair">
+      <StreakCard {streak} />
+      <WeekCard {week} />
+    </div>
+
+    {#if habits.length}
     <ul class="list">
       {#each habits as h (h.id)}
         {@const on = isOn(h)}
@@ -93,7 +117,12 @@
             </span>
             <span class="body">
               <span class="title">{#if h.emoji}<span class="emoji" aria-hidden="true">{h.emoji}</span>{/if}{h.title}</span>
-              {#if cat}<span><span class="tag mono" style:background={cat.color}>{cat.label.toUpperCase()}</span></span>{/if}
+              {#if cat || h.repeat_days}
+                <span class="meta">
+                  {#if cat}<span class="tag mono" style:background={cat.color}>{cat.label.toUpperCase()}</span>{/if}
+                  {#if h.repeat_days}<span class="mono days">{repeatLabel(h.repeat_days)}</span>{/if}
+                </span>
+              {/if}
             </span>
           </button>
           <button type="button" class="edit" aria-label="Edit {h.title}" disabled={pending} onclick={() => sheet.open(h)}>
@@ -102,9 +131,29 @@
         </li>
       {/each}
     </ul>
+    {/if}
+
+    {#if resting.length}
+      <section aria-labelledby="resting">
+        <h2 id="resting">Not today</h2>
+        <ul class="list">
+          {#each resting as h (h.id)}
+            <li>
+              <button type="button" class="rest card" aria-label="Edit {h.title}" disabled={String(h.id).startsWith('temp-')} onclick={() => sheet.open(h)}>
+                <span class="body">
+                  <span class="title">{#if h.emoji}<span class="emoji" aria-hidden="true">{h.emoji}</span>{/if}{h.title}</span>
+                  <span class="mono days">{repeatLabel(h.repeat_days)}</span>
+                </span>
+                <span class="back">Back {comingDay(nextDue(h, today), today)}</span>
+              </button>
+            </li>
+          {/each}
+        </ul>
+      </section>
+    {/if}
 
     <button type="button" class="pill add" onclick={addHabit}>+ Add a habit</button>
-    <p class="hint">Tap a habit to tick it. Ticks clear at midnight, ready for tomorrow.</p>
+    <p class="hint">Tap a habit to tick it. Ticks clear at midnight, ready for next time.</p>
   {/if}
 </main>
 
@@ -183,6 +232,48 @@
     margin: 4px 0 0;
     font-size: 14px;
     font-weight: 500;
+  }
+  .pair {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  h2 {
+    margin: 4px 0 8px;
+    font-size: 20px;
+    font-weight: 600;
+  }
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 8px;
+  }
+  .days {
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .on .days {
+    color: inherit;
+  }
+  .rest {
+    width: 100%;
+    min-height: 60px;
+    padding: 10px 14px;
+    border: 0;
+    border-radius: 18px;
+    color: var(--ink);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-align: left;
+    cursor: pointer;
+  }
+  .back {
+    flex: none;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--muted);
   }
   .list {
     margin: 0;

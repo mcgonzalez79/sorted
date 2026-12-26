@@ -49,6 +49,9 @@ supabase/
 2. New query, paste `supabase/tests/rls_check.sql`, **Run**. The result should say **All RLS checks passed**.
    It uses the two oldest accounts and rolls everything back, so it leaves no test data.
 
+Then run the later files in `supabase/migrations/` the same way, in number order. Run a new migration
+**before** merging the pull request that adds it, or the app can't load its lists.
+
 Each account gets a profile automatically. Its display name starts as the part of the email before
 the @; change it in **Table Editor > profiles**.
 
