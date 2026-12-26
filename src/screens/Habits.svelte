@@ -2,7 +2,7 @@
   // Habits tab, as in the Style 1 design: the habits that repeat today as a checklist with a
   // progress ring (milestone 4), the streak card and the week grid (milestone 6).
   // Habits for other days wait in their own list at the bottom. Ticks are stored per day, so the list starts fresh
-  // at local midnight (Home.svelte moves "today" on). XP comes in milestone 7.
+  // at local midnight (Home.svelte moves "today" on).
   import AppHeader from '../components/AppHeader.svelte';
   import TaskSheet from '../components/TaskSheet.svelte';
   import StreakCard from '../components/StreakCard.svelte';
@@ -10,8 +10,10 @@
   import EmptyState from '../components/EmptyState.svelte';
   import { categoryOf } from '../lib/categories.js';
   import { RING, comingDay, habitList, habitProgress, habitsOn, habitStreak, isDueOn, nextDue, repeatLabel, weekGrid } from '../lib/habits.js';
-  import { tasks, allWeekChecks, loadTasks, addTask, updateTask, toggleDone, deleteTask } from '../lib/tasks.svelte.js';
+  import { POINTS } from '../lib/levels.js';
+  import { tasks, allWeekChecks, loadTasks, addTask, updateTask, deleteTask } from '../lib/tasks.svelte.js';
   import { showToast } from '../lib/toast.svelte.js';
+  import { toggleTask } from '../lib/celebrate.svelte.js';
 
   let { today } = $props();
   let sheet;
@@ -27,13 +29,7 @@
   const p = $derived(habitProgress(habits, tasks.checkedToday));
   const isOn = (h) => tasks.checkedToday.includes(h.id);
 
-  async function toggle(h) {
-    const finishing = !isOn(h);
-    const wasLast = finishing && p.left === 1;
-    await toggleDone(h, today);
-    if (!finishing || tasks.error) return;
-    showToast({ text: wasLast ? 'ALL HABITS DONE' : 'NICE WORK' }, 1600);
-  }
+  const toggle = (h) => toggleTask(h, today);
 
   async function save(task, fields) {
     if (task) await updateTask(task.id, fields);
@@ -153,7 +149,7 @@
     {/if}
 
     <button type="button" class="pill add" onclick={addHabit}>+ Add a habit</button>
-    <p class="hint">Tap a habit to tick it. Ticks clear at midnight, ready for next time.</p>
+    <p class="hint">Tap a habit to tick it. Each one is +{POINTS.habit} XP, and all of them is +{POINTS.allHabits} more. Ticks clear at midnight.</p>
   {/if}
 </main>
 

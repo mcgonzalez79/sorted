@@ -1,7 +1,7 @@
 <script>
   import { tick } from 'svelte';
   // Profile sheet (milestone 4.5), opened from the header button on every screen:
-  // who's logged in, light/dark/match-device theme (saved on this phone), About (with a
+  // who's logged in, light/dark/match-device theme and sounds (saved on this phone), About (with a
   // Refresh app button), Log out.
   import Logo from './Logo.svelte';
   import { logOut } from '../lib/auth.svelte.js';
@@ -9,6 +9,7 @@
   import { NAME_MAX } from '../lib/names.js';
   import { theme, setTheme, nextHolidayPreview } from '../lib/theme.svelte.js';
   import { showToast } from '../lib/toast.svelte.js';
+  import { sound, setSound } from '../lib/sound.svelte.js';
   import { fromIso } from '../lib/dates.js';
   import { refreshApp } from '../lib/refresh.js';
 
@@ -132,6 +133,19 @@
         {/each}
       </div>
       <p class="note">Saved on this phone.</p>
+    </fieldset>
+
+    <fieldset>
+      <legend class="label mono">SOUNDS</legend>
+      <div class="seg two" role="radiogroup" aria-label="Sounds">
+        {#each [true, false] as on (on)}
+          <label class:on={sound.on === on}>
+            <input type="radio" name="sound" checked={sound.on === on} onchange={() => setSound(on)} />
+            {on ? 'On' : 'Off'}
+          </label>
+        {/each}
+      </div>
+      <p class="note">Plays when you finish something.</p>
     </fieldset>
 
     <section class="about" aria-labelledby="about-title">
@@ -336,6 +350,9 @@
     padding: 4px;
     border-radius: 16px;
     background: var(--bg);
+  }
+  .seg.two {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .seg label {
     min-height: 48px;
