@@ -183,3 +183,243 @@
   --hero-done: #453fc0;
   --tab-on: #34309a;
 }
+
+:root[data-holiday='valentines'] {
+  --hero: #c9265a;
+  --hero-done: #8e1f5c;
+  --hero-ink: #ffffff;
+  --piece: rgba(255, 255, 255, 0.26);
+  --piece-on: #ffd0dc;
+  --tab-on: #c9265a;
+  --tab-on-ink: #ffffff;
+  --logo-circle: #d42a5c;
+  --logo-ring: #d42a5c;
+  --logo-check: #ffffff;
+}
+
+:root[data-holiday='valentines']:not([data-theme='dark']) {
+  --bg: #fff2f5;
+  --line: #f6d9e1;
+  --card-shadow: 0 2px 0 #f6d9e1;
+  --dash: #b98a9a;
+  --ink: #2b1420;
+  --muted: #7a5062;
+  --headline: #c2184f;
+  --link: #a01f6b;
+  --logo-ink: #5c1233;
+  --icon-today: #c2184f;
+}
+
+:root[data-holiday='valentines'][data-theme='dark'] {
+  --bg: #26141d;
+  --card: #3a212d;
+  --nav: #3a212d;
+  --line: #573343;
+  --dash: #94697a;
+  --ink: #fff5f8;
+  --muted: #d3aebc;
+  --headline: #ff9dbb;
+  --link: #ffb3d9;
+  --logo-ink: #fff5f8;
+  --icon-today: #ff9dbb;
+}
+
+:root[data-holiday='stpatricks'] {
+  --hero: #1f7a3d;
+  --hero-done: #14532d;
+  --hero-ink: #ffffff;
+  --piece: rgba(255, 255, 255, 0.26);
+  --piece-on: #ffd36b;
+  --tab-on: #1f7a3d;
+  --tab-on-ink: #ffffff;
+  --logo-circle: #1f7a3d;
+  --logo-ring: #1f7a3d;
+  --logo-check: #ffffff;
+}
+
+:root[data-holiday='stpatricks']:not([data-theme='dark']) {
+  --bg: #f3f9e6;
+  --line: #dce9c4;
+  --card-shadow: 0 2px 0 #dce9c4;
+  --dash: #8ea36c;
+  --ink: #18260f;
+  --muted: #536340;
+  --headline: #1f7a3d;
+  --link: #7a5a00;
+  --logo-ink: #174d28;
+  --icon-today: #1f7a3d;
+}
+
+:root[data-holiday='stpatricks'][data-theme='dark'] {
+  --bg: #14210f;
+  --card: #22351b;
+  --nav: #22351b;
+  --line: #38512e;
+  --dash: #71905f;
+  --ink: #f5faee;
+  --muted: #aec49f;
+  --headline: #b9e86b;
+  --link: #ffd36b;
+  --logo-ink: #f5faee;
+  --icon-today: #b9e86b;
+}
+
+:root[data-holiday='easter'] {
+  --hero: #1b7490;
+  --hero-done: #7d45ab;
+  --hero-ink: #ffffff;
+  --piece: rgba(255, 255, 255, 0.26);
+  --piece-on: #ffe08a;
+  --tab-on: #1b7490;
+  --tab-on-ink: #ffffff;
+  --logo-circle: #ff9dc0;
+  --logo-ring: #ff9dc0;
+  --logo-check: #3a1030;
+}
+
+:root[data-holiday='easter']:not([data-theme='dark']) {
+  --bg: #ecf7fc;
+  --line: #cfe6f0;
+  --card-shadow: 0 2px 0 #cfe6f0;
+  --dash: #7f9fae;
+  --ink: #14242e;
+  --muted: #4b6472;
+  --headline: #b0357a;
+  --link: #1b6a86;
+  --logo-ink: #1d4354;
+  --icon-today: #b0357a;
+}
+
+:root[data-holiday='easter'][data-theme='dark'] {
+  --bg: #13212b;
+  --card: #213442;
+  --nav: #213442;
+  --line: #355062;
+  --dash: #6c8b9d;
+  --ink: #f3fafe;
+  --muted: #a6bfcd;
+  --headline: #ffb3d3;
+  --link: #9fdcf2;
+  --logo-ink: #f3fafe;
+  --icon-today: #ffb3d3;
+}
+
+:root[data-holiday='july4'] {
+  --hero: #24479c;
+  --hero-done: #b3202f;
+  --hero-ink: #ffffff;
+  --piece: rgba(255, 255, 255, 0.26);
+  --piece-on: #ffffff;
+  --tab-on: #24479c;
+  --tab-on-ink: #ffffff;
+  --logo-circle: #d6303f;
+  --logo-ring: #d6303f;
+  --logo-check: #ffffff;
+}
+
+:root[data-holiday='july4']:not([data-theme='dark']) {
+  --bg: #f2f6fd;
+  --line: #d9e3f5;
+  --card-shadow: 0 2px 0 #d9e3f5;
+  --dash: #8a9abd;
+  --ink: #111a33;
+  --muted: #4e5a78;
+  --headline: #b8202f;
+  --link: #24479c;
+  --logo-ink: #1b3370;
+  --icon-today: #b8202f;
+}
+
+:root[data-holiday='july4'][data-theme='dark'] {
+  --bg: #0f1830;
+  --card: #1d2a4d;
+  --nav: #1d2a4d;
+  --line: #33447a;
+  --dash: #6c7eb0;
+  --ink: #f4f7ff;
+  --muted: #aab7da;
+  --headline: #ff9ca4;
+  --link: #a8c8ff;
+  --logo-ink: #f4f7ff;
+  --icon-today: #ff9ca4;
+}
+
+:root[data-holiday='halloween'] {
+  --hero: #4b2a7b;
+  --hero-done: #b0460b;
+  --hero-ink: #ffffff;
+  --piece: rgba(255, 255, 255, 0.26);
+  --piece-on: #ffab4a;
+  --tab-on: #4b2a7b;
+  --tab-on-ink: #ffffff;
+  --logo-circle: #ff8a2b;
+  --logo-ring: #ff8a2b;
+  --logo-check: #3a1a08;
+}
+
+:root[data-holiday='halloween']:not([data-theme='dark']) {
+  --bg: #fff4e6;
+  --line: #f2dfc6;
+  --card-shadow: 0 2px 0 #f2dfc6;
+  --dash: #a99073;
+  --ink: #24143a;
+  --muted: #665475;
+  --headline: #b84a0c;
+  --link: #5b32a0;
+  --logo-ink: #2f1b4f;
+  --icon-today: #b84a0c;
+}
+
+:root[data-holiday='halloween'][data-theme='dark'] {
+  --bg: #1a1324;
+  --card: #2c2140;
+  --nav: #2c2140;
+  --line: #46365f;
+  --dash: #8371a3;
+  --ink: #fbf6ff;
+  --muted: #b9aacd;
+  --headline: #ffab4a;
+  --link: #d2b8ff;
+  --logo-ink: #fbf6ff;
+  --icon-today: #ffab4a;
+}
+
+:root[data-holiday='thanksgiving'] {
+  --hero: #a5461b;
+  --hero-done: #8a2432;
+  --hero-ink: #ffffff;
+  --piece: rgba(255, 255, 255, 0.26);
+  --piece-on: #ffc873;
+  --tab-on: #a5461b;
+  --tab-on-ink: #ffffff;
+  --logo-circle: #d79a4e;
+  --logo-ring: #d79a4e;
+  --logo-check: #3a1f0c;
+}
+
+:root[data-holiday='thanksgiving']:not([data-theme='dark']) {
+  --bg: #faefdf;
+  --line: #ecdabf;
+  --card-shadow: 0 2px 0 #ecdabf;
+  --dash: #a88f6c;
+  --ink: #2b1b10;
+  --muted: #6d5743;
+  --headline: #a5461b;
+  --link: #75540a;
+  --logo-ink: #4a2a14;
+  --icon-today: #a5461b;
+}
+
+:root[data-holiday='thanksgiving'][data-theme='dark'] {
+  --bg: #211812;
+  --card: #35281f;
+  --nav: #35281f;
+  --line: #524033;
+  --dash: #927a66;
+  --ink: #fdf6ee;
+  --muted: #c9b5a1;
+  --headline: #ffc073;
+  --link: #f0cf74;
+  --logo-ink: #fdf6ee;
+  --icon-today: #ffc073;
+}

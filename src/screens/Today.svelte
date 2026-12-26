@@ -14,6 +14,7 @@
   import Shapes from '../components/Shapes.svelte';
   import { profile } from '../lib/profile.svelte.js';
   import { habitList, habitsOn, habitStreak, savedNote } from '../lib/habits.js';
+  import { bitsFor } from '../lib/holidayBits.js';
   import { theme } from '../lib/theme.svelte.js';
   import { goTo } from '../lib/tab.svelte.js';
   import { todayTasks, todayProgress, greeting, dayTag } from '../lib/today.js';
@@ -28,6 +29,7 @@
 
   const name = $derived(profile.name);
   const hello = $derived(greeting(name, new Date(), theme.holiday));
+  const bits = $derived(bitsFor(theme.holiday));
   const plate = $derived(todayTasks(tasks.items, today));
   const allHabits = $derived(habitList(tasks.items));
   const habits = $derived(habitsOn(tasks.items, today)); // the ones that repeat today
@@ -84,9 +86,9 @@
     <div class="progress ghost" aria-busy={tasks.loading} aria-label="Loading today"></div>
   {:else}
     {#if p.total > 0}
-    <section class="progress" class:all={p.total > 0 && p.left === 0} class:snowy={theme.holiday?.key === 'christmas'} class:party={theme.holiday?.key.startsWith('newyear')} aria-label="Today's progress">
+    <section class="progress" class:all={p.total > 0 && p.left === 0} class:snowy={theme.holiday?.key === 'christmas'} class:party={theme.holiday && theme.holiday.key !== 'christmas'} aria-label="Today's progress">
         {#if theme.holiday?.key === 'christmas'}<Snow falling={p.left === 0} />{/if}
-        {#if theme.holiday?.key === 'newyear'}<Confetti falling={p.left === 0} />{/if}
+        {#if theme.holiday?.key === 'newyear' || bits}<Confetti falling={p.left === 0} {bits} />{/if}
         {#if theme.holiday?.key === 'newyear-eve'}<Stars twinkling={p.left === 0} />{/if}
         {#if p.left === 0}<span class="cheer"><Shapes tab="planner" /></span>{/if}
         <div class="p-head">
@@ -223,7 +225,7 @@
   .progress.snowy .of {
     opacity: 0.85;
   }
-  /* New Year's: room for the confetti, and for the whole sign with the year on it. */
+  /* Other holidays: room for what's falling, and for the whole drawing (a sign, a pumpkin). */
   .progress.party {
     position: relative;
     overflow: hidden;

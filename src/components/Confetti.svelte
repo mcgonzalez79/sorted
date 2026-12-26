@@ -1,9 +1,10 @@
 <script>
-  // Confetti for the New Year's progress card: a sprinkle along the top edge, and falling
+  // Confetti for a holiday's progress card: a sprinkle along the top edge, and falling
   // pieces once everything is done. The card needs position: relative and overflow: hidden.
-  let { falling = false } = $props();
+  // `bits` (lib/holidayBits.js) swaps the plain pieces for the holiday's own shapes.
+  let { falling = false, bits = null } = $props();
 
-  const COLORS = ['#ffd36b', '#ff8fb1', '#8fd3ff', '#a6ebc9', '#c9b6ff'];
+  const COLORS = $derived(bits?.colors || ['#ffd36b', '#ff8fb1', '#8fd3ff', '#a6ebc9', '#c9b6ff']);
   // x (%), y (px), turn (degrees)
   const TOP = [
     [3, 14, 20], [10, 6, -35], [17, 17, 60], [25, 8, 10], [33, 15, -20], [41, 5, 45], [49, 14, -60],
@@ -16,17 +17,25 @@
   ];
 </script>
 
+{#snippet piece(y, turn, color)}
+  {#if bits}
+    <path d={bits.path} fill={color} transform="translate(0 {y}) rotate({turn / 2})" />
+  {:else}
+    <rect x="-4" y="-2" width="8" height="4" rx="1.5" fill={color} transform="translate(0 {y}) rotate({turn})" />
+  {/if}
+{/snippet}
+
 <svg class="confetti" aria-hidden="true">
   {#each TOP as [x, y, turn], i (i)}
     <svg x="{x}%" overflow="visible">
-      <rect x="-4" y="-2" width="8" height="4" rx="1.5" fill={COLORS[i % 5]} transform="translate(0 {y}) rotate({turn})" />
+      {@render piece(y, turn, COLORS[i % COLORS.length])}
     </svg>
   {/each}
   {#if falling}
     {#each FALL as [x, y, turn, s], i (i)}
       <svg x="{x}%" overflow="visible">
-        <g class="piece" style:--y="{y}px" style:animation-duration="{s}s" style:animation-delay="{-((i * 0.382) % 1) * s}s">
-          <rect x="-4" y="-2" width="8" height="4" rx="1.5" fill={COLORS[(i + 2) % 5]} transform="translate(0 {y}) rotate({turn})" />
+        <g class="piece" class:rises={bits?.rises} style:--y="{y}px" style:animation-duration="{s}s" style:animation-delay="{-((i * 0.382) % 1) * s}s">
+          {@render piece(y, turn, COLORS[(i + 2) % COLORS.length])}
         </g>
       </svg>
     {/each}
@@ -45,6 +54,9 @@
   .piece {
     opacity: 0.85;
     animation: fall linear infinite;
+  }
+  .rises {
+    animation-direction: reverse;
   }
   @keyframes fall {
     from {
